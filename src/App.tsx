@@ -198,6 +198,18 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+  // The header's real height (bar + phone search row or section row) goes into
+  // --header-h, so full-height pages such as Messages fit below it.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty("--header-h", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
 
@@ -338,7 +350,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
 
   return (
     <>
-    <header className="sticky top-0 z-[60] bg-bg-card border-b border-border-main">
+    <header ref={headerRef} className="sticky top-0 z-[60] bg-bg-card border-b border-border-main">
     <div className="page-frame h-[72px] flex items-center justify-between gap-3">
 
       <div className="flex items-center gap-2 sm:gap-4 md:gap-6 min-w-0 flex-1">
@@ -1650,7 +1662,7 @@ export default function App() {
             <>
               <Sidebar isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} theme={theme} />
               <Navbar onMenuToggle={() => setIsMenuOpen(!isMenuOpen)} theme={theme} />
-              <div className="min-h-[calc(100vh-80px)]">
+              <div className="min-h-[calc(100vh-var(--header-h,116px))]">
                 <main>
                   <AnimatePresence mode="wait">
                     <Routes>

@@ -670,7 +670,7 @@ export default function Home() {
 
   return (
     <div className="page-frame py-6 md:py-8">
-    <div className="mx-auto max-w-3xl min-[1100px]:max-w-[1052px]">
+    <div>
       <PageHeader
         title="Feed"
         description="Updates and discussion from members and companies in the tank and terminal industry."
@@ -687,7 +687,7 @@ export default function Home() {
         )}
       </PageHeader>
 
-      <div className="grid grid-cols-1 min-[1100px]:grid-cols-[minmax(0,720px)_300px] gap-8 items-start">
+      <div className="grid grid-cols-1 min-[1100px]:grid-cols-[minmax(0,1fr)_300px] gap-8 items-start">
       <div className="min-w-0">
 
       {/* Composer — posting needs tier B or above, as before */}

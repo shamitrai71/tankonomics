@@ -1290,7 +1290,7 @@ const handleEditCompany = async (company: any) => {
 
   return (
     <div className="min-h-screen bg-bg-main">
-      <div className="max-w-7xl mx-auto py-8 md:py-12 px-4 md:px-6">
+      <div className="page-frame py-8 md:py-12">
         {/* Page heading */}
         <header className="mb-10 md:mb-12 relative">
           <div className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-6">

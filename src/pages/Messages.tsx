@@ -139,7 +139,7 @@ export default function Messages() {
   const pendingRequests = myConnections.filter((c) => c.status === "pending" && c.requesterId !== user?.uid);
 
   return (
-    <div className="flex h-[calc(100vh-64px)] lg:h-[calc(100vh-108px)] overflow-hidden bg-bg-main">
+    <div className="flex h-[calc(100dvh-var(--header-h,116px))] overflow-hidden bg-bg-main">
       {/* Sidebar — chat list */}
       <aside className={`w-full md:w-96 border-r border-border-main flex flex-col bg-bg-card transition-all ${chatId ? "hidden md:flex" : "flex"}`}>
         <div className="px-6 py-5 border-b border-border-main">

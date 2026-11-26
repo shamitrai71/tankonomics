@@ -169,7 +169,7 @@ export default function EventDetail() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10" />
 
         <div className="absolute top-6 left-0 right-0">
-          <div className="max-w-4xl mx-auto px-6">
+          <div className="page-frame">
             <button
               onClick={() => navigate("/events")}
               className="inline-flex items-center gap-2 px-3.5 py-2 bg-bg-card/10 backdrop-blur-md border border-white/20 rounded-xl eyebrow tabular text-white hover:bg-bg-card/20 transition-all"
@@ -181,7 +181,7 @@ export default function EventDetail() {
         </div>
 
         <div className="absolute bottom-8 left-0 right-0">
-          <div className="max-w-4xl mx-auto px-6">
+          <div className="page-frame">
             <p className="eyebrow tabular text-accent mb-2 flex items-center gap-2">
               <Mic className="w-3 h-3" strokeWidth={1.75} />
               Technical session
@@ -193,7 +193,7 @@ export default function EventDetail() {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-6 -mt-6 relative z-10">
+      <div className="page-frame -mt-6 relative z-10">
         {/* Stat row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
           <div className="p-4 bg-bg-card border border-border-main rounded-2xl shadow-sm">

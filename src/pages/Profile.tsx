@@ -1048,7 +1048,7 @@ export default function Profile() {
         <input ref={photoInputRef} type="file" accept="image/*" onChange={handlePhotoPick} className="hidden" />
       )}
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 lg:pt-12">
+      <div className="page-frame pt-8 lg:pt-12">
         {/* ======================= HEADER ======================= */}
         <header className="relative">
 
