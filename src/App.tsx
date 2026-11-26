@@ -155,12 +155,13 @@ const MAIN_SECTIONS = [
   { name: "Jobs", icon: Briefcase, path: "/jobs" },
   { name: "Surveys", icon: BarChart3, path: "/surveys" },
   { name: "Groups", icon: UserIcon, path: "/groups" },
-  { name: "Companies", icon: Building2, path: "/directory", adminOnly: true },
-];
-const MORE_SECTIONS = [
   { name: "Forums", icon: MessageSquare, path: "/forums" },
   { name: "Events", icon: Calendar, path: "/events" },
+  { name: "Companies", icon: Building2, path: "/directory", adminOnly: true },
 ];
+// Overflow menu. Empty for now: every section fits in the row. Anything put
+// here shows under a "More" button on desktop and in the phone drawer.
+const MORE_SECTIONS: typeof MAIN_SECTIONS = [];
 function isSectionActive(path: string, pathname: string) {
   if (path === "/") return pathname === "/" || pathname.startsWith("/post/");
   if (path === "/directory") return pathname.startsWith("/directory") || pathname.startsWith("/business/");
@@ -338,7 +339,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
   return (
     <>
     <header className="sticky top-0 z-[60] bg-bg-card border-b border-border-main">
-    <div className="page-frame h-16 flex items-center justify-between gap-3">
+    <div className="page-frame h-[72px] flex items-center justify-between gap-3">
 
       <div className="flex items-center gap-2 sm:gap-4 md:gap-6 min-w-0 flex-1">
         <button
@@ -350,7 +351,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
           <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
         </button>
 
-        <Link to="/" className="flex items-center gap-2.5 group shrink-0">
+        <Link to="/" className="flex items-center gap-3 group shrink-0">
           {theme?.displayMode !== 'text_only' && (() => {
             // In dark mode, prefer the dedicated dark-background logo the
             // admin can upload (theme.logoUrlDark) — most brand marks are
@@ -361,7 +362,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
             // strokes that would disappear.
             const activeLogo = isDark ? (theme?.logoUrlDark || theme?.logoUrl) : theme?.logoUrl;
             return (
-              <div className={`flex items-center justify-center transition-all shrink-0 overflow-hidden ${activeLogo ? "rounded-lg w-8 h-8 md:w-10 md:h-10" : "w-9 h-9 md:w-10 md:h-10"}`}>
+              <div className={`flex items-center justify-center transition-all shrink-0 overflow-hidden ${activeLogo ? "rounded-lg w-10 h-10 md:w-12 md:h-12" : "w-10 h-10 md:w-12 md:h-12"}`}>
                  {activeLogo ? (
                    <img
                      src={activeLogo}
@@ -372,19 +373,19 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
                      }}
                    />
                  ) : (
-                   <BrandMark size={40} tone="dark" />
+                   <BrandMark size={48} tone="dark" />
                  )}
               </div>
             );
           })()}
           {theme?.displayMode !== 'image_only' && (
             <div className="flex flex-col">
-              <span className="font-display text-xl md:text-[22px] text-text-heading line-clamp-1 whitespace-nowrap leading-none transition-colors group-hover:text-primary">
+              <span className="font-display text-[22px] md:text-[27px] font-semibold text-text-heading line-clamp-1 whitespace-nowrap leading-none transition-colors group-hover:text-primary">
                 {theme?.siteName || "Tankonomics"}
               </span>
               {theme?.displayMode === 'both' && (
-                <span className="eyebrow tabular text-text-body/55 mt-1 md:block hidden">
-                  {theme?.siteTagline || "Tanks & Terminals Network"}
+                <span className="text-[10.5px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap text-text-body/60 mt-1.5 md:block hidden">
+                  {theme?.siteTagline || "Process, Tanks & Terminals Industry Network"}
                 </span>
               )}
             </div>
@@ -465,7 +466,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
           <div className="flex items-center gap-1 sm:gap-2 md:gap-3 relative">
             <button
               onClick={() => setMobileSearchOpen(true)}
-              className="p-2 sm:p-2.5 rounded-xl text-text-body hover:bg-bg-main hover:text-text-heading transition-all md:hidden"
+              className="hidden"
               aria-label="Search"
             >
               <Search className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.75} />
@@ -664,6 +665,24 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
       </div>
     </div>
 
+    {/* Phone search — the desktop search box is hidden below md, so phones get
+        a full-width field here that opens the mobile search overlay. */}
+    {user && (
+      <div className="md:hidden border-t border-border-main">
+        <div className="page-frame py-2">
+          <button
+            type="button"
+            onClick={() => setMobileSearchOpen(true)}
+            aria-label="Search Tankonomics"
+            className="w-full flex items-center gap-2.5 bg-bg-main border border-border-main rounded-xl px-4 py-2.5 text-left"
+          >
+            <Search className="w-4 h-4 text-text-body/50 shrink-0" strokeWidth={1.75} />
+            <span className="text-[14px] text-text-body/50 truncate">Search companies, jobs, news, groups…</span>
+          </button>
+        </div>
+      </div>
+    )}
+
     {/* Section links — desktop only; phones use the drawer */}
     {user && (
       <nav aria-label="Sections" className="hidden lg:block border-t border-border-main">
@@ -682,6 +701,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
               </Link>
             );
           })}
+          {MORE_SECTIONS.length > 0 && (
           <div className="relative">
             <button
               type="button"
@@ -712,6 +732,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
               </>
             )}
           </div>
+          )}
         </div>
       </nav>
     )}

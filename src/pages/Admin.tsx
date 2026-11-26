@@ -160,7 +160,7 @@ export default function Admin() {
     logoUrl:"",
     logoUrlDark:"",
     siteName:"Tankonomics",
-    siteTagline:"Verified Network Identity",
+    siteTagline:"Process, Tanks & Terminals Industry Network",
     displayMode:"both" as"image_only" |"text_only" |"both"
   });
   const [savingTheme, setSavingTheme] = useState(false);
@@ -2657,7 +2657,7 @@ const handleEditCompany = async (company: any) => {
                     <label className="eyebrow tabular text-text-body/55 mb-2 block">Site Tagline / Headline</label>
                     <input 
                       type="text" 
-                      placeholder="Verified Network Identity"
+                      placeholder="Process, Tanks & Terminals Industry Network"
                       value={themeData.siteTagline}
                       onChange={(e) => setThemeData({...themeData, siteTagline: e.target.value})}
                       className="w-full px-4 py-4 bg-bg-main border border-border-main rounded-2xl outline-none focus:border-text-heading transition-all mb-4"
@@ -2700,7 +2700,7 @@ const handleEditCompany = async (company: any) => {
                               {themeData.siteName ||"DIRECTORY"}
                             </span>
                             <span className="text-[8px] font-medium text-primary mt-0.5">
-                              {themeData.siteTagline ||"Verified Network Identity"}
+                              {themeData.siteTagline ||"Process, Tanks & Terminals Industry Network"}
                             </span>
                          </div>
                        )}
