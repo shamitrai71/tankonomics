@@ -5,9 +5,8 @@
 > comments, or docs were found — see search notes at the bottom). Grounded in
 > the actual current schema and security-rule conventions this repo already
 > uses; nothing below assumes a pattern the app doesn't already have somewhere
-> else. Pairs with `COMPANY_CLASSIFICATION.md` (shelved — this document does
-> not depend on it and can proceed independently) and `USER_TIERS.md` (roles
-> vs. tiers distinction, reused below).
+> else. Pairs with `USER_TIERS.md` (roles vs. tiers distinction, reused
+> below). Cross-app decisions are in `T3_DECISIONS.md` (repo root).
 
 ## 1. The rule (as described, restated precisely)
 
@@ -294,7 +293,7 @@ location`, `location owner`, `sub-owner`, `location.*ownerUid`, and
 unrelated (`URL.revokeObjectURL()` calls, subscription-tier "revoke Pro/
 Founder" toggles, employee-verification "revoke verification"). No trace of
 this design exists in code, comments, or the seven docs in `docs/` +
-`HANDOFF_SUMMARY.md`. The data model and workflow above are a fresh
+`HANDOFF_SUMMARY.md` (since removed). The data model and workflow above are a fresh
 reconstruction from the description given, not a recovered original design —
 worth reconciling against whatever turns up if the original discussion is
 found in an earlier chat.

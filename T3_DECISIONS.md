@@ -3,7 +3,7 @@
 The single record of cross-app decisions for the three T3 apps. The same file
 sits at the root of all three repos; when it changes, copy it to all three.
 
-- **Last updated:** 15 Nov 2026.
+- **Last updated:** 26 Nov 2026.
 - **Status words:**
   - **Decided** means Shamit decided it.
   - **Proposed** means a design waiting for review.
@@ -462,7 +462,23 @@ Tankonomics.
 - **Search:** Typesense for Tankonomics (decided); other options for TWI and
   TankBazaar.
 
-## 15. Change log
+## 15. Tankonomics jobs and salary data — Decided (26 Nov 2026)
+
+- **No levels.fyi.** Levels.fyi is not used for the Tankonomics jobs section.
+  It covers mainly software and big-tech pay, has little data on tank,
+  terminal and process-industry roles in India or the Gulf, sells salary
+  data rather than job postings, and is enterprise-priced with unclear
+  display rights.
+- **Jobs come from verified companies.** Jobs are posted by claimed,
+  verified companies, in line with the claim and verification model; no
+  imported job feeds at launch.
+- **Own salary data later, through Surveys.** Tankonomics builds its own pay
+  data through the Surveys section, for example an annual **"Tank & Terminal
+  Industry Salary Survey"** for members. The data belongs to Tankonomics and
+  is specific to the industry, which levels.fyi cannot offer. It can become a
+  paid report or a lead magnet.
+
+## 16. Change log
 
 - **17 Oct 2026:** first version. Covers the data placement, sign-in bridge,
   company identity, database choice and scale review above.
@@ -479,3 +495,6 @@ Tankonomics.
   new §11 app placement, §12 category trees (Tankonomics now matches TWI and
   TankBazaar), §13 the Big Merge (decided rules and the proposed field
   additions), §14 releases and costs.
+- **26 Nov 2026:** new §15 (Tankonomics jobs and salary data: no levels.fyi,
+  jobs from verified companies, own salary survey through Surveys); change
+  log moved to §16.
