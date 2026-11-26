@@ -367,7 +367,7 @@ export default function CompanyProfile() {
       </div>
 
       {/* Identity card — overlaps the hero */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 -mt-20 md:-mt-24 relative z-10">
+      <div className="page-frame -mt-20 md:-mt-24 relative z-10">
         <div className="bg-bg-card border border-border-main rounded-2xl p-5 md:p-7 shadow-xl">
           <div className="flex flex-col md:flex-row md:items-end gap-5 md:gap-7">
             {/* Logo */}
@@ -485,7 +485,7 @@ export default function CompanyProfile() {
       {/* ============================================================
          CONTENT BODY
          ============================================================ */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 mt-10">
+      <div className="page-frame mt-10">
         {isOwner && (
           <div className="mb-8">
             {company.plan === "premium" ? (

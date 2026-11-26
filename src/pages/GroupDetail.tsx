@@ -501,7 +501,7 @@ export default function GroupDetail() {
       </div>
 
       {/* IDENTITY CARD — overlaps hero */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 -mt-16 md:-mt-20 relative z-10">
+      <div className="page-frame -mt-16 md:-mt-20 relative z-10">
         <div className="bg-bg-card border border-border-main rounded-2xl p-5 md:p-7 shadow-xl">
           <div className="flex flex-col md:flex-row md:items-end gap-5 md:gap-7">
             {/* Icon */}
@@ -579,7 +579,7 @@ export default function GroupDetail() {
       </div>
 
       {/* TABS */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 mt-8">
+      <div className="page-frame mt-8">
         <div className="flex gap-7 border-b border-border-main mb-8 overflow-x-auto">
           {([
             { key: "feed", label: "Feed", count: posts.length },
