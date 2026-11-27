@@ -519,11 +519,17 @@ None of this is on the company page, which every approved member can read.
   to `tankonomics.web.app/directory?category=…`. That directory is admin-only,
   so the link fails for everyone else. Remove it until there is a user-facing
   page to link to.
-- **Tankonomics → TankBazaar:** locations link to
-  `https://tankbazaar.com/#terminal-{N}`; merged facility ids are redirected
-  (`src/lib/tbLocationId.ts`). The TankBazaar side (that `#terminal-N` opens
-  the right facility, and its links back to Tankonomics and TWI) still has to
-  be checked in the TankBazaar repo.
+- **Tankonomics → TankBazaar (checked):** locations link to
+  `https://tankbazaar.com/#terminal-{N}`, which opens the facility for
+  signed-in members. Merged facility ids redirect on both sides, and the two
+  lists match (43 ids in `TB_ID_REDIRECT` in TankBazaar and in
+  `src/lib/tbLocationId.ts`); keep them in step. Fixed 27 Nov in TankBazaar:
+  a signed-out visitor's `#terminal-N` link now opens after sign-in, and the
+  `#/facility/{N}` form also follows merged ids. `#terminal-N` stays the form
+  Tankonomics stores.
+- **TankBazaar → Tankonomics and TWI:** TankBazaar has no links out; a
+  company shows its Tankonomics address (`/business/{slug}`) as text only, and
+  it never links to TWI (§11).
 
 *Other collections:* `organizations/{slug}` (parents that are not listed
 companies), `companyRelationships/{from}__{type}__{to}`,
@@ -625,4 +631,5 @@ validation report and is rehearsed on `tankonomics-staging` first.
 - **27 Nov 2026:** §13 — company pages, not a user directory (directory
   later, once pages are substantially claimed); company schema for approval
   (company page, admin-only store, locations, one location-type list);
-  LinkedIn button; links between the apps checked, with fixes listed.
+  LinkedIn button; links between the apps checked, with fixes listed
+  (TankBazaar side checked and fixed the same day).
