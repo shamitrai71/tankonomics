@@ -74,6 +74,7 @@ import { CATEGORY_SEED } from "../lib/categorySeed";
 import { COMPANY_SEED } from "../lib/companySeed";
 import { LOCATION_SEED } from "../lib/locationSeed";
 import { stableLocationDocId, tbIdFromUrl, resolveTbId, tbUrl } from "../lib/tbLocationId";
+import { COMPANY_TYPES, RELATIONSHIPS, LOCATION_TYPES, LOCATION_ROLES, locationTypeLabel, normaliseLocationType, companyCountry, companyDescription, companyLinkedin, listToText, textToList, slugify as slugifyName, SLUG_RE } from "../lib/companyFields";
 import { Layers } from "lucide-react";
 import { toast, confirmDialog } from "../lib/dialogs";
 
@@ -114,6 +115,44 @@ function getAncestorAndSelfIds(categoryIds: string[]): string[] {
   }
   return Array.from(result);
 }
+
+const EMPTY_COMPANY = {
+  slug: "",
+  name: "",
+  description: "",
+  country: "",
+  countryCode: "",
+  hqCity: "",
+  hqState: "",
+  logo: "",
+  heroImage: "",
+  website: "",
+  linkedin: "",
+  categoryIds: [] as string[],
+  companyTypes: [] as string[],
+  stockist: false,
+  aliases: "",
+  formerNames: "",
+  brands: "",
+  parentSlug: "",
+  parentRelationship: "",
+  twiId: "",
+  tbCompanyId: "",
+  sources: [] as string[],
+  registryVerified: false,
+  externalDirectoryUrl: "",
+  externalDirectoryName: "",
+  isFeatured: false,
+  products: [] as any[],
+  locations: [] as any[],
+};
+// Admin-only store: companies/{id}/private/admin (T3 §13). Never on the company page.
+const EMPTY_PRIVATE = {
+  legalName: "", legalNameSource: "", registrationId: "", lei: "", legalForm: "",
+  jurisdiction: "", registryStatus: "", email: "", phoneDialCode: "", phone: "",
+  sectors: "", msmeCategory: "", udyamNumber: "", notes: "",
+};
+const EMPTY_LOCATION = { name: "", type: "", address: "", city: "", state: "", country: "", lat: "", lng: "", role: "", externalUrl: "", facilityClass: [] as string[], processType: [] as string[], primaryClass: "", googlePlaceId: "" };
 
 export default function Admin() {
   const [activeTab, setActiveTab] = useState<Tab>("analytics");
@@ -253,26 +292,9 @@ export default function Admin() {
   const { data: taxonomyNodes, loading: loadingTaxonomy } = useCollection<any>("taxonomy", [], activeTab === "taxonomy" || activeTab === "resumes");
 
   const [newCategory, setNewCategory] = useState({ name:"", parentId:"", level: 1 });
-  const [newLocation, setNewLocation] = useState({ name: "", type: "", city: "", country: "", externalUrl: "", facilityClass: [] as string[], processType: [] as string[], primaryClass: "", googlePlaceId: "" });
-  const [newCompany, setNewCompany] = useState({ 
-    name:"", 
-    description:"", 
-    aboutUs:"",
-    address:"",
-    logo:"", 
-    heroImage:"",
-    website:"", 
-    socialLinks: {
-      linkedin:""
-    },
-    categoryId:"", 
-    subCategoryId:"", 
-    tier3CategoryId:"",
-    categoryIds: [] as string[],
-    isFeatured: false,
-    products: [] as any[],
-    locations: [] as any[]
-  });
+  const [newLocation, setNewLocation] = useState({ ...EMPTY_LOCATION });
+  const [companyPrivate, setCompanyPrivate] = useState({ ...EMPTY_PRIVATE });
+  const [newCompany, setNewCompany] = useState({ ...EMPTY_COMPANY });
   const [newProduct, setNewProduct] = useState({ name:"", description:"", image:"" });
   const [editingCompanyId, setEditingCompanyId] = useState<string | null>(null);
 
@@ -890,60 +912,79 @@ export default function Admin() {
   };
 
   const handleCreateCompany = async () => {
-    if (!newCompany.name.trim() || newCompany.categoryIds.length === 0) {
-      toast("Company name and at least one category are required.");
+    const slug = (editingCompanyId || newCompany.slug || slugifyName(newCompany.name)).trim();
+    if (!newCompany.name.trim() || !newCompany.country.trim()) {
+      toast("Company name and country are required.");
+      return;
+    }
+    if (!editingCompanyId && !SLUG_RE.test(slug)) {
+      toast("The slug may use only lower-case letters, digits and single hyphens.");
       return;
     }
 
-    // Build a normalized payload. Emit both categoryIds (array, new model)
-    // and categoryId (singular, used by older list/profile views) so the
-    // company object reads consistently across the app.
+    // Company page fields (T3 §13, decided 27 Nov 2026). Registration details,
+    // email and phone go to the admin-only store below, never here.
+    const toNum = (v: any) => (v === "" || v === null || v === undefined || isNaN(Number(v)) ? null : Number(v));
     const payload: any = {
+      slug,
       name: newCompany.name.trim(),
-      description: (newCompany.description ||"").trim(),
-      aboutUs: (newCompany.aboutUs ||"").trim(),
-      address: (newCompany.address ||"").trim(),
-      logo: newCompany.logo ||"",
-      heroImage: newCompany.heroImage ||"",
-      website: (newCompany.website ||"").trim(),
-      socialLinks: {
-        linkedin: newCompany.socialLinks?.linkedin ||"",
-      },
+      description: (newCompany.description || "").trim(),
+      country: newCompany.country.trim(),
+      countryCode: (newCompany.countryCode || "").trim().toUpperCase(),
+      hqCity: (newCompany.hqCity || "").trim(),
+      hqState: (newCompany.hqState || "").trim(),
+      logo: newCompany.logo || "",
+      heroImage: newCompany.heroImage || "",
+      website: (newCompany.website || "").trim(),
+      linkedin: (newCompany.linkedin || "").trim(),
       categoryIds: newCompany.categoryIds,
-      categoryId: newCompany.categoryIds[0], // first category for legacy readers
       allCategoryIds: getAncestorAndSelfIds(newCompany.categoryIds),
-      subCategoryId: newCompany.subCategoryId ||"",
-      tier3CategoryId: newCompany.tier3CategoryId ||"",
+      companyTypes: newCompany.companyTypes,
+      stockist: !!newCompany.stockist,
+      aliases: textToList(newCompany.aliases),
+      formerNames: textToList(newCompany.formerNames),
+      brands: textToList(newCompany.brands),
+      parentSlug: (newCompany.parentSlug || "").trim(),
+      parentRelationship: newCompany.parentSlug ? (newCompany.parentRelationship || "subsidiary") : "",
+      twiId: toNum(newCompany.twiId),
+      tbCompanyId: (newCompany.tbCompanyId || "").trim(),
+      sources: newCompany.sources,
+      registryVerified: !!newCompany.registryVerified,
+      externalDirectoryUrl: (newCompany.externalDirectoryUrl || "").trim(),
+      externalDirectoryName: (newCompany.externalDirectoryName || "").trim(),
       isFeatured: !!newCompany.isFeatured,
       products: Array.isArray(newCompany.products) ? newCompany.products : [],
       // NOTE: locations intentionally excluded — they live in the
-      // companies/{id}/locations subcollection now, written separately below
-      // once the company doc's real id is known (see docs/LOCATION_CLAIMING_DRAFT.md).
+      // companies/{id}/locations subcollection now, written separately below.
       updatedAt: serverTimestamp(),
     };
 
     try {
       let companyDocId: string;
       if (editingCompanyId) {
-        await updateDocument("companies", editingCompanyId, payload);
+        // Drop the fields the T3 schema retired.
+        await updateDocument("companies", editingCompanyId, {
+          ...payload,
+          aboutUs: deleteField(), address: deleteField(), socialLinks: deleteField(),
+          categoryId: deleteField(), subCategoryId: deleteField(), tier3CategoryId: deleteField(),
+        });
         companyDocId = editingCompanyId;
         setEditingCompanyId(null);
       } else {
-        const ref = await createDocument("companies", {
-          ...payload,
-          isClaimed: false,
-          ownerUid:"",
-          createdAt: serverTimestamp(),
-        });
-        // NOTE: createDocument uses addDoc, which assigns a random id — new
-        // companies made through this form are NOT slug-addressable the way
-        // every bulk-seeded company is (doc id = slug elsewhere in the app,
-        // per ENGINEERING_NOTES.md §5.1). Pre-existing behavior, unrelated
-        // to this change — flagging it here since it's directly relevant to
-        // this company's location subcollection path, not because it was
-        // introduced by this edit.
-        companyDocId = ref!.id;
+        // Document id = slug, the shared key across the three apps.
+        const ref = doc(db, "companies", slug);
+        if ((await getDoc(ref)).exists()) {
+          toast(`A company with the slug "${slug}" already exists.`);
+          return;
+        }
+        await setDoc(ref, { ...payload, isClaimed: false, ownerUid: "", createdAt: serverTimestamp() });
+        companyDocId = slug;
       }
+
+      // Admin-only store.
+      const priv: any = {};
+      for (const [k, v] of Object.entries(companyPrivate)) priv[k] = k === "sectors" ? textToList(String(v)) : String(v || "").trim();
+      await setDoc(doc(db, "companies", companyDocId, "private", "admin"), { ...priv, updatedAt: serverTimestamp() }, { merge: true });
 
       // Write each location in the form's local list to its own subcollection
       // doc. Entries carried forward from handleEditCompany already have a
@@ -958,7 +999,10 @@ export default function Admin() {
       const usedIds = new Set<string>(newCompany.locations.filter((l: any) => l.id).map((l: any) => l.id));
       for (const loc of newCompany.locations) {
         const descriptiveFields = {
-          name: loc.name, type: loc.type, city: loc.city, country: loc.country,
+          name: loc.name, type: normaliseLocationType(loc.type), address: loc.address || "",
+          city: loc.city || "", state: loc.state || "",
+          country: loc.country || payload.country, countryCode: loc.countryCode || payload.countryCode,
+          lat: toNum(loc.lat), lng: toNum(loc.lng), role: loc.role || "",
           externalUrl: loc.externalUrl || "", facilityClass: loc.facilityClass || [],
           processType: loc.processType || [], primaryClass: loc.primaryClass || "",
           googlePlaceId: loc.googlePlaceId || "",
@@ -966,7 +1010,7 @@ export default function Admin() {
         if (loc.id) {
           await setDoc(doc(db, "companies", companyDocId, "locations", loc.id), { ...descriptiveFields, updatedAt: serverTimestamp() }, { merge: true });
         } else {
-          let locId = slugify(loc.type || loc.name || "location");
+          let locId = stableLocationDocId(loc.externalUrl) || slugify(loc.type || loc.name || "location");
           while (usedIds.has(locId)) locId = `${locId}-${Date.now().toString(36)}`;
           usedIds.add(locId);
           await setDoc(doc(db, "companies", companyDocId, "locations", locId), {
@@ -977,23 +1021,8 @@ export default function Admin() {
         }
       }
 
-      setNewCompany({
-        name:"",
-        description:"",
-        aboutUs:"",
-        address:"",
-        logo:"",
-        heroImage:"",
-        website:"",
-        socialLinks: { linkedin:"" },
-        categoryId:"",
-        subCategoryId:"",
-        tier3CategoryId:"",
-        categoryIds: [],
-        isFeatured: false,
-        products: [],
-        locations: []
-      });
+      setNewCompany({ ...EMPTY_COMPANY });
+      setCompanyPrivate({ ...EMPTY_PRIVATE });
     } catch (err: any) {
       console.error("Company save failed:", err);
       toast(`Company save failed: ${err?.message ||"Unknown error"}`);
@@ -1011,23 +1040,48 @@ const handleEditCompany = async (company: any) => {
   } catch (err) {
     console.error("Failed to load locations for edit:", err);
   }
+  let priv: any = {};
+  try {
+    const ps = await getDoc(doc(db, "companies", company.id, "private", "admin"));
+    if (ps.exists()) priv = ps.data();
+  } catch (err) {
+    console.error("Failed to load the admin-only record:", err);
+  }
+  setCompanyPrivate({
+    ...EMPTY_PRIVATE,
+    ...Object.fromEntries(Object.keys(EMPTY_PRIVATE).map((k) => [k, k === "sectors" ? listToText(priv[k]) : (priv[k] ?? "")])),
+  } as any);
   setNewCompany({
-    name: company.name,
-    description: company.description,
-    aboutUs: company.aboutUs ||"",
-    address: company.address ||"",
-    logo: company.logo,
-    heroImage: company.heroImage ||"",
-    website: company.website,
-    socialLinks: { linkedin: company.socialLinks?.linkedin ||"" },
-    categoryId: company.categoryId,
-    subCategoryId: company.subCategoryId ||"",
-    tier3CategoryId: company.tier3CategoryId ||"",
-    categoryIds: company.categoryIds || [],
-    isFeatured: company.isFeatured || false,
+    ...EMPTY_COMPANY,
+    slug: company.id,
+    name: company.name || "",
+    description: companyDescription(company),
+    country: companyCountry(company),
+    countryCode: company.countryCode || "",
+    hqCity: company.hqCity || "",
+    hqState: company.hqState || "",
+    logo: company.logo || "",
+    heroImage: company.heroImage || "",
+    website: company.website || "",
+    linkedin: companyLinkedin(company),
+    categoryIds: company.categoryIds?.length ? company.categoryIds : [company.categoryId].filter(Boolean),
+    companyTypes: company.companyTypes || [],
+    stockist: !!company.stockist,
+    aliases: listToText(company.aliases),
+    formerNames: listToText(company.formerNames),
+    brands: listToText(company.brands),
+    parentSlug: company.parentSlug || "",
+    parentRelationship: company.parentRelationship || "",
+    twiId: company.twiId != null ? String(company.twiId) : "",
+    tbCompanyId: company.tbCompanyId || "",
+    sources: company.sources || [],
+    registryVerified: !!company.registryVerified,
+    externalDirectoryUrl: company.externalDirectoryUrl || "",
+    externalDirectoryName: company.externalDirectoryName || "",
+    isFeatured: !!company.isFeatured,
     products: company.products || [],
-    locations: existingLocations
-  });
+    locations: existingLocations.map((l: any) => ({ ...EMPTY_LOCATION, ...l, lat: l.lat ?? "", lng: l.lng ?? "" })),
+  } as any);
   setEditingCompanyId(company.id);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
@@ -1849,33 +1903,65 @@ const handleEditCompany = async (company: any) => {
                     <label className="eyebrow tabular text-text-body/55 mb-1 block">Company Name</label>
                     <input 
                       value={newCompany.name}
-                      onChange={(e) => setNewCompany({...newCompany, name: e.target.value})}
+                      onChange={(e) => setNewCompany({...newCompany, name: e.target.value, ...(editingCompanyId ? {} : { slug: slugifyName(e.target.value) })})}
                       className="w-full p-4 bg-bg-main border border-border-main rounded-2xl"
                     />
                   </div>
                   <div>
-                    <label className="eyebrow tabular text-text-body/55 mb-1 block">Short Description (for cards)</label>
-                    <input 
+                    <label className="eyebrow tabular text-text-body/55 mb-1 block">Slug (page address; never changes once saved)</label>
+                    <input
+                      value={newCompany.slug}
+                      disabled={!!editingCompanyId}
+                      onChange={(e) => setNewCompany({...newCompany, slug: e.target.value.trim().toLowerCase()})}
+                      className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs font-mono disabled:opacity-60"
+                      placeholder="larsen-and-toubro-limited"
+                    />
+                  </div>
+                  <div>
+                    <label className="eyebrow tabular text-text-body/55 mb-1 block">Description</label>
+                    <textarea
                       value={newCompany.description}
                       onChange={(e) => setNewCompany({...newCompany, description: e.target.value})}
-                      className="w-full p-4 bg-bg-main border border-border-main rounded-2xl"
-                    />
-                  </div>
-                  <div>
-                    <label className="eyebrow tabular text-text-body/55 mb-1 block">About Us (Full Text)</label>
-                    <textarea 
-                      value={newCompany.aboutUs}
-                      onChange={(e) => setNewCompany({...newCompany, aboutUs: e.target.value})}
                       className="w-full p-4 bg-bg-main border border-border-main rounded-2xl h-32 resize-none"
                     />
                   </div>
-                  <div>
-                    <label className="eyebrow tabular text-text-body/55 mb-1 block">Company Address</label>
-                    <input 
-                      value={newCompany.address}
-                      onChange={(e) => setNewCompany({...newCompany, address: e.target.value})}
-                      className="w-full p-4 bg-bg-main border border-border-main rounded-2xl"
-                    />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Country</label>
+                      <input
+                        value={newCompany.country as any}
+                        onChange={(e) => setNewCompany({...newCompany, country: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder="India"
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Country code (ISO-2)</label>
+                      <input
+                        value={newCompany.countryCode as any}
+                        onChange={(e) => setNewCompany({...newCompany, countryCode: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder="IN"
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">HQ city</label>
+                      <input
+                        value={newCompany.hqCity as any}
+                        onChange={(e) => setNewCompany({...newCompany, hqCity: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder="Mumbai"
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">HQ state</label>
+                      <input
+                        value={newCompany.hqState as any}
+                        onChange={(e) => setNewCompany({...newCompany, hqState: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder="Maharashtra"
+                      />
+                    </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -1959,8 +2045,8 @@ const handleEditCompany = async (company: any) => {
                         <Linkedin className="w-3 h-3 text-blueprint" /> LinkedIn
                       </label>
                       <input 
-                        value={newCompany.socialLinks?.linkedin ||""}
-                        onChange={(e) => setNewCompany({...newCompany, socialLinks: { ...newCompany.socialLinks, linkedin: e.target.value }})}
+                        value={newCompany.linkedin}
+                        onChange={(e) => setNewCompany({...newCompany, linkedin: e.target.value})}
                         className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                         placeholder="LinkedIn Profile URL"
                       />
@@ -2019,8 +2105,8 @@ const handleEditCompany = async (company: any) => {
                         className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
                       >
                         <option value="">Type…</option>
-                        {["port terminal","inland terminal","plant","refinery","office","factory","depot","yard","oil rig"].map(t => (
-                          <option key={t} value={t}>{t}</option>
+                        {LOCATION_TYPES.map(([v, l]) => (
+                          <option key={v} value={v}>{l}</option>
                         ))}
                       </select>
                       <input
@@ -2041,6 +2127,40 @@ const handleEditCompany = async (company: any) => {
                         onChange={(e) => setNewLocation({ ...newLocation, externalUrl: e.target.value })}
                         className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
                       />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 mb-2">
+                      <input
+                        placeholder="Street address"
+                        value={newLocation.address}
+                        onChange={(e) => setNewLocation({ ...newLocation, address: e.target.value })}
+                        className="lg:col-span-2 p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
+                      />
+                      <input
+                        placeholder="State"
+                        value={newLocation.state}
+                        onChange={(e) => setNewLocation({ ...newLocation, state: e.target.value })}
+                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
+                      />
+                      <input
+                        placeholder="Latitude"
+                        value={newLocation.lat}
+                        onChange={(e) => setNewLocation({ ...newLocation, lat: e.target.value })}
+                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
+                      />
+                      <input
+                        placeholder="Longitude"
+                        value={newLocation.lng}
+                        onChange={(e) => setNewLocation({ ...newLocation, lng: e.target.value })}
+                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
+                      />
+                      <select
+                        value={newLocation.role}
+                        onChange={(e) => setNewLocation({ ...newLocation, role: e.target.value })}
+                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
+                      >
+                        <option value="">Role at site (facilities)…</option>
+                        {LOCATION_ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                      </select>
                     </div>
                     {/* Richer facility attributes */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
@@ -2110,9 +2230,9 @@ const handleEditCompany = async (company: any) => {
                     <button
                       onClick={() => {
                         if (!newLocation.name.trim() || !newLocation.type) return;
-                        const loc = { ...newLocation, primaryClass: newLocation.primaryClass || newLocation.facilityClass[0] || "" };
+                        const loc = { ...newLocation, country: newLocation.country || newCompany.country, primaryClass: newLocation.primaryClass || newLocation.facilityClass[0] || "" };
                         setNewCompany({ ...newCompany, locations: [...newCompany.locations, loc] });
-                        setNewLocation({ name: "", type: "", city: "", country: "", externalUrl: "", facilityClass: [], processType: [], primaryClass: "", googlePlaceId: "" });
+                        setNewLocation({ ...EMPTY_LOCATION });
                       }}
                       className="text-[13px] px-3 py-1.5 bg-text-heading text-bg-card rounded-lg hover:brightness-110 transition-all"
                     >
@@ -2125,7 +2245,7 @@ const handleEditCompany = async (company: any) => {
                           <div key={i} className="p-2.5 bg-bg-card border border-border-main rounded-lg flex items-center justify-between gap-3 group">
                             <div className="min-w-0 flex items-center gap-2">
                               <span className="text-[13px] font-medium truncate">{loc.name}</span>
-                              {loc.type && <span className="eyebrow tabular text-[9px] px-1.5 py-0.5 rounded-full bg-bg-main text-text-body/55 shrink-0">{loc.type}</span>}
+                              {loc.type && <span className="eyebrow tabular text-[9px] px-1.5 py-0.5 rounded-full bg-bg-main text-text-body/55 shrink-0">{locationTypeLabel(loc.type)}</span>}
                               {(Array.isArray(loc.facilityClass) ? loc.facilityClass : []).map((fc: string) => (
                                 <span key={fc} className="eyebrow tabular text-[9px] px-1.5 py-0.5 rounded-full shrink-0 capitalize" style={fc === "process" ? { background: "#FAEEDA", color: "#854F0B" } : { background: "#E6F1FB", color: "#0C447C" }}>{fc}</span>
                               ))}
@@ -2163,17 +2283,284 @@ const handleEditCompany = async (company: any) => {
                           Featured Company (Rich Background)
                         </label>
                       </div>
+
+                    {/* Company types (shared TWI / TankBazaar codes) */}
+                    <div className="mt-4 p-4 bg-bg-main border border-border-main rounded-2xl">
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Company type</label>
+                      <div className="flex flex-wrap gap-x-4 gap-y-2 mt-1">
+                        {COMPANY_TYPES.map(([code, label]) => (
+                          <label key={code} className="flex items-center gap-1.5 text-[12px] cursor-pointer">
+                            <input
+                              type="checkbox"
+                              className="w-4 h-4 rounded border-border-main"
+                              checked={newCompany.companyTypes.includes(code)}
+                              onChange={() => setNewCompany({ ...newCompany, companyTypes: newCompany.companyTypes.includes(code) ? newCompany.companyTypes.filter((x: string) => x !== code) : [...newCompany.companyTypes, code] })}
+                            />
+                            {label}
+                          </label>
+                        ))}
+                        <label className="flex items-center gap-1.5 text-[12px] cursor-pointer">
+                          <input type="checkbox" className="w-4 h-4 rounded border-border-main" checked={newCompany.stockist} onChange={(e) => setNewCompany({ ...newCompany, stockist: e.target.checked })} />
+                          Stockist
+                        </label>
+                      </div>
+                    </div>
+
+                    {/* Names */}
+                    <div className="mt-4 space-y-3">
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Also known as (separate with ;)</label>
+                      <input
+                        value={newCompany.aliases as any}
+                        onChange={(e) => setNewCompany({...newCompany, aliases: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder="L&T; Larsen & Toubro"
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Former names (separate with ;)</label>
+                      <input
+                        value={newCompany.formerNames as any}
+                        onChange={(e) => setNewCompany({...newCompany, formerNames: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Brands (separate with ;)</label>
+                      <input
+                        value={newCompany.brands as any}
+                        onChange={(e) => setNewCompany({...newCompany, brands: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                    </div>
+
+                    {/* Group */}
+                    <div className="mt-4 grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Parent company slug</label>
+                      <input
+                        value={newCompany.parentSlug as any}
+                        onChange={(e) => setNewCompany({...newCompany, parentSlug: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder="tata-group"
+                      />
+                    </div>
+                      <div>
+                        <label className="eyebrow tabular text-text-body/55 mb-1 block">Relationship</label>
+                        <select
+                          value={newCompany.parentRelationship}
+                          onChange={(e) => setNewCompany({ ...newCompany, parentRelationship: e.target.value })}
+                          className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        >
+                          <option value="">—</option>
+                          {RELATIONSHIPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Links to the other apps */}
+                    <div className="mt-4 grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">TWI id</label>
+                      <input
+                        value={newCompany.twiId as any}
+                        onChange={(e) => setNewCompany({...newCompany, twiId: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">TankBazaar company id</label>
+                      <input
+                        value={newCompany.tbCompanyId as any}
+                        onChange={(e) => setNewCompany({...newCompany, tbCompanyId: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder="CO00013"
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Listing link (TWI or TankBazaar)</label>
+                      <input
+                        value={newCompany.externalDirectoryUrl as any}
+                        onChange={(e) => setNewCompany({...newCompany, externalDirectoryUrl: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder="https://…"
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Listing link name</label>
+                      <input
+                        value={newCompany.externalDirectoryName as any}
+                        onChange={(e) => setNewCompany({...newCompany, externalDirectoryName: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder="TankWorld India"
+                      />
+                    </div>
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 p-4 bg-bg-main border border-border-main rounded-2xl">
+                      <span className="eyebrow tabular text-text-body/55 mb-1 block !mb-0">Source</span>
+                      {["TWI", "TankBazaar"].map((src) => (
+                        <label key={src} className="flex items-center gap-1.5 text-[12px] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            className="w-4 h-4 rounded border-border-main"
+                            checked={newCompany.sources.includes(src)}
+                            onChange={() => setNewCompany({ ...newCompany, sources: newCompany.sources.includes(src) ? newCompany.sources.filter((x: string) => x !== src) : [...newCompany.sources, src] })}
+                          />
+                          {src}
+                        </label>
+                      ))}
+                      <label className="flex items-center gap-1.5 text-[12px] cursor-pointer">
+                        <input type="checkbox" className="w-4 h-4 rounded border-border-main" checked={newCompany.registryVerified} onChange={(e) => setNewCompany({ ...newCompany, registryVerified: e.target.checked })} />
+                        Registry verified
+                      </label>
+                    </div>
+
+                    {/* Admin-only store */}
+                    <div className="mt-4 p-4 border-2 border-dashed border-rust/40 rounded-2xl space-y-3">
+                      <p className="eyebrow tabular text-rust flex items-center gap-1.5"><Lock className="w-3 h-3" /> Admin only — never shown on the company page</p>
+                      <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Legal name</label>
+                      <input
+                        value={companyPrivate.legalName as any}
+                        onChange={(e) => setCompanyPrivate({...companyPrivate, legalName: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Legal name source</label>
+                      <input
+                        value={companyPrivate.legalNameSource as any}
+                        onChange={(e) => setCompanyPrivate({...companyPrivate, legalNameSource: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Registration ID</label>
+                      <input
+                        value={companyPrivate.registrationId as any}
+                        onChange={(e) => setCompanyPrivate({...companyPrivate, registrationId: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">LEI</label>
+                      <input
+                        value={companyPrivate.lei as any}
+                        onChange={(e) => setCompanyPrivate({...companyPrivate, lei: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Legal form</label>
+                      <input
+                        value={companyPrivate.legalForm as any}
+                        onChange={(e) => setCompanyPrivate({...companyPrivate, legalForm: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Jurisdiction</label>
+                      <input
+                        value={companyPrivate.jurisdiction as any}
+                        onChange={(e) => setCompanyPrivate({...companyPrivate, jurisdiction: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Registry status</label>
+                      <input
+                        value={companyPrivate.registryStatus as any}
+                        onChange={(e) => setCompanyPrivate({...companyPrivate, registryStatus: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">MSME category</label>
+                      <input
+                        value={companyPrivate.msmeCategory as any}
+                        onChange={(e) => setCompanyPrivate({...companyPrivate, msmeCategory: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Udyam number</label>
+                      <input
+                        value={companyPrivate.udyamNumber as any}
+                        onChange={(e) => setCompanyPrivate({...companyPrivate, udyamNumber: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Email</label>
+                      <input
+                        value={companyPrivate.email as any}
+                        onChange={(e) => setCompanyPrivate({...companyPrivate, email: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Phone dial code</label>
+                      <input
+                        value={companyPrivate.phoneDialCode as any}
+                        onChange={(e) => setCompanyPrivate({...companyPrivate, phoneDialCode: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Phone</label>
+                      <input
+                        value={companyPrivate.phone as any}
+                        onChange={(e) => setCompanyPrivate({...companyPrivate, phone: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                      </div>
+                    <div>
+                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Sectors served (separate with ;)</label>
+                      <input
+                        value={companyPrivate.sectors as any}
+                        onChange={(e) => setCompanyPrivate({...companyPrivate, sectors: e.target.value})}
+                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
+                        placeholder=""
+                      />
+                    </div>
+                      <div>
+                        <label className="eyebrow tabular text-text-body/55 mb-1 block">Notes</label>
+                        <textarea
+                          value={companyPrivate.notes}
+                          onChange={(e) => setCompanyPrivate({ ...companyPrivate, notes: e.target.value })}
+                          className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs h-20 resize-none"
+                        />
+                      </div>
+                    </div>
                     </div>
                   </div>
                   <button 
                     onClick={handleCreateCompany}
-                    disabled={!newCompany.name.trim() || newCompany.categoryIds.length === 0}
+                    disabled={!newCompany.name.trim() || !newCompany.country.trim()}
                     className="w-full bg-primary text-white font-medium py-4 rounded-2xl shadow-sm hover:brightness-110 transition-all flex items-center justify-center gap-3 active:scale-95 text-xs mt-6"
                   >
                     <Building2 className="w-5 h-5" /> {editingCompanyId ? "Update Profile" : "Register Business"}
                   </button>
                   {editingCompanyId && (
-                    <button onClick={() => setEditingCompanyId(null)} className="w-full eyebrow tabular text-text-body/55 hover:text-text-body">Cancel Editing</button>
+                    <button onClick={() => { setEditingCompanyId(null); setNewCompany({ ...EMPTY_COMPANY }); setCompanyPrivate({ ...EMPTY_PRIVATE }); }} className="w-full eyebrow tabular text-text-body/55 hover:text-text-body">Cancel Editing</button>
                   )}
                 </div>
               </div>

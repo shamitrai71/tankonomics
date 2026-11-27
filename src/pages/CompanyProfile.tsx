@@ -17,7 +17,8 @@
 
 import { useState } from "react";
 import { SafeImage } from "../components/SafeImage";
-import { companyInitials, companyLocation, companyStatus, STATUS_LABEL } from "../lib/companyDisplay";
+import { companyInitials, companyStatus, STATUS_LABEL } from "../lib/companyDisplay";
+import { companyHqLine, companyDescription, companyLinkedin, companyTypeLabels, companyOtherNames, locationTypeLabel, normaliseLocationType, mapsUrl, RELATIONSHIP_LABEL, LOCATION_ROLE_LABEL } from "../lib/companyFields";
 import { useParams, Link } from "react-router-dom";
 import { useCollection, createDocument, updateDocument } from "../hooks/useFirestore";
 import { useAuth } from "../App";
@@ -217,6 +218,10 @@ export default function CompanyProfile() {
   const [engagementLoading, setEngagementLoading] = useState(false);
 
   const company = companies[0];
+  // Parent company (T3 §13): shown as "Subsidiary of …" when it has a page here.
+  const parentSlug: string = company?.parentSlug || "";
+  const { data: parentCompanies } = useCollection<any>("companies", [where("__name__", "==", parentSlug || "__none__")], !!parentSlug);
+  const parentCompany = parentCompanies[0];
   const isOwner = !!user && !!company?.ownerUid && user.uid === company.ownerUid;
   const status = companyStatus(company, hasPendingClaim);
 
@@ -397,8 +402,11 @@ export default function CompanyProfile() {
                   </span>
                 )}
               </div>
-              {company.address && (
-                <p className="text-[13px] text-text-body mt-2">{company.address}</p>
+              {companyHqLine(company) && (
+                <p className="text-[13px] text-text-body mt-2 flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                  {companyHqLine(company)}
+                </p>
               )}
               {status === "unclaimed" && (
                 <p className="text-[13px] text-text-body mt-2 max-w-xl">
@@ -465,9 +473,9 @@ export default function CompanyProfile() {
                   <ExternalLink className="w-3 h-3" strokeWidth={1.75} />
                 </a>
               )}
-              {(company.linkedin || company.socialLinks?.linkedin) && (
+              {companyLinkedin(company) && (
                 <a
-                  href={company.linkedin || company.socialLinks?.linkedin}
+                  href={companyLinkedin(company)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2.5 bg-bg-card border border-border-main text-[#0a66c2] rounded-xl text-[13px] font-medium hover:border-[#0a66c2] transition-all"
@@ -604,9 +612,39 @@ export default function CompanyProfile() {
                     <p className="eyebrow tabular text-text-body/55 mb-3">Organisational summary</p>
                     <h2 className="font-display text-3xl text-text-heading mb-5 leading-tight">About {company.name}</h2>
                     <p className="text-text-body leading-relaxed whitespace-pre-wrap text-[15px]">
-                      {company.aboutUs || company.description || "No description has been added for this company yet."}
+                      {companyDescription(company) || "No description has been added for this company yet."}
                     </p>
                   </section>
+
+                  {(() => {
+                    // Names, brands and company types (T3 §13). Each line shows only when there is data.
+                    const otherNames = companyOtherNames(company);
+                    const brands: string[] = Array.isArray(company.brands) ? company.brands.filter(Boolean) : [];
+                    const types = companyTypeLabels(company);
+                    if (!otherNames.length && !brands.length && !types.length) return null;
+                    const Row = ({ label, items, chips }: { label: string; items: string[]; chips?: boolean }) =>
+                      items.length ? (
+                        <div className="py-3 first:pt-0 last:pb-0">
+                          <p className="eyebrow tabular text-text-body/55 mb-2">{label}</p>
+                          {chips ? (
+                            <div className="flex flex-wrap gap-1.5">
+                              {items.map((t) => (
+                                <span key={t} className="px-2.5 py-1 bg-primary/10 text-primary rounded-lg text-[13px] font-medium">{t}</span>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="text-[14px] text-text-heading">{items.join(" · ")}</p>
+                          )}
+                        </div>
+                      ) : null;
+                    return (
+                      <section className="p-5 bg-bg-card border border-border-main rounded-xl divide-y divide-border-main">
+                        <Row label="Company type" items={types} chips />
+                        <Row label="Also known as" items={otherNames} />
+                        <Row label="Brands" items={brands} />
+                      </section>
+                    );
+                  })()}
 
                   {(() => {
                     // Every applicable top-level SECTOR (e.g. "Tank Systems &
@@ -667,7 +705,7 @@ export default function CompanyProfile() {
                     <div className="p-4 bg-bg-card border border-border-main rounded-xl">
                       <p className="eyebrow tabular text-text-body/55 mb-1">Location</p>
                       <p className="text-[14px] font-medium text-text-heading truncate">
-                        {companyLocation(company.address) || "Not listed"}
+                        {companyHqLine(company) || "Not listed"}
                       </p>
                     </div>
                   </div>
@@ -677,7 +715,7 @@ export default function CompanyProfile() {
               {/* Products */}
               {activeTab === "products" && (
                 <motion.div key="products" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {company.products.map((product: any, i: number) => {
+                  {(company.products || []).map((product: any, i: number) => {
                     const productRecs = productRecommendations.filter((r: any) => r.productName === product.name);
                     const hasRecommended = productRecs.some((r: any) => r.userUid === user?.uid);
 
@@ -778,7 +816,7 @@ export default function CompanyProfile() {
                     const q = locationSearch.trim().toLowerCase();
                     const filteredLocations = q
                       ? locations.filter((loc: any) =>
-                          [loc.name, loc.city, loc.country, loc.type].some(
+                          [loc.name, loc.city, loc.state, loc.address, loc.country, loc.type, locationTypeLabel(loc.type)].some(
                             (f: any) => typeof f === "string" && f.toLowerCase().includes(q)
                           )
                         )
@@ -806,11 +844,23 @@ export default function CompanyProfile() {
                         <div className="flex items-start justify-between gap-3 mb-3">
                           <div className="min-w-0">
                             <h4 className="font-display text-lg text-text-heading leading-tight truncate">{loc.name}</h4>
-                            {(loc.city || loc.country) && (
+                            {(loc.city || loc.state || loc.country) && (
                               <p className="eyebrow tabular text-text-body/55 mt-1 flex items-center gap-1.5">
                                 <MapPin className="w-3 h-3 shrink-0" strokeWidth={1.75} />
-                                {[loc.city, loc.country].filter(Boolean).join(", ")}
+                                {[loc.city, loc.state, loc.country].filter(Boolean).join(", ")}
                               </p>
+                            )}
+                            {loc.address && (
+                              <p className="text-[12px] text-text-body/70 mt-1.5 leading-snug">{loc.address}</p>
+                            )}
+                            {normaliseLocationType(loc.type) === "pipeline" && (loc.origin || loc.destination || loc.lengthKm) && (
+                              <p className="text-[12px] text-text-body/70 mt-1.5 leading-snug">
+                                {[loc.origin && loc.destination ? `${loc.origin} → ${loc.destination}` : (loc.origin || loc.destination),
+                                  loc.lengthKm ? `${Number(loc.lengthKm).toLocaleString()} km` : ""].filter(Boolean).join(" · ")}
+                              </p>
+                            )}
+                            {loc.role && LOCATION_ROLE_LABEL[loc.role] && (
+                              <p className="eyebrow tabular text-text-body/45 mt-1">{LOCATION_ROLE_LABEL[loc.role]}</p>
                             )}
                             {Array.isArray(loc.processType) && loc.processType.length > 0 && (
                               <p className="eyebrow tabular text-text-body/45 mt-1 capitalize">{loc.processType.join(" · ")}</p>
@@ -827,7 +877,7 @@ export default function CompanyProfile() {
                               </span>
                             ))}
                             {loc.type && (
-                              <span className="eyebrow tabular text-[9px] px-2 py-1 rounded-full bg-bg-main text-text-body/55 whitespace-nowrap">{loc.type}</span>
+                              <span className="eyebrow tabular text-[9px] px-2 py-1 rounded-full bg-bg-main text-text-body/55 whitespace-nowrap">{locationTypeLabel(loc.type)}</span>
                             )}
                           </div>
                         </div>
@@ -839,15 +889,13 @@ export default function CompanyProfile() {
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1.5 eyebrow tabular text-accent hover:gap-2.5 transition-all"
                             >
-                              View on TankBazaar
+                              {normaliseLocationType(loc.type) === "pipeline" ? "Pipeline on TankBazaar" : "View on TankBazaar"}
                               <ExternalLink className="w-3 h-3" strokeWidth={1.75} />
                             </a>
                           )}
-                          {(loc.name || loc.city) && (
+                          {(loc.name || loc.city) && normaliseLocationType(loc.type) !== "pipeline" && (
                             <a
-                              href={loc.googlePlaceId
-                                ? `https://www.google.com/maps/place/?q=place_id:${loc.googlePlaceId}`
-                                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([loc.name, loc.city, loc.country].filter(Boolean).join(" "))}`}
+                              href={mapsUrl(loc)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1.5 eyebrow tabular text-accent hover:gap-2.5 transition-all"
@@ -1109,6 +1157,22 @@ export default function CompanyProfile() {
                     Admin dashboard
                     <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
                   </Link>
+                )}
+              </div>
+            )}
+
+            {/* Parent company (T3 §13) */}
+            {parentSlug && (
+              <div className="bg-bg-card border border-border-main rounded-2xl p-6">
+                <p className="eyebrow tabular text-text-body/55 mb-2">
+                  {RELATIONSHIP_LABEL[company.parentRelationship] || "Part of"}
+                </p>
+                {parentCompany ? (
+                  <Link to={`/business/${parentSlug}`} className="text-[15px] font-medium text-primary hover:underline">
+                    {parentCompany.name}
+                  </Link>
+                ) : (
+                  <p className="text-[15px] font-medium text-text-heading capitalize">{parentSlug.replace(/-/g, " ")}</p>
                 )}
               </div>
             )}

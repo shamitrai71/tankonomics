@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, createContext, useContext, ReactNode } from "react";
+import { companyHqLine } from "./lib/companyFields";
 import { 
   BrowserRouter as Router, 
   Routes, 
@@ -260,10 +261,10 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
   type SearchResult = { type: string; id: string; title: string; subtitle?: string; go: () => void };
   const searchResults: SearchResult[] = !searchEnabled ? [] : [
     ...searchCompanies
-      .filter((c: any) => matchesAll(c.name, c.description, c.address))
+      .filter((c: any) => matchesAll(c.name, c.description, companyHqLine(c), ...(c.aliases || []), ...(c.formerNames || []), ...(c.brands || [])))
       .sort(byRelevance((c: any) => c.name))
       .slice(0, 5)
-      .map((c: any) => ({ type: "Company", id: c.id, title: c.name, subtitle: c.address, go: () => navigate(`/business/${c.id}`) })),
+      .map((c: any) => ({ type: "Company", id: c.id, title: c.name, subtitle: companyHqLine(c), go: () => navigate(`/business/${c.id}`) })),
     ...searchJobs
       .filter((j: any) => matchesAll(j.title, j.companyName, j.description))
       .sort(byRelevance((j: any) => j.title))
