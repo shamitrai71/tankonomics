@@ -235,10 +235,17 @@ service cloud.firestore {
              data.createdAt == request.time;
     }
 
+    // Company page (T3 §13 schema, decided 27 Nov 2026). Categories are the
+    // `categoryIds` list (may be empty for a company with no facilities yet);
+    // the legacy single `categoryId` is optional. Registration details, email
+    // and phone never go here: they live in companies/{id}/private/{doc}.
     function isValidCompany(data) {
-      return data.keys().hasAll(['name', 'categoryId']) &&
+      return data.keys().hasAll(['name']) &&
              data.name is string && data.name.size() <= 256 &&
-             data.categoryId is string &&
+             (!('categoryIds' in data.keys()) || data.categoryIds is list) &&
+             (!('categoryId' in data.keys()) || data.categoryId is string) &&
+             !('legalName' in data.keys()) && !('registrationId' in data.keys()) &&
+             !('lei' in data.keys()) && !('email' in data.keys()) && !('phone' in data.keys()) &&
              (!('aboutUs' in data.keys()) || data.aboutUs is string) &&
              (!('address' in data.keys()) || data.address is string) &&
              (!('heroImage' in data.keys()) || data.heroImage is string) &&
@@ -591,6 +598,13 @@ service cloud.firestore {
     // approval / revoke are deferred; when built, those specific actions
     // should route through a Cloud Function that checks the caller's
     // authority server-side, not a broadened rule here (see that doc, §5).
+    // Admin-only store for each company (T3 §13, decided 27 Nov 2026): legal
+    // name, registration ids, email, phone, sectors, MSME / Udyam, notes and
+    // location sources. Never readable by members.
+    match /companies/{companyId}/private/{docId} {
+      allow read, write: if isAdmin();
+    }
+
     match /companies/{companyId}/locations/{locationId} {
       allow read: if isApprovedUser();
       allow write: if isAdmin();

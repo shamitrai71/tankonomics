@@ -51,8 +51,10 @@ export const TB_ID_REDIRECTS: Record<number, number> = {
   7760: 7761,              // V440 duplicate merge
 };
 
+// Reads both TankBazaar link forms: #terminal-<N> (the stored form, T3 §13)
+// and #/facility/<N> (older exports).
 export function tbIdFromUrl(url?: string | null): number | null {
-  const m = /#terminal-(\d+)/.exec(url || "");
+  const m = /#(?:terminal-|\/facility\/)(\d+)/.exec(url || "");
   return m ? parseInt(m[1], 10) : null;
 }
 
