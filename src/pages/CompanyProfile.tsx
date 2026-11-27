@@ -465,9 +465,17 @@ export default function CompanyProfile() {
                   <ExternalLink className="w-3 h-3" strokeWidth={1.75} />
                 </a>
               )}
-              {company.socialLinks?.linkedin && (
-                <a href={company.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="p-2.5 bg-bg-card border border-border-main rounded-xl hover:border-text-heading transition-all" title="LinkedIn">
-                  <Linkedin className="w-4 h-4 text-[#0077b5]" strokeWidth={1.75} />
+              {(company.linkedin || company.socialLinks?.linkedin) && (
+                <a
+                  href={company.linkedin || company.socialLinks?.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-bg-card border border-border-main text-[#0a66c2] rounded-xl text-[13px] font-medium hover:border-[#0a66c2] transition-all"
+                  title="LinkedIn page"
+                >
+                  <Linkedin className="w-4 h-4" strokeWidth={1.75} />
+                  LinkedIn
+                  <ExternalLink className="w-3 h-3" strokeWidth={1.75} />
                 </a>
               )}
               <button
