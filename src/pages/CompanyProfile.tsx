@@ -70,21 +70,21 @@ function ClaimModal({ company, onClose }: { company: any; onClose: () => void })
   const handleSubmit = async () => {
     if (!justification.trim() || isSubmitting) return;
 
-    // Email domain validation (preserved verbatim from the previous version)
+    // Email domain check (27 Nov 2026): many companies, smaller Indian firms
+    // above all, use Gmail or similar, so a mismatch no longer blocks the
+    // claim. It is recorded on the claim and shown to the admin, who checks
+    // the claimant some other way before approving.
+    let emailDomainMatches: boolean | null = null;
     if (company.website) {
       try {
         const url = new URL(company.website.startsWith("http") ? company.website : `https://${company.website}`);
         const companyDomain = url.hostname.replace("www.", "");
         const userDomain = user?.email?.split("@")[1];
 
-        if (
-          userDomain &&
-          !userDomain.toLowerCase().includes(companyDomain.toLowerCase()) &&
-          !companyDomain.toLowerCase().includes(userDomain.toLowerCase())
-        ) {
-          setError(`Please use your ${company.name} work email address (ending in @${companyDomain}) to submit a claim.`);
-          return;
-        }
+        emailDomainMatches = !!userDomain && (
+          userDomain.toLowerCase().includes(companyDomain.toLowerCase()) ||
+          companyDomain.toLowerCase().includes(userDomain.toLowerCase())
+        );
       } catch (err) {
         console.warn("Could not parse company website for domain validation", err);
       }
@@ -99,6 +99,7 @@ function ClaimModal({ company, onClose }: { company: any; onClose: () => void })
         userName: user?.displayName,
         userEmail: user?.email,
         justification,
+        emailDomainMatches,
         status: "pending",
         createdAt: serverTimestamp(),
       });

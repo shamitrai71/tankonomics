@@ -137,13 +137,24 @@ export const textToList = (s: string): string[] =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-/** Slug rule shared by the three apps: lower-case words joined by hyphens. */
+/**
+ * Slug rule shared by the three apps: lower-case words joined by hyphens.
+ * Accents are stripped (ß → ss, ø → o …); dots, brackets, slashes and
+ * apostrophes are dropped first, so "R.C. Metal" → "rc-metal" and
+ * "Khimji's" → "khimjis" (the rule of the 28 Nov 2026 slug round and of
+ * TWI's logo matching).
+ */
+const SLUG_LETTERS: Record<string, string> = { "ß": "ss", "ø": "o", "Ø": "o", "æ": "ae", "Æ": "ae", "œ": "oe", "Œ": "oe",
+  "ł": "l", "Ł": "l", "đ": "d", "Đ": "d", "ð": "d", "þ": "th", "ı": "i", "ħ": "h" };
 export function slugify(s: string): string {
   return String(s || "")
+    .replace(/[ßøØæÆœŒłŁđĐðþıħ]/g, (ch) => SLUG_LETTERS[ch] || ch)
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/&/g, " and ")
+    .replace(/\+/g, " ")
+    .replace(/[().,/'’`´]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }

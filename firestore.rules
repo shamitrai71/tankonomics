@@ -610,6 +610,22 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Products (T3 §13, decided 27 Nov 2026). Built after the Big Merge; until
+    // then only admins write. Members see published products that are not
+    // hidden; admins see all. Company-owner writes come with the product build.
+    match /companies/{companyId}/products/{productId} {
+      allow read: if isAdmin() ||
+                  (isApprovedUser() && resource.data.status == 'published' && resource.data.hidden != true);
+      allow write: if isAdmin();
+    }
+
+    // Distributors and agents a manufacturer has authorised (T3 §13). Written
+    // only by the server function when the maker's owner approves.
+    match /companies/{companyId}/authorisedSuppliers/{supplierId} {
+      allow read: if isApprovedUser();
+      allow write: if false;
+    }
+
     // Sign-up company list (17 Nov 2026): pending members pick their company
     // from it before approval, so any signed-in user can read it. Built by an
     // admin from the companies collection; holds only id, name and city.

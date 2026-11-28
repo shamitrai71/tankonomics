@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { SafeImage } from "../components/SafeImage";
 import { CompanyDataTools } from "../components/CompanyDataTools";
+import { TwiSeedTool } from "../components/TwiSeedTool";
+import { FOUNDING_ADMIN_EMAILS, ROLE_LABEL, type Role } from "../lib/roles";
 import { Link } from "react-router-dom";
 import { 
   Plus, 
@@ -267,6 +269,7 @@ export default function Admin() {
   // Members State
   const { data: members, loading: loadingMembers } = useCollection<any>("users", [orderBy("createdAt", "desc")], activeTab === "analytics" || activeTab === "members" || activeTab === "jobs");
   const [searchMember, setSearchMember] = useState("");
+  const [roleFilter, setRoleFilter] = useState<"all" | Role>("all");
 
   // Moderation State
   const { data: reports, loading: loadingReports } = useCollection<any>("reports", [orderBy("createdAt", "desc")], activeTab === "analytics" || activeTab === "moderation");
@@ -282,7 +285,8 @@ export default function Admin() {
   // queue lives inside that tab). groups has no analytics-tab usage at all.
   const categoryTabs: Tab[] = ["analytics", "companies", "resumes", "forums", "events"];
   const { data: categories, loading: loadingCategories } = useCollection<any>("company_categories", [orderBy("level", "asc"), orderBy("order", "asc")], categoryTabs.includes(activeTab));
-  const { data: companies, loading: loadingCompanies } = useCollection<any>("companies", [orderBy("createdAt", "desc")], activeTab === "analytics" || activeTab === "companies" || activeTab === "batchLogos");
+  const { data: companies, loading: loadingCompanies } = useCollection<any>("companies", [orderBy("createdAt", "desc")], activeTab === "analytics" || activeTab === "companies" || activeTab === "batchLogos" || activeTab === "members");
+  const { data: adminDocs } = useCollection<any>("admins", [], activeTab === "members");
   const { data: claims, loading: loadingClaims } = useCollection<any>("company_claims", [orderBy("createdAt", "desc")], activeTab === "companies");
   const { data: groups, loading: loadingGroups } = useCollection<any>("groups", [orderBy("createdAt", "desc")], activeTab === "groups");
   // Jobs tab: load all jobs + all matches. Resumes also needed for the matching panel.
@@ -497,10 +501,23 @@ export default function Admin() {
     }
   };
 
+  // Roles (src/lib/roles.ts): admin from the admins collection or the founding
+  // emails, owner from the companies they own, member otherwise.
+  const ownedByUid = new Map<string, string[]>();
+  for (const c of companies as any[]) {
+    if (c.ownerUid) ownedByUid.set(c.ownerUid, [...(ownedByUid.get(c.ownerUid) || []), c.name || c.id]);
+  }
+  const adminUids = new Set((adminDocs as any[]).map((a) => a.id));
+  const memberRole = (m: any): Role =>
+    adminUids.has(m.id) || FOUNDING_ADMIN_EMAILS.includes(String(m.email || "").toLowerCase()) ? "admin"
+    : ownedByUid.has(m.id) ? "owner" : "member";
+  const roleCounts = { admin: 0, owner: 0, member: 0 } as Record<Role, number>;
+  for (const m of members) roleCounts[memberRole(m)]++;
   const filteredMembers = members.filter(m => 
+    (roleFilter === "all" || memberRole(m) === roleFilter) && (
     m.displayName?.toLowerCase().includes(searchMember.toLowerCase()) ||
     m.email?.toLowerCase().includes(searchMember.toLowerCase()) ||
-    m.jobTitle?.toLowerCase().includes(searchMember.toLowerCase())
+    m.jobTitle?.toLowerCase().includes(searchMember.toLowerCase()))
   );
 
   const handleSeedLocations = async () => {
@@ -1089,15 +1106,24 @@ const handleEditCompany = async (company: any) => {
   const handleResolveClaim = async (claim: any, approve: boolean) => {
     try {
       if (approve) {
+        // The claimant becomes the company owner (role "owner"). One owner per
+        // company, so any other pending claim for it is declined.
         await updateDocument("companies", claim.companyId, {
           ownerUid: claim.userUid,
           isClaimed: true,
           status: "approved",
+          ownerSource: "claim",
+          assignedBy: user?.uid || null,
+          assignedAt: serverTimestamp(),
           updatedAt: serverTimestamp()
         });
-        await updateDocument("company_claims", claim.id, { status:"approved" });
+        await updateDocument("company_claims", claim.id, { status:"approved", resolvedBy: user?.uid || null, resolvedAt: serverTimestamp() });
+        for (const other of claims.filter((c: any) => c.id !== claim.id && c.companyId === claim.companyId && c.status === "pending")) {
+          await updateDocument("company_claims", other.id, { status: "rejected", resolvedBy: user?.uid || null, resolvedAt: serverTimestamp(), note: "Another claim for this company was approved." });
+        }
+        toast("Claim approved. The claimant is now the company owner.", "success");
       } else {
-        await updateDocument("company_claims", claim.id, { status:"rejected" });
+        await updateDocument("company_claims", claim.id, { status:"rejected", resolvedBy: user?.uid || null, resolvedAt: serverTimestamp() });
       }
     } catch (err: any) {
       console.error("Claim resolution failed:", err);
@@ -1765,6 +1791,7 @@ const handleEditCompany = async (company: any) => {
         {activeTab === "companies" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="companies" className="space-y-10">
             <CompanyDataTools />
+            <TwiSeedTool />
             {/* Category Manager */}
             <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-sm">
               <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
@@ -2585,8 +2612,11 @@ const handleEditCompany = async (company: any) => {
                         <Building2 className="w-6 h-6 text-text-body/55" />
                       </div>
                       <div>
-                        <p className="font-bold text-text-heading">Company ID: {claim.companyId.substring(0, 8)}...</p>
+                        <p className="font-bold text-text-heading">{(companies as any[]).find((c) => c.id === claim.companyId)?.name || claim.companyId}</p>
                         <p className="text-xs text-text-body font-medium">Requested by: {claim.userName} ({claim.userEmail})</p>
+                        {claim.emailDomainMatches === false && (
+                          <p className="text-xs text-rust font-medium mt-1">Email is not on the company’s website domain. Check the claimant another way (phone, documents) before approving.</p>
+                        )}
                         <p className="text-[10px] italic text-text-body/55 mt-1 max-w-md">"{claim.justification}"</p>
                       </div>
                     </div>
@@ -3499,6 +3529,14 @@ const handleEditCompany = async (company: any) => {
                    className="w-full pl-12 pr-4 py-3 bg-bg-main border border-border-main rounded-xl text-sm outline-none focus:bg-bg-card focus:ring-2 focus:ring-slate-900 transition-all font-medium"
                  />
                </div>
+               <div className="flex gap-1.5 shrink-0" role="group" aria-label="Filter by role">
+                 {(["all", "admin", "owner", "member"] as const).map((r) => (
+                   <button key={r} type="button" onClick={() => setRoleFilter(r)}
+                     className={`px-3 py-2 rounded-lg text-[12px] font-medium border ${roleFilter === r ? "bg-primary text-white border-primary" : "bg-bg-card text-text-heading border-border-main"}`}>
+                     {r === "all" ? `All ${members.length}` : `${ROLE_LABEL[r]}s ${roleCounts[r]}`}
+                   </button>
+                 ))}
+               </div>
                <div className="text-right shrink-0 px-4">
                  <p className="eyebrow tabular text-text-body/55">Total Network</p>
                  <p className="font-display text-2xl text-text-heading">{members.length}</p>
@@ -3510,6 +3548,7 @@ const handleEditCompany = async (company: any) => {
                   <thead className="bg-bg-main eyebrow tabular text-text-body/55">
                     <tr>
                       <th className="px-6 py-4">Professional</th>
+                      <th className="px-6 py-4">Role</th>
                       <th className="px-6 py-4">Affiliation</th>
                       <th className="px-6 py-4">Industry Segment</th>
                       <th className="px-6 py-4">Bio / Summary</th>
@@ -3532,6 +3571,17 @@ const handleEditCompany = async (company: any) => {
                                 <p className="text-xs text-text-body/55 font-medium flex items-center gap-1"><Mail className="w-3 h-3" /> {member.email}</p>
                               </div>
                            </div>
+                        </td>
+                        <td className="px-6 py-4">
+                           <span className={`eyebrow tabular px-2.5 py-1 rounded-full border inline-block ${
+                             memberRole(member) === "admin" ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+                             : memberRole(member) === "owner" ? "bg-accent/10 text-accent border-accent/30"
+                             : "bg-bg-main text-text-body border-border-main"}`}>
+                             {ROLE_LABEL[memberRole(member)]}
+                           </span>
+                           {ownedByUid.has(member.id) && (
+                             <p className="text-xs text-text-body mt-1 max-w-[220px] truncate">{ownedByUid.get(member.id)!.join(", ")}</p>
+                           )}
                         </td>
                         <td className="px-6 py-4">
                            <p className="font-bold text-slate-700 flex items-center gap-1.5"><Briefcase className="w-3 h-3 text-text-body/55" /> {member.jobTitle ||"-"}</p>

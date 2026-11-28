@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, createContext, useContext, ReactNode } from "react";
+import { ROLE_LABEL, roleOf, type Role } from "./lib/roles";
 import { companyHqLine } from "./lib/companyFields";
 import { 
   BrowserRouter as Router, 
@@ -127,6 +128,8 @@ interface AuthContextType {
   isAdmin: boolean;
   ownedCompanies: any[];
   isCompanyOwner: boolean;
+  // admin | owner | member — see src/lib/roles.ts.
+  role: Role;
   hasBlueprint: boolean;
   tier: "A" | "B" | "C" | "admin";
   isFounder: boolean;
@@ -172,7 +175,7 @@ function isSectionActive(path: string, pathname: string) {
 // --- Components ---
 
 function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any }) {
-  const { user, profile, isAdmin, logout } = useAuth();
+  const { user, profile, isAdmin, ownedCompanies, role, logout } = useAuth();
   const isDark = false; // light theme only
   const location = useLocation();
   const navigate = useNavigate();
@@ -645,6 +648,10 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
                     <div className="px-4 py-2.5 border-b border-border-main mb-1">
                       <p className="text-[14px] font-medium text-text-heading truncate">{profile?.displayName || user.displayName}</p>
                       <p className="text-[12px] text-text-body truncate">{user.email}</p>
+                      <p className="text-[12px] text-accent font-medium mt-1 truncate">
+                        {ROLE_LABEL[role]}
+                        {ownedCompanies.length > 0 && ` · ${ownedCompanies.map((c: any) => c.name).join(", ")}`}
+                      </p>
                     </div>
                     <Link role="menuitem" to="/profile" onClick={() => setShowAccount(false)} className="flex items-center gap-2.5 px-4 py-2 text-[14px] text-text-heading hover:bg-bg-main">
                       <UserIcon className="w-4 h-4 text-text-body" strokeWidth={1.75} /> Your profile
@@ -1620,6 +1627,7 @@ export default function App() {
       isAdmin, 
       ownedCompanies, 
       isCompanyOwner: ownedCompanies.length > 0 || isAdmin,
+      role: roleOf(isAdmin, ownedCompanies.length),
       hasBlueprint,
       // Tier: A (registered) < B (member: email-verified + Blueprint) < C
       // (company premium: owns an approved company with plan=='premium').

@@ -4,8 +4,9 @@
  * 1. Download a backup of every company and its locations (JSON).
  * 2. Empty the company data (decided 26 Oct 2026: Tankonomics company data is
  *    emptied and re-seeded with validated companies only). Deletes every
- *    companies/{id} document, its locations subcollection, all company
- *    claims and product recommendations, and the sign-up company list.
+ *    companies/{id} document with its locations, private (admin-only store)
+ *    and products subcollections, all company claims and product
+ *    recommendations, and the sign-up company list.
  *    Categories are kept. Needs a backup taken in this session and the
  *    typed phrase.
  * 3. Rebuild the sign-up company list after a seed or company change.
@@ -17,6 +18,9 @@ import { rebuildCompanyPicker } from "../lib/companyPicker";
 import { confirmDialog, toast } from "../lib/dialogs";
 
 const PHRASE = "EMPTY ALL COMPANIES";
+// Every subcollection kept under a company (T3 §13). Firestore does not delete
+// subcollections with their parent, so each is read and deleted by name.
+const SUBCOLLECTIONS = ["locations", "private", "products"] as const;
 
 export function CompanyDataTools() {
   const [busy, setBusy] = useState<string | null>(null);
@@ -32,8 +36,12 @@ export function CompanyDataTools() {
       const out: any[] = [];
       let i = 0;
       for (const d of snap.docs) {
-        const locs = await getDocs(collection(db, "companies", d.id, "locations"));
-        out.push({ id: d.id, ...d.data(), locations: locs.docs.map((l) => ({ id: l.id, ...l.data() })) });
+        const sub: Record<string, any[]> = {};
+        for (const name of SUBCOLLECTIONS) {
+          const s = await getDocs(collection(db, "companies", d.id, name));
+          sub[name] = s.docs.map((x) => ({ id: x.id, ...x.data() }));
+        }
+        out.push({ id: d.id, ...d.data(), ...sub });
         if (++i % 100 === 0) say(`Read ${i} of ${snap.size}…`);
       }
       const claims = await getDocs(collection(db, "company_claims"));
@@ -54,18 +62,20 @@ export function CompanyDataTools() {
 
   const emptyAll = async () => {
     if (!backupTaken || phrase !== PHRASE) return;
-    if (!(await confirmDialog(`Delete every company, its locations, all company claims and product recommendations?\n\nThis cannot be undone. Categories are kept.`, { ok: "Delete everything", danger: true }))) return;
+    if (!(await confirmDialog(`Delete every company with its locations, admin-only data and products, all company claims and product recommendations?\n\nThis cannot be undone. Categories are kept.`, { ok: "Delete everything", danger: true }))) return;
     setBusy("empty"); setLog([]);
     try {
       let batch = writeBatch(db), n = 0, total = 0;
       const flush = async () => { if (n) { await batch.commit(); total += n; batch = writeBatch(db); n = 0; } };
       const del = async (ref: any) => { batch.delete(ref); if (++n >= 400) await flush(); };
       const companies = await getDocs(collection(db, "companies"));
-      say(`Deleting ${companies.size} companies and their locations…`);
+      say(`Deleting ${companies.size} companies with their locations, admin-only data and products…`);
       let i = 0;
       for (const d of companies.docs) {
-        const locs = await getDocs(collection(db, "companies", d.id, "locations"));
-        for (const l of locs.docs) await del(l.ref);
+        for (const name of SUBCOLLECTIONS) {
+          const s = await getDocs(collection(db, "companies", d.id, name));
+          for (const x of s.docs) await del(x.ref);
+        }
         await del(d.ref);
         if (++i % 200 === 0) say(`${i} of ${companies.size} companies…`);
       }
@@ -104,7 +114,7 @@ export function CompanyDataTools() {
       <div className="grid gap-4 md:grid-cols-3">
         <div className="border border-border-main rounded-lg p-4">
           <p className="text-[14px] font-semibold text-text-heading">1. Back up</p>
-          <p className="text-[12px] text-text-body mt-1 mb-3">Downloads every company with its locations and all claims as one JSON file. Reads every document once.</p>
+          <p className="text-[12px] text-text-body mt-1 mb-3">Downloads every company with its locations, admin-only data and products, and all claims, as one JSON file. Reads every document once.</p>
           <button onClick={backup} disabled={!!busy} className="px-3 py-2 rounded-lg bg-primary text-white text-[13px] font-medium disabled:opacity-50">
             {busy === "backup" ? "Reading…" : "Download backup"}
           </button>
@@ -113,7 +123,7 @@ export function CompanyDataTools() {
 
         <div className="border border-rust/40 rounded-lg p-4">
           <p className="text-[14px] font-semibold text-text-heading">2. Empty company data</p>
-          <p className="text-[12px] text-text-body mt-1 mb-3">Deletes all companies, their locations, company claims, product recommendations and the sign-up list. Categories stay. Take the backup first.</p>
+          <p className="text-[12px] text-text-body mt-1 mb-3">Deletes all companies with their locations, admin-only data and products, company claims, product recommendations and the sign-up list. Categories stay. Take the backup first.</p>
           <label className="block text-[12px] text-text-body mb-1">Type <b>{PHRASE}</b> to enable</label>
           <input value={phrase} onChange={(e) => setPhrase(e.target.value)} disabled={!backupTaken || !!busy}
             className="w-full px-3 py-2 bg-bg-main border border-border-main rounded-lg text-[13px] mb-3 disabled:opacity-50" />
