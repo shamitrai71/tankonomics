@@ -322,12 +322,33 @@ Tankonomics.
   added to TankWorldIndia.
 - **Offices and branches of process-industry companies** (operators such as
   IOCL) are added from Tankonomics, not from TankWorldIndia or TankBazaar.
-- **Location fields** in TankWorldIndia: `type`, `name`, `address`, `city`,
+- **Location fields** in TankWorldIndia: `id`, `type`, `name`, `address`, `city`,
   `state`, `country`, `lat`, `lng`, `placeId`, `sourceUrl`, `sourceDate`. Types:
   `head-office`, `registered-office`, `plant`, `regional-office`,
   `branch-office`, `service-centre`, `r&d-centre`, `warehouse` (legacy
   `headquarters`, `office`, `branch` still read). Only the Place ID is loaded
   from Google; the Place ID Finder tool may only add Place IDs.
+- **Location ids (1 Dec 2026).** Every TWI location carries a permanent `id`,
+  `twi-N`, unique within its company. It never changes when locations are
+  re-ordered, merged or edited; a new location gets the next number up (the
+  TWI editor and every publish fill any missing id). The private registry keys
+  its `locationSources` by this id. Tankonomics uses it as the location
+  document id, so a re-seed updates in place.
+- **Addresses (1 Dec 2026).** An address from an official company register
+  (MCA/LLP for India; Companies House, NTA corporate number, Brønnøysund,
+  INSEE/RNE, MOEA Taiwan, ACRA, or the GLEIF record of the registered address)
+  prevails over Google. Register and official-website addresses are marked
+  verified (`sourceDate`, source link in the registry) and Google can no
+  longer move them: a Google place elsewhere is unlinked, the text stays. The
+  MCA registered office is listed first. With no register or website address,
+  a Google place in another country or town, belonging to another business or
+  marked closed is unlinked and TWI's own text is kept; a placeholder location
+  (country only, "not confirmed", or a town the company already has) is
+  removed when the company keeps other locations.
+- **MCA status and names (1 Dec 2026).** Indian companies not Active on the
+  MCA or LLP register are removed (or merged into their successor), and names
+  and registered addresses follow the register record; the old name is kept as
+  a former name and the old slug redirects.
 
 **Readiness (15 Nov 2026)**
 
@@ -495,14 +516,18 @@ None of this is on the company page, which every approved member can read.
 
 *Locations: `companies/{slug}/locations/{id}`*
 
-- **Ids:** `twi-{n}` for TWI sites, `tb-{facilityId}` for TankBazaar
-  facilities, so a re-seed updates in place.
+- **Ids:** the TWI location's own permanent `id` (`twi-{n}`, from roster
+  12-01d; older roster files fall back to roster order) for TWI sites,
+  `tb-{facilityId}` for TankBazaar facilities, so a re-seed updates in place.
 - **Fields:** `type`, `name`, `address`, `city`, `state`, `country`,
   `countryCode`, `lat`, `lng`, `googlePlaceId` (TWI `placeId`); TankBazaar
   facilities also carry `tbTerminalId`, `role` (`owner`, `operator`,
   `owner-operator`), `facilityClass`, `processType`, `primaryClass`,
   `externalUrl`; ownership `ownerUid`, `ownerSource`, `assignedBy`,
-  `assignedAt`. `sourceUrl` and `sourceDate` go to the admin-only store.
+  `assignedAt`. `sourceUrl` and `sourceDate` go to the admin-only store, as
+  `locationSources.{locationId} = { sourceDate, sourceUrl }`; the source links
+  come from the TWI "location sources" file (`TWI_location_sources_*.json`),
+  which is exported from the registry without any registration details.
 - **Country:** filled from the company when a TWI location has none (most
   TWI locations carry no country of their own).
 - **One type list for all three apps:** `head-office`, `registered-office`,
@@ -536,13 +561,17 @@ None of this is on the company page, which every approved member can read.
 *Links between the apps (checked 27 Nov 2026; to fix before the merge)*
 
 - **Tankonomics → TWI:** `externalDirectoryUrl` points at
-  `https://tankworldindia.com/#/company/{slug}`. The TWI app answers on
+  `https://tankworldindia.com/company/{slug}` (clean path URLs since TWI build
+  30c, 30 Nov 2026; old `#/company/` links and retired slugs are redirected by
+  TWI). The 320 links in `src/lib/companySeed.ts` were rewritten to this form
+  with current slugs on 1 Dec 2026; 15 that point at companies no longer in
+  TWI were cleared. The TWI app answers on
   `tankworldindia-t5.web.app`; the custom domain must be confirmed as live
   before the seed, or the export uses the address that works.
-- **Retired TWI slugs:** TWI has no redirect for deleted or merged company
-  slugs, so a link to one shows "No company at this URL". TWI needs a redirect
-  from each merged slug to the company it was merged into (from
-  `TWI_RETIRED_SLUGS.csv`), and Tankonomics gets the same list as
+- **Retired TWI slugs:** done in TWI (`TWI_SLUG_REDIRECTS`, 3,666 old → new
+  slugs, and `TWI_GONE_SLUGS` for deleted companies, as of 1 Dec 2026, from
+  `TWI_RETIRED_SLUGS.csv`). Before that a link to an old slug showed "No company
+  at this URL". Tankonomics gets the same list as
   `slugRedirects`.
 - **TWI → Tankonomics:** TWI's category tiles link "Companies on Tankonomics"
   to `tankonomics.web.app/directory?category=…`. That directory is admin-only,
@@ -682,8 +711,9 @@ link forms; the TankBazaar export writes `#terminal-{N}` and
 - **Seed from TankWorldIndia** (Admin → Companies). The admin picks the TWI
   roster file and lists slugs; each company is written in the §13 shape
   (company page, `private/admin` with email, phone, sectors and MSME,
-  locations `twi-1…n` in roster order, fixed from then on). The private
-  registry is not read. Companies start with no company type, which the
+  locations under their permanent TWI ids). The private registry is not read;
+  the optional location sources file adds the source links of verified
+  addresses to the admin-only store. Companies start with no company type, which the
   admin sets in the editor. Existing companies are skipped. Used first for
   Petrodek Systems Private Limited, to try the claim and owner flow; the
   full seed follows the TWI export and its validation report.
@@ -744,6 +774,38 @@ link forms; the TankBazaar export writes `#terminal-{N}` and
     carried over. The build must therefore be deployed before the roster is
     published. Afterwards, "Find orphaned records" lists the old-slug
     records, which can then be deleted.
+- **Strict slug round — Done (29 Nov 2026).** Every TWI slug now equals the
+  shared slug rule applied to the company name, so a name gives the same slug
+  in TWI and Tankonomics: 1,631 more slugs renamed (the 1,630 that differed
+  only in spelling — Co/Company, Pvt Ltd/Private Limited, legal forms,
+  punctuation — including the 18 with doubled hyphens; plus one non-Latin
+  slug that ended in a hyphen). 6 take back a retired slug that already led to
+  them; 4 get the country (`-south-korea`, `-india`, `-canada`, `-norway`)
+  because the plain slug once belonged to another company and is never
+  reused (`sgs-sa-switzerland` stays for the same reason).
+  - **Exceptions, recorded:** 161 names in non-Latin script keep their
+    transliterated slug; 12 groups of companies that share a name (24
+    companies) keep their slugs until each is decided as merge or keep both
+    (`TWI_Shared_Name_Groups_2026-11-29.xlsx`). A kept pair adds the country,
+    or the TWI ID when the country is the same.
+  - Retired-slug log and redirect list updated (3,647 redirects, every one
+    straight to a live company); registry keys, parent links and the publish
+    carry-over work as in the 28 Nov round. List:
+    `Slug_Round_2026-11-29/slug_renames_2026-11-29.csv`.
+  - Logos: renamed companies keep their logo through the publish carry-over;
+    the logo files are re-uploaded under the new slugs so each Storage file is
+    named after its company's current slug.
+  - **Shared-name groups — Done (30 Nov 2026).** `bende-ferndorf` deleted
+    (its website serves malware; the record also carried Bender GmbH & Co.
+    KG's address). Merged as duplicates, the richer record keeping its data
+    and the merged company taking the name slug: A.D. Tubi, Bonney Forge (WFI
+    International record), Wilhelm Geldbach, Garlock, P.M. Valve. Kept as
+    separate companies with the country in the slug: Dräger Safety (UAE,
+    Germany), Oceaneering (UK, India), Severn Glocon (UK, India), Mokveld
+    (Netherlands, USA), 2H Offshore (India, Malaysia), ESME (UK, India).
+    Roster 8,795 companies; 3,664 redirects. Every Latin-script slug now
+    follows its name, the only additions being a country where another
+    company shares the name or the plain slug once belonged to someone else.
 - **Location country:** 109 locations with no country of their own and an
   address in another country (mostly Indian offices of foreign companies)
   now carry the country from the address.
@@ -876,3 +938,18 @@ TWI export (validation report first, rehearsed on `tankonomics-staging`).
   name, 11 held as probable duplicates, shared slug rule tightened); TWI
   publish carries renamed companies' app-only fields and edits; BHPV merged
   into BHEL.
+- **29 Nov 2026:** §13 strict slug round (1,631 slugs renamed; every slug
+  follows its name except 161 non-Latin names and 12 shared-name groups
+  awaiting a merge/keep decision); TWI logo round cleaned (rejected logos
+  cleared, batch upload fixed for large folders).
+- **30 Nov 2026:** §13 shared-name groups settled (1 deleted, 5 merged, 6
+  pairs kept with the country in the slug); roster 8,795.
+- **1 Dec 2026:** §10 and §13 brought up to date with the TWI location round:
+  clean path URLs (`/company/{slug}`) are the link form; register addresses
+  prevail over Google and verified addresses are locked; MCA round (19
+  companies removed or merged, 11 renamed to their register names); company
+  websites and official registers used to settle the location review list;
+  permanent location ids (`twi-N`) in the roster and as Tankonomics location
+  ids; location source links passed to the admin-only store through a separate
+  file; Tankonomics → TWI links rewritten. Current seed source: TWI roster
+  `TWI_companies_2026-12-01d_8776` (5,631 companies registry-checked).

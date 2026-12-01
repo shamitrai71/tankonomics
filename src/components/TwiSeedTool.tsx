@@ -7,11 +7,16 @@
  * except the companies listed. Each company is written in the §13 shape:
  *   - companies/{slug}            the company page (document id = slug)
  *   - companies/{slug}/private/admin   email, phone, sectors, MSME (admin-only)
- *   - companies/{slug}/locations/twi-N one document per TWI location, in roster
- *                                      order; these ids are fixed at the seed
- *                                      and never renumbered (products point
- *                                      to them for "ships from").
+ *   - companies/{slug}/locations/twi-N one document per TWI location, using the
+ *                                      location's permanent TWI id (roster
+ *                                      12-01d onwards; older files fall back to
+ *                                      roster order). Ids are never renumbered
+ *                                      (products point to them for "ships from").
  * The private registry (legal names, registration ids) is never read here.
+ * Optionally the admin also picks the TWI "location sources" file (only the
+ * source links of verified addresses, exported from the registry without any
+ * registration details); each verified location then gets its admin-only
+ * sourceDate and sourceUrl in the private store (T3 §13, 1 Dec 2026).
  * A company that already exists is skipped, never overwritten.
  */
 import { useMemo, useState } from "react";
@@ -89,7 +94,7 @@ interface Planned {
 }
 
 /** Map one TWI roster record to the §13 documents. */
-function plan(rec: any): Planned {
+function plan(rec: any, sources?: Record<string, string>): Planned {
   const warnings: string[] = [];
   const country = String(rec.country || "").trim();
   const cc = countryCode(country);
@@ -141,10 +146,14 @@ function plan(rec: any): Planned {
   };
   if (!company.companyTypes.length) warnings.push("No company type yet (manufacturer, distributor …); set it in the editor.");
 
-  const locationSources: Record<string, string> = {};
+  const locationSources: Record<string, { sourceDate: string; sourceUrl: string }> = {};
+  const ids = new Set<string>();
   const locations = locs.map((l, i) => {
-    const id = `twi-${i + 1}`;
-    if (l.sourceDate) locationSources[id] = String(l.sourceDate);
+    const id = /^twi-\d+$/.test(String(l.id || "")) ? String(l.id) : `twi-${i + 1}`;
+    if (ids.has(id)) { warnings.push(`Location id ${id} used twice; the second one is skipped.`); return null; }
+    ids.add(id);
+    const sourceUrl = String(sources?.[id] || "");
+    if (l.sourceDate || sourceUrl) locationSources[id] = { sourceDate: String(l.sourceDate || ""), sourceUrl };
     return {
       id,
       data: {
@@ -160,7 +169,9 @@ function plan(rec: any): Planned {
         googlePlaceId: l.placeId || "",
       },
     };
-  });
+  }).filter(Boolean) as { id: string; data: any }[];
+  if (locs.length && !locs.some((l) => /^twi-\d+$/.test(String(l.id || ""))))
+    warnings.push("Roster has no location ids (older than 12-01d); ids taken from roster order.");
 
   const msme = rec.msme && typeof rec.msme === "object" ? rec.msme : {};
   const priv = {
@@ -177,6 +188,8 @@ function plan(rec: any): Planned {
 
 export function TwiSeedTool() {
   const [roster, setRoster] = useState<Map<string, any> | null>(null);
+  const [sources, setSources] = useState<Record<string, Record<string, string>> | null>(null);
+  const [sourcesName, setSourcesName] = useState("");
   const [fileName, setFileName] = useState("");
   const [slugText, setSlugText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -197,6 +210,20 @@ export function TwiSeedTool() {
     }
   };
 
+  const readSources = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      const map = data && typeof data === "object" && data.locationSources ? data.locationSources : data;
+      if (!map || typeof map !== "object" || Array.isArray(map)) throw new Error("Not a location sources file.");
+      setSources(map);
+      setSourcesName(`${f.name} · ${Object.keys(map).length} companies`);
+    } catch (e: any) {
+      setSources(null); setSourcesName("");
+      toast("Could not read the location sources: " + e.message, "error");
+    }
+  };
+
   const slugs = useMemo(
     () => Array.from(new Set(slugText.split(/[\s,;]+/).map((s) => s.trim().toLowerCase()).filter(Boolean))),
     [slugText],
@@ -207,9 +234,9 @@ export function TwiSeedTool() {
       const rec = roster.get(s);
       if (!rec) return { slug: s, found: false, warnings: ["Not in this roster file."] };
       if (!SLUG_RE.test(s)) return { slug: s, found: false, warnings: ["Slug breaks the slug rule."] };
-      return plan(rec);
+      return plan(rec, sources?.[s]);
     });
-  }, [roster, slugs]);
+  }, [roster, slugs, sources]);
   const ready = planned.filter((p) => p.found);
 
   const seed = async () => {
@@ -265,6 +292,10 @@ export function TwiSeedTool() {
           <input type="file" accept="application/json,.json" onChange={(e) => readFile(e.target.files?.[0])}
             disabled={busy} className="block w-full text-[13px]" />
           {fileName && <span className="block text-[12px] text-accent mt-1">{fileName}</span>}
+          <span className="block text-[12px] text-text-body mt-3 mb-1">Optional: TWI location sources file (JSON)</span>
+          <input type="file" accept="application/json,.json" onChange={(e) => readSources(e.target.files?.[0])}
+            disabled={busy} className="block w-full text-[13px]" />
+          {sourcesName && <span className="block text-[12px] text-accent mt-1">{sourcesName}</span>}
         </label>
         <label className="block">
           <span className="block text-[12px] text-text-body mb-1">2. Slugs to seed (one per line)</span>

@@ -4827,7 +4827,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["welding-equipment-and-consumables"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ador-welding-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ador-welding-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "aeroflex-industries-limited", slug: "aeroflex-industries-limited", name: "Aeroflex Industries Limited",
@@ -4837,7 +4837,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["flexible-hoses", "expansion-joints-and-bellows"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/aeroflex-industries-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/aeroflex-industries-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "afcons-infrastructure-limited", slug: "afcons-infrastructure-limited", name: "Afcons Infrastructure Limited",
@@ -4847,7 +4847,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["civil-and-structural-engineering", "foundation-contractors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/afcons-infrastructure-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/afcons-infrastructure-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "artson-limited", slug: "artson-limited", name: "Artson Limited",
@@ -4857,7 +4857,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["epc-contractors", "tank-construction"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/artson-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/artson-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "baliga-lighting-equipments-private-limited", slug: "baliga-lighting-equipments-private-limited", name: "Baliga Lighting Equipments Private Limited",
@@ -4867,7 +4867,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["hazardous-area-lighting", "hazardous-area-equipment", "electrical-equipment-and-transformers"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/baliga-lighting-equipments-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/baliga-lighting-equipments-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "balmer-lawrie-and-co-limited", slug: "balmer-lawrie-and-co-limited", name: "Balmer Lawrie & Co. Limited",
@@ -4877,7 +4877,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["tank-cleaning", "sludge-removal"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/balmer-lawrie-and-co-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/balmer-lawrie-and-company-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "bharat-heavy-electricals-limited", slug: "bharat-heavy-electricals-limited", name: "Bharat Heavy Electricals Limited",
@@ -4887,7 +4887,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["engineering-and-construction", "heavy-engineering-and-fabrication", "mechanical-contractors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/bharat-heavy-electricals-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/bharat-heavy-electricals-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "bridge-and-roof-company-india-limited", slug: "bridge-and-roof-company-india-limited", name: "Bridge And Roof Company (India) Limited",
@@ -4897,7 +4897,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["epc-contractors", "tank-construction", "civil-and-structural-engineering", "pipes-and-tubes"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/bridge-and-roof-company-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/bridge-and-roof-co-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "bureau-veritas-sa", slug: "bureau-veritas-sa", name: "Bureau Veritas S.A.",
@@ -4907,7 +4907,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["inspection-and-certification", "non-destructive-testing-ndt", "tank-inspection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/bureau-veritas-sa", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/bureau-veritas-sa", externalDirectoryName: "TankWorld India",
   },
   {
     id: "cholamandalam-ms-general-insurance", slug: "cholamandalam-ms-general-insurance", name: "Cholamandalam MS General Insurance",
@@ -4917,7 +4917,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["risk-based-inspection", "integrity-management"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/cholamandalam-ms-general-insurance", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "elgi-equipments-limited", slug: "elgi-equipments-limited", name: "ELGi Equipments Limited",
@@ -4927,7 +4927,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["compressors", "blowers", "compressed-air", "rotating-equipment-and-gearboxes"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/elgi-equipments-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/elgi-equipments-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "erm-india-private-limited", slug: "erm-india-private-limited", name: "ERM India Private Limited",
@@ -4937,7 +4937,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["esg-consulting", "engineering-consultants"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/erm-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/erm-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "emerson-electric-co", slug: "emerson-electric-co", name: "Emerson Electric Co.",
@@ -4947,7 +4947,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["plc-and-dcs", "tank-inventory-systems", "terminal-automation", "radar-level-gauges"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/emerson-electric-co", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/emerson-electric-co", externalDirectoryName: "TankWorld India",
   },
   {
     id: "endress-hauser-group", slug: "endress-hauser-group", name: "Endress+Hauser Group",
@@ -4957,7 +4957,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["flow-meters", "custody-transfer-metering", "tank-gauging", "overfill-protection", "radar-level-gauges", "servo-gauges", "tank-inventory-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/endress-hauser-group", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/endress-hauser-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "engineers-india-limited", slug: "engineers-india-limited", name: "Engineers India Limited",
@@ -4967,7 +4967,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["owner-s-engineers", "engineering-consultants", "process-technology-licensors", "refining-process-technologies"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/engineers-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/engineers-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "fidicon-devices-india-private-limited", slug: "fidicon-devices-india-private-limited", name: "Fidicon Devices India Private Limited",
@@ -4977,7 +4977,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["flame-arresters", "gauge-hatches", "strainers-and-line-protection", "pressure-vacuum-vents"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/fidicon-devices-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/fidicon-devices-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "fluidyne-instruments-private-limited", slug: "fluidyne-instruments-private-limited", name: "Fluidyne Instruments Private Limited",
@@ -4987,7 +4987,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["pressure-vacuum-vents", "emergency-vents"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/fluidyne-instruments-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/fluidyne-instruments-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "forbes-marshall-pvt-ltd", slug: "forbes-marshall-pvt-ltd", name: "Forbes Marshall Pvt. Ltd.",
@@ -4997,7 +4997,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["flow-and-transfer-equipment", "instrumentation-and-automation", "valves", "electrical-and-instrumentation"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/forbes-marshall-pvt-ltd", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/forbes-marshall-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "godrej-and-boyce-mfg-co-ltd", slug: "godrej-and-boyce-mfg-co-ltd", name: "Godrej & Boyce Mfg. Co. Ltd.",
@@ -5007,7 +5007,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["tank-construction", "tank-engineering", "heavy-engineering-and-fabrication"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/godrej-and-boyce-mfg-co-ltd", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/godrej-and-boyce-manufacturing-company-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "hmt-llc", slug: "hmt-llc", name: "HMT LLC",
@@ -5017,7 +5017,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["rim-seals", "seal-fittings", "floating-roof-systems", "internal-floating-roofs", "aluminium-dome-roofs", "roof-drains", "tank-construction"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/hmt-llc", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/hmt-llc", externalDirectoryName: "TankWorld India",
   },
   {
     id: "honeywell-international-inc", slug: "honeywell-international-inc", name: "Honeywell International Inc.",
@@ -5027,7 +5027,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["terminal-automation", "plc-and-dcs"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/honeywell-international-inc", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/honeywell-international-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "john-wood-group-plc", slug: "john-wood-group-plc", name: "John Wood Group PLC",
@@ -5037,7 +5037,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["professional-services", "engineering-consultants", "owner-s-engineers"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/john-wood-group-plc", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/john-wood-group-plc", externalDirectoryName: "TankWorld India",
   },
   {
     id: "kec-international-limited", slug: "kec-international-limited", name: "KEC International Limited",
@@ -5047,7 +5047,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["electrical-contractors", "wastewater-treatment", "electrical-equipment-and-transformers"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/kec-international-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/kec-international-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ksb-limited", slug: "ksb-limited", name: "KSB Limited",
@@ -5057,7 +5057,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["flow-and-transfer-equipment", "pumps", "valves"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ksb-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ksb-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "kirloskar-brothers-limited", slug: "kirloskar-brothers-limited", name: "Kirloskar Brothers Limited",
@@ -5067,7 +5067,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["flow-and-transfer-equipment", "pumps", "transfer-pumps"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/kirloskar-brothers-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/kirloskar-brothers-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "larsen-and-toubro-limited", slug: "larsen-and-toubro-limited", name: "Larsen & Toubro Limited",
@@ -5077,7 +5077,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["epc-contractors", "tank-construction", "valves", "actuators", "hydrogen-infrastructure", "gate-globe-and-check-valves", "gas-detection", "heat-exchangers", "flare-tips-and-stacks", "flare-systems", "electrical-equipment-and-transformers", "heavy-engineering-and-fabrication", "shipbuilding"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/larsen-and-toubro-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/larsen-and-toubro-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "lloyd-insulations-india-limited", slug: "lloyd-insulations-india-limited", name: "Lloyd Insulations (India) Limited",
@@ -5087,7 +5087,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["insulation-contractors", "corrosion-protection", "pipeline-coatings-tapes-and-wraps", "refractory-materials"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/lloyd-insulations-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/lloyd-insulations-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "mesa-industries-inc", slug: "mesa-industries-inc", name: "Mesa Industries, Inc.",
@@ -5097,7 +5097,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["rim-seals", "seal-fittings", "floating-roof-systems", "internal-floating-roofs", "roof-drains", "foam-dams"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/mesa-industries-inc", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/mesa-industries-inc", externalDirectoryName: "TankWorld India",
   },
   {
     id: "offshore-infrastructures-limited", slug: "offshore-infrastructures-limited", name: "Offshore Infrastructures Limited",
@@ -5107,7 +5107,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["tank-construction", "piping-contractors", "electrical-contractors", "mechanical-contractors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/offshore-infrastructures-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/offshore-infrastructures-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "petrofac-limited", slug: "petrofac-limited", name: "Petrofac Limited",
@@ -5117,7 +5117,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["engineering-and-construction", "epc-contractors", "piping-contractors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/petrofac-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "prashanth-projects-limited", slug: "prashanth-projects-limited", name: "Prashanth Projects Limited",
@@ -5127,7 +5127,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["epc-contractors", "tank-construction"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/prashanth-projects-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/prashanth-projects-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ramboll-group-a-s", slug: "ramboll-group-a-s", name: "Ramboll Group A/S",
@@ -5137,7 +5137,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["engineering-consultants", "environmental-consultants"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ramboll-group-a-s", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ramboll-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "sgs-sa", slug: "sgs-sa", name: "SGS S.A.",
@@ -5147,7 +5147,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["non-destructive-testing-ndt", "inspection-and-certification", "calibration-services"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/sgs-sa", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/s-g-s-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "sharp-tanks-and-structurals-private-limited", slug: "sharp-tanks-and-structurals-private-limited", name: "Sharp Tanks And Structurals Private Limited",
@@ -5157,7 +5157,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["tank-construction", "pressure-vessels-and-reactors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/sharp-tanks-and-structurals-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/sharp-tanks-and-structurals-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "thermosystems-private-limited", slug: "thermosystems-private-limited", name: "Thermosystems Private Limited",
@@ -5167,7 +5167,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["heating-systems", "piping-contractors", "mechanical-contractors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/thermosystems-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/thermosystems-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "tuv-sud-ag", slug: "tuv-sud-ag", name: "TÜV SÜD AG",
@@ -5177,7 +5177,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["inspection-and-certification", "risk-based-inspection", "integrity-management"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/tuv-sud-ag", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/tuv-sud-ag", externalDirectoryName: "TankWorld India",
   },
   {
     id: "vesuvius-india-limited", slug: "vesuvius-india-limited", name: "Vesuvius India Limited",
@@ -5187,7 +5187,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["refractory-services", "refractory-materials"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/vesuvius-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/vesuvius-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "vijay-tanks-and-vessels-private-limited", slug: "vijay-tanks-and-vessels-private-limited", name: "Vijay Tanks And Vessels Private Limited",
@@ -5197,7 +5197,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     heroImage: "",
     linkedin: "",
     categoryIds: ["tank-construction", "engineering-consultants"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/vijay-tanks-and-vessels-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/vijay-tanks-and-vessels-private-limited", externalDirectoryName: "TankWorld India",
   },
 // ── Imported from TWI (TankWorldIndia) — 286 companies not already
 // present in Tankonomics, matched and excluded by slug. Generated
@@ -5217,7 +5217,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["terminal-automation", "electrical-and-instrumentation"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/vinci-energies-sa-actemium", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/vinci-energies-belgium-sa", externalDirectoryName: "TankWorld India",
   },
   {
     id: "agidens-process-automation-nv", slug: "agidens-process-automation-nv", name: "Agidens Process Automation NV",
@@ -5226,7 +5226,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["terminal-automation", "plc-and-dcs"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/agidens-process-automation-nv", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/agidens-automation-nv", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ari-armaturen-albert-richter-gmbh-and-co-kg", slug: "ari-armaturen-albert-richter-gmbh-and-co-kg", name: "ARI-Armaturen Albert Richter GmbH & Co. KG",
@@ -5235,7 +5235,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["valves", "actuators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ari-armaturen-albert-richter-gmbh-and-co-kg", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ari-armaturen-albert-richter-gmbh-and-co-kg", externalDirectoryName: "TankWorld India",
   },
   {
     id: "bray-controls-benelux-bv", slug: "bray-controls-benelux-bv", name: "Bray Controls Benelux B.V.",
@@ -5244,7 +5244,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["valves", "actuators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/bray-controls-benelux-bv", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/bray-controls-benelux-bv", externalDirectoryName: "TankWorld India",
   },
   {
     id: "belven-nv", slug: "belven-nv", name: "Belven NV",
@@ -5253,7 +5253,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["valves", "actuators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/belven-nv", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/belven-nv", externalDirectoryName: "TankWorld India",
   },
   {
     id: "control-seal-bv", slug: "control-seal-bv", name: "Control Seal B.V.",
@@ -5262,7 +5262,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["valves", "gaskets"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/control-seal-bv", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/control-seal-bv", externalDirectoryName: "TankWorld India",
   },
   {
     id: "dtn-llc", slug: "dtn-llc", name: "DTN, LLC",
@@ -5271,7 +5271,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["remote-monitoring", "tank-inventory-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/dtn-llc", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/dtn-llc", externalDirectoryName: "TankWorld India",
   },
   {
     id: "eccos-inzenjering-doo", slug: "eccos-inzenjering-doo", name: "ECCOS inzenjering d.o.o.",
@@ -5280,7 +5280,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["terminal-automation", "plc-and-dcs"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/eccos-inzenjering-doo", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/eccos-inzenjering-doo", externalDirectoryName: "TankWorld India",
   },
   {
     id: "eriks-nv", slug: "eriks-nv", name: "ERIKS N.V.",
@@ -5289,7 +5289,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["valves", "flexible-hoses"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/eriks-nv", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/eriks-nv", externalDirectoryName: "TankWorld India",
   },
   {
     id: "emil-stelling-armaturen-kg", slug: "emil-stelling-armaturen-kg", name: "Emil Stelling Armaturen KG",
@@ -5298,7 +5298,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["valves"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/emil-stelling-armaturen-kg", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/itg-collin-and-stelling-kg", externalDirectoryName: "TankWorld India",
   },
   {
     id: "fma-systems-ltd", slug: "fma-systems-ltd", name: "FMA Systems Ltd",
@@ -5307,7 +5307,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["terminal-automation", "tank-inventory-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/fma-systems-ltd", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/exercom-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "hafen-und-industrietechnik-gmbh", slug: "hafen-und-industrietechnik-gmbh", name: "Hafen- und Industrietechnik GmbH",
@@ -5316,7 +5316,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["loading-arms", "marine-loading-arms"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/hafen-und-industrietechnik-gmbh", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/hit-hafen-und-industrietechnik-gmbh", externalDirectoryName: "TankWorld India",
   },
   {
     id: "kimman-process-solutions-bv", slug: "kimman-process-solutions-bv", name: "Kimman Process Solutions B.V.",
@@ -5325,7 +5325,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["terminal-automation", "plc-and-dcs"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/kimman-process-solutions-bv", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/kimman-process-solutions-bv", externalDirectoryName: "TankWorld India",
   },
   {
     id: "kremsmuller-industrieanlagenbau-kg", slug: "kremsmuller-industrieanlagenbau-kg", name: "Kremsmüller Industrieanlagenbau KG",
@@ -5334,7 +5334,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["epc-contractors", "mechanical-contractors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/kremsmuller-industrieanlagenbau-kg", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/kremsmuller-industrieanlagenbau-kg", externalDirectoryName: "TankWorld India",
   },
   {
     id: "m-f-technologies-gmbh", slug: "m-f-technologies-gmbh", name: "M+F Technologies GmbH",
@@ -5343,7 +5343,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["terminal-automation", "custody-transfer-metering"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/m-f-technologies-gmbh", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/m-f-technologies-gmbh", externalDirectoryName: "TankWorld India",
   },
   {
     id: "plexus-integracao-de-sistemas-lda", slug: "plexus-integracao-de-sistemas-lda", name: "Plexus — Integração de Sistemas, Lda.",
@@ -5352,7 +5352,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["terminal-automation", "plc-and-dcs", "electrical-and-instrumentation"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/plexus-integracao-de-sistemas-lda", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/plexus-integracao-de-sistemas-unipessoal-lda", externalDirectoryName: "TankWorld India",
   },
   {
     id: "rotork-plc", slug: "rotork-plc", name: "Rotork plc",
@@ -5361,7 +5361,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["actuators", "valves", "overfill-protection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/rotork-plc", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/rotork-plc", externalDirectoryName: "TankWorld India",
   },
   {
     id: "sofis-bv", slug: "sofis-bv", name: "Sofis B.V.",
@@ -5370,7 +5370,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["valves", "actuators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/sofis-bv", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/sofis-bv", externalDirectoryName: "TankWorld India",
   },
   {
     id: "sze-hagenuk-gmbh", slug: "sze-hagenuk-gmbh", name: "SZE Hagenuk GmbH",
@@ -5379,7 +5379,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["terminal-automation", "custody-transfer-metering"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/sze-hagenuk-gmbh", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/sze-spezial-elektronik-hagenuk-gmbh", externalDirectoryName: "TankWorld India",
   },
   {
     id: "toptech-systems-inc", slug: "toptech-systems-inc", name: "Toptech Systems, Inc.",
@@ -5388,7 +5388,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["terminal-automation", "custody-transfer-metering"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/toptech-systems-inc", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/toptech-systems-inc", externalDirectoryName: "TankWorld India",
   },
   {
     id: "verwater-group-bv", slug: "verwater-group-bv", name: "Verwater Group B.V.",
@@ -5397,7 +5397,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["epc-contractors", "tank-construction", "mechanical-contractors", "turnaround-and-shutdown-services"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/verwater-group-bv", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/verwater-group-bv", externalDirectoryName: "TankWorld India",
   },
   {
     id: "voczero-ltd", slug: "voczero-ltd", name: "VOCZero Ltd",
@@ -5406,7 +5406,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["vapour-recovery-units-vru", "tank-cleaning"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/voczero-ltd", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/voczero-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "zwick-armaturen-gmbh", slug: "zwick-armaturen-gmbh", name: "Zwick Armaturen GmbH",
@@ -5415,7 +5415,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["valves", "butterfly-valves", "control-valves", "stainless-steel"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/zwick-armaturen-gmbh", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/zwick-armaturen-gmbh", externalDirectoryName: "TankWorld India",
   },
   {
     id: "astha-infra-engg-india-private-limited", slug: "astha-infra-engg-india-private-limited", name: "Astha Infra Engg. (India) Private Limited",
@@ -5424,7 +5424,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["hydraulic-jacking-and-automatic-welding-systems", "tank-construction"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/astha-infra-engg-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/astha-infra-engg-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "petrotech-engineers", slug: "petrotech-engineers", name: "Petrotech Engineers",
@@ -5433,7 +5433,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["tank-gauging", "flow-meters", "electrical-and-instrumentation", "level-measurement"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/petrotech-engineers", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/petrotech-engineers", externalDirectoryName: "TankWorld India",
   },
   {
     id: "vermont-technologies-private-limited", slug: "vermont-technologies-private-limited", name: "Vermont Technologies Private Limited",
@@ -5442,7 +5442,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["gauge-hatches", "loading-arms"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/vermont-technologies-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/vermont-technologies-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "rostfrei-steels-private-limited", slug: "rostfrei-steels-private-limited", name: "Rostfrei Steels Private Limited",
@@ -5451,7 +5451,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["bolted-steel-tanks", "tank-construction"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/rostfrei-steels-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/rostfrei-steels-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "protego-india-private-limited", slug: "protego-india-private-limited", name: "Protego India Private Limited",
@@ -5460,7 +5460,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["flame-arresters", "pressure-vacuum-vents", "emergency-vents", "tank-blanketing"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/protego-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/protego-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "protectoseal-india-private-limited", slug: "protectoseal-india-private-limited", name: "Protectoseal (India) Private Limited",
@@ -5469,7 +5469,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["flame-arresters", "pressure-vacuum-vents", "emergency-vents"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/protectoseal-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/protectoseal-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "newton-engineering-and-chemicals-limited", slug: "newton-engineering-and-chemicals-limited", name: "Newton Engineering & Chemicals Limited",
@@ -5478,7 +5478,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["tank-construction", "mechanical-contractors", "heat-exchangers", "pressure-vessels-and-reactors", "flare-tips-and-stacks", "flare-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/newton-engineering-and-chemicals-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/newton-engineering-and-chemicals-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "aarkay-erectors-private-limited", slug: "aarkay-erectors-private-limited", name: "Aarkay Erectors Private Limited",
@@ -5487,7 +5487,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["tank-construction", "mechanical-contractors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/aarkay-erectors-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/aarkay-erectors-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "kesari-engineering-and-construction", slug: "kesari-engineering-and-construction", name: "Kesari Engineering & Construction",
@@ -5496,7 +5496,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["tank-construction"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/kesari-engineering-and-construction", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/kesari-engineering-and-construction", externalDirectoryName: "TankWorld India",
   },
   {
     id: "nuberg-engineering-limited", slug: "nuberg-engineering-limited", name: "Nuberg Engineering Limited",
@@ -5505,7 +5505,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["epc-contractors", "tank-engineering", "pressure-vessels-and-reactors", "flare-tips-and-stacks", "flare-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/nuberg-engineering-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/nuberg-engineering-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "united-fabritech-and-erectors-private-limited", slug: "united-fabritech-and-erectors-private-limited", name: "United Fabritech & Erectors Private Limited",
@@ -5514,7 +5514,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["tank-construction"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/united-fabritech-and-erectors-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/united-fabritech-and-erectors-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "consite-engineering-company-limited", slug: "consite-engineering-company-limited", name: "Consite Engineering Company Limited",
@@ -5523,7 +5523,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["tank-construction", "mixers-and-agitators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/consite-engineering-company-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/consite-engineering-company-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "deha-tech-makina-sanayi-ve-ticaret-as", slug: "deha-tech-makina-sanayi-ve-ticaret-as", name: "Deha Tech Makina Sanayi ve Ticaret A.Ş.",
@@ -5532,7 +5532,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["tank-construction", "mechanical-contractors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/deha-tech-makina-sanayi-ve-ticaret-as", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/deha-tech-makina-sanayi-ve-ticaret-as", externalDirectoryName: "TankWorld India",
   },
   {
     id: "tank-connection-llc", slug: "tank-connection-llc", name: "Tank Connection, LLC",
@@ -5541,7 +5541,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["bolted-steel-tanks", "tank-construction", "aluminium-dome-roofs"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/tank-connection-llc", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/tank-connection-llc", externalDirectoryName: "TankWorld India",
   },
   {
     id: "permastore-limited", slug: "permastore-limited", name: "Permastore Limited",
@@ -5550,7 +5550,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["bolted-steel-tanks"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/permastore-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/permastore-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "pune-techtrol-private-limited", slug: "pune-techtrol-private-limited", name: "Pune Techtrol Private Limited",
@@ -5559,7 +5559,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["overfill-protection", "tank-gauging", "electrical-and-instrumentation", "level-measurement"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/pune-techtrol-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/pune-techtrol-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "scully-signal-company", slug: "scully-signal-company", name: "Scully Signal Company",
@@ -5568,7 +5568,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["overfill-protection", "electrical-and-instrumentation"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/scully-signal-company", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/scully-signal-company", externalDirectoryName: "TankWorld India",
   },
   {
     id: "hima-paul-hildebrandt-gmbh", slug: "hima-paul-hildebrandt-gmbh", name: "HIMA Paul Hildebrandt GmbH",
@@ -5577,7 +5577,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["overfill-protection", "plc-and-dcs", "electrical-and-instrumentation"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/hima-paul-hildebrandt-gmbh", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/hima-paul-hildebrandt-gmbh", externalDirectoryName: "TankWorld India",
   },
   {
     id: "sureflo-techcon-limited", slug: "sureflo-techcon-limited", name: "Sureflo Techcon Limited",
@@ -5586,7 +5586,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["tank-cleaning", "sludge-removal", "tank-maintenance"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/sureflo-techcon-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/sureflo-techcon-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "epiq-india", slug: "epiq-india", name: "Epiq India",
@@ -5595,7 +5595,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["sludge-removal", "tank-cleaning"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/epiq-india", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/epiq-environment-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "tristar-engineering-and-chemical-co", slug: "tristar-engineering-and-chemical-co", name: "Tristar Engineering & Chemical Co.",
@@ -5604,7 +5604,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["sludge-removal", "tank-cleaning", "floating-suction-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/tristar-engineering-and-chemical-co", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/tristar-engineering-and-chemical-co", externalDirectoryName: "TankWorld India",
   },
   {
     id: "arham-oil", slug: "arham-oil", name: "Arham Oil",
@@ -5613,7 +5613,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["sludge-removal", "tank-cleaning"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/arham-oil", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/arham-oil-gas-products-and-services-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ram-engineering", slug: "ram-engineering", name: "Ram Engineering",
@@ -5622,7 +5622,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["tank-cleaning", "tank-maintenance"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ram-engineering", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ram-engineering", externalDirectoryName: "TankWorld India",
   },
   {
     id: "phoenix-contact-india-private-limited", slug: "phoenix-contact-india-private-limited", name: "Phoenix Contact India Private Limited",
@@ -5631,7 +5631,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["industrial-networking", "electrical-and-instrumentation"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/phoenix-contact-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/phoenix-contact-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "petrofac-engineering-india-private-limited", slug: "petrofac-engineering-india-private-limited", name: "Petrofac Engineering India Private Limited",
@@ -5640,7 +5640,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["epc-contractors", "piping-contractors", "mechanical-contractors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/petrofac-engineering-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/petrofac-engineering-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "nvent-electrical-products-india-private-limited", slug: "nvent-electrical-products-india-private-limited", name: "nVent Electrical Products India Private Limited",
@@ -5649,7 +5649,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["heating-systems", "electrical-and-instrumentation"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/nvent-electrical-products-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/nvent-electrical-products-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "uop-india-private-limited", slug: "uop-india-private-limited", name: "UOP India Private Limited",
@@ -5658,7 +5658,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["process-technology-licensors", "refining-process-technologies", "petrochemical-process-technologies", "catalysts-and-adsorbents"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/uop-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/uop-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "axens-india-private-limited", slug: "axens-india-private-limited", name: "Axens India Private Limited",
@@ -5667,7 +5667,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["process-technology-licensors", "refining-process-technologies", "petrochemical-process-technologies", "catalysts-and-adsorbents"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/axens-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/axens-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "haldor-topsoe-india-private-limited", slug: "haldor-topsoe-india-private-limited", name: "Haldor Topsoe India Private Limited",
@@ -5676,7 +5676,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["process-technology-licensors", "gas-processing-and-lng-technologies", "refining-process-technologies", "catalysts-and-adsorbents"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/haldor-topsoe-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/topsoe-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "sp-armada-clean-energy-ventures-private-limited", slug: "sp-armada-clean-energy-ventures-private-limited", name: "SP Armada Clean Energy Ventures Private Limited",
@@ -5685,7 +5685,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["offshore-floating-systems", "flng-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/sp-armada-clean-energy-ventures-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "prodair-air-products-india-private-limited", slug: "prodair-air-products-india-private-limited", name: "Prodair Air Products India Private Limited",
@@ -5694,7 +5694,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["process-technology-licensors", "gas-processing-and-lng-technologies"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/prodair-air-products-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/prodair-air-products-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "technip-energies-india-limited", slug: "technip-energies-india-limited", name: "Technip Energies India Limited",
@@ -5703,7 +5703,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["process-technology-licensors", "lng-terminal-engineering", "gas-processing-and-lng-technologies", "heat-exchangers"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/technip-energies-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/technip-energies-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "indiana-gratings-private-limited", slug: "indiana-gratings-private-limited", name: "Indiana Gratings Private Limited",
@@ -5712,7 +5712,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["industrial-gratings", "industrial-platforms"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/indiana-gratings-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/indiana-gratings-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "galfan-engineers-private-limited", slug: "galfan-engineers-private-limited", name: "Galfan Engineers Private Limited",
@@ -5721,7 +5721,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["industrial-gratings", "industrial-platforms"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/galfan-engineers-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/galfan-engineers-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "vinfab-engineers-india-private-limited", slug: "vinfab-engineers-india-private-limited", name: "Vinfab Engineers India Private Limited",
@@ -5730,7 +5730,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["industrial-gratings"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/vinfab-engineers-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/vinfab-engineers-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "patny-systems-private-limited", slug: "patny-systems-private-limited", name: "Patny Systems Private Limited",
@@ -5739,7 +5739,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["industrial-gratings", "industrial-platforms"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/patny-systems-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/patny-systems-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "greatweld-engineering-private-limited", slug: "greatweld-engineering-private-limited", name: "Greatweld Engineering Private Limited",
@@ -5748,7 +5748,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["industrial-gratings"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/greatweld-engineering-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/greatweld-engineering-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "omkar-gratings-private-limited", slug: "omkar-gratings-private-limited", name: "Omkar Gratings Private Limited",
@@ -5757,7 +5757,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["industrial-gratings"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/omkar-gratings-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "action-construction-equipment-limited", slug: "action-construction-equipment-limited", name: "Action Construction Equipment Limited",
@@ -5766,7 +5766,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cranes-and-lifting-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/action-construction-equipment-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/action-construction-equipment-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "escorts-kubota-limited", slug: "escorts-kubota-limited", name: "Escorts Kubota Limited",
@@ -5775,7 +5775,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cranes-and-lifting-equipment", "diesel-generators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/escorts-kubota-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/escorts-kubota-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "indo-farm-equipment-limited", slug: "indo-farm-equipment-limited", name: "Indo Farm Equipment Limited",
@@ -5784,7 +5784,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cranes-and-lifting-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/indo-farm-equipment-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/indo-farm-equipment-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "til-limited", slug: "til-limited", name: "TIL Limited",
@@ -5793,7 +5793,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cranes-and-lifting-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/til-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/til-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "terex-india-private-limited", slug: "terex-india-private-limited", name: "Terex India Private Limited",
@@ -5802,7 +5802,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cranes-and-lifting-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/terex-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/terex-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "sany-heavy-industry-india-private-limited", slug: "sany-heavy-industry-india-private-limited", name: "Sany Heavy Industry India Private Limited",
@@ -5811,7 +5811,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cranes-and-lifting-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/sany-heavy-industry-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/sany-heavy-industry-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "kobelco-construction-equipment-india-private-limited", slug: "kobelco-construction-equipment-india-private-limited", name: "Kobelco Construction Equipment India Private Limited",
@@ -5820,7 +5820,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cranes-and-lifting-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/kobelco-construction-equipment-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/kobelco-construction-equipment-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "blastclean-systems-private-limited", slug: "blastclean-systems-private-limited", name: "Blastclean Systems Private Limited",
@@ -5829,7 +5829,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["blasting-and-painting-equipment", "painting-and-coating-contractors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/blastclean-systems-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/blastclean-systems-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "surface-finishing-equipment-company", slug: "surface-finishing-equipment-company", name: "Surface Finishing Equipment Company",
@@ -5838,7 +5838,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["blasting-and-painting-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/surface-finishing-equipment-company", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/surface-finishing-equipment-company", externalDirectoryName: "TankWorld India",
   },
   {
     id: "krishna-shot-blasting-india-private-limited", slug: "krishna-shot-blasting-india-private-limited", name: "Krishna Shot Blasting India Private Limited",
@@ -5847,7 +5847,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["blasting-and-painting-equipment", "painting-and-coating-contractors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/krishna-shot-blasting-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/krishna-shot-blasting-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "acton-finishing-private-limited", slug: "acton-finishing-private-limited", name: "ActOn Finishing Private Limited",
@@ -5856,7 +5856,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["blasting-and-painting-equipment", "wastewater-treatment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/acton-finishing-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "corrtech-international-private-limited", slug: "corrtech-international-private-limited", name: "Corrtech International Private Limited",
@@ -5865,7 +5865,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cathodic-protection", "corrosion-monitoring", "corrosion-protection", "corrosion-engineering-and-consultancy"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/corrtech-international-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/corrtech-international-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "himoya-corrosion-technology-private-limited", slug: "himoya-corrosion-technology-private-limited", name: "Himoya Corrosion Technology Private Limited",
@@ -5874,7 +5874,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cathodic-protection", "corrosion-monitoring"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/himoya-corrosion-technology-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/himoya-corrosion-technology-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "de-nora-india-limited", slug: "de-nora-india-limited", name: "De Nora India Limited",
@@ -5883,7 +5883,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cathodic-protection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/de-nora-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/de-nora-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ti-anode-fabricators-private-limited", slug: "ti-anode-fabricators-private-limited", name: "TI Anode Fabricators Private Limited",
@@ -5892,7 +5892,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cathodic-protection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ti-anode-fabricators-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ti-anode-fabricators-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "cryogenic-ogs-limited", slug: "cryogenic-ogs-limited", name: "Cryogenic OGS Limited",
@@ -5901,7 +5901,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["truck-loading-systems", "custody-transfer-metering", "flow-meters", "strainers-and-line-protection", "package-units-and-process-skids", "tank-gauging"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/cryogenic-ogs-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/cryogenic-ogs-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "hd-fire-protect-private-limited", slug: "hd-fire-protect-private-limited", name: "HD Fire Protect Private Limited",
@@ -5910,7 +5910,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["foam-chambers", "foam-dams", "valves", "fire-protection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/hd-fire-protect-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/hd-fire-protect-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "foamtech-antifire-company", slug: "foamtech-antifire-company", name: "Foamtech Antifire Company",
@@ -5919,7 +5919,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["foam-chambers", "foam-dams"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/foamtech-antifire-company", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/foamtech-antifire-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "rajyog-fire-services-private-limited", slug: "rajyog-fire-services-private-limited", name: "Rajyog Fire Services Private Limited",
@@ -5928,7 +5928,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["foam-chambers", "fire-protection", "foam-systems-and-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/rajyog-fire-services-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/rajyog-fire-services-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "shah-bhogilal-jethalal-and-bros", slug: "shah-bhogilal-jethalal-and-bros", name: "Shah Bhogilal Jethalal & Bros",
@@ -5937,7 +5937,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["foam-chambers", "valves", "fire-protection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/shah-bhogilal-jethalal-and-bros", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/shah-bhogilal-jethalal-and-brothers", externalDirectoryName: "TankWorld India",
   },
   {
     id: "gmm-pfaudler-limited", slug: "gmm-pfaudler-limited", name: "GMM Pfaudler Limited",
@@ -5946,7 +5946,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["mixers-and-agitators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/gmm-pfaudler-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/gmm-pfaudler-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "caterpillar-india-private-limited", slug: "caterpillar-india-private-limited", name: "Caterpillar India Private Limited",
@@ -5955,7 +5955,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["diesel-generators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/caterpillar-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/caterpillar-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "kirloskar-oil-engines-limited", slug: "kirloskar-oil-engines-limited", name: "Kirloskar Oil Engines Limited",
@@ -5964,7 +5964,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["diesel-generators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/kirloskar-oil-engines-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/kirloskar-oil-engines-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "cummins-india-limited", slug: "cummins-india-limited", name: "Cummins India Limited",
@@ -5973,7 +5973,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["diesel-generators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/cummins-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/cummins-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "greaves-cotton-limited", slug: "greaves-cotton-limited", name: "Greaves Cotton Limited",
@@ -5982,7 +5982,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["diesel-generators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/greaves-cotton-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/greaves-cotton-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ashok-leyland-limited", slug: "ashok-leyland-limited", name: "Ashok Leyland Limited",
@@ -5991,7 +5991,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["diesel-generators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ashok-leyland-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ashok-leyland-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "mahindra-and-mahindra-limited", slug: "mahindra-and-mahindra-limited", name: "Mahindra & Mahindra Limited",
@@ -6000,7 +6000,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["diesel-generators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/mahindra-and-mahindra-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/mahindra-and-mahindra-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "tafe-motors-and-tractors-limited", slug: "tafe-motors-and-tractors-limited", name: "TAFE Motors and Tractors Limited",
@@ -6009,7 +6009,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["diesel-generators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/tafe-motors-and-tractors-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/tafe-motors-and-tractors-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "honda-india-power-products-limited", slug: "honda-india-power-products-limited", name: "Honda India Power Products Limited",
@@ -6018,7 +6018,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["diesel-generators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/honda-india-power-products-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/honda-india-power-products-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "siemens-limited", slug: "siemens-limited", name: "Siemens Limited",
@@ -6027,7 +6027,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["radar-level-gauges", "tank-gauging", "plc-and-dcs", "terminal-automation", "gas-detection", "level-measurement"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/siemens-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/siemens-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "honeywell-automation-india-limited", slug: "honeywell-automation-india-limited", name: "Honeywell Automation India Limited",
@@ -6036,7 +6036,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["radar-level-gauges", "tank-gauging", "tank-inventory-systems", "terminal-automation", "manual-gauging-equipment", "tank-sampling-systems", "fire-protection", "gas-detection", "pressure-transmitters"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/honeywell-automation-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/honeywell-automation-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "nivelco-instruments-india-private-limited", slug: "nivelco-instruments-india-private-limited", name: "Nivelco Instruments India Private Limited",
@@ -6045,7 +6045,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["radar-level-gauges", "tank-gauging", "level-measurement"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/nivelco-instruments-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/nivelco-instruments-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "sapcon-instruments-private-limited", slug: "sapcon-instruments-private-limited", name: "Sapcon Instruments Private Limited",
@@ -6054,7 +6054,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["radar-level-gauges", "tank-gauging", "level-measurement"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/sapcon-instruments-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/sapcon-instruments-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "electronet-equipments-private-limited", slug: "electronet-equipments-private-limited", name: "Electronet Equipments Private Limited",
@@ -6063,7 +6063,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["radar-level-gauges", "tank-gauging", "level-measurement"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/electronet-equipments-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/electronet-equipments-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "rane-elastomer-processors", slug: "rane-elastomer-processors", name: "Rane Elastomer Processors",
@@ -6072,7 +6072,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["gaskets"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/rane-elastomer-processors", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/rane-elastomer-processors", externalDirectoryName: "TankWorld India",
   },
   {
     id: "vikas-rubber-industries", slug: "vikas-rubber-industries", name: "Vikas Rubber Industries",
@@ -6081,7 +6081,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["gaskets"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/vikas-rubber-industries", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/vikas-rubber-industries", externalDirectoryName: "TankWorld India",
   },
   {
     id: "global-engineering-and-technology", slug: "global-engineering-and-technology", name: "Global Engineering and Technology",
@@ -6090,7 +6090,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["gaskets"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/global-engineering-and-technology", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/global-engineering-and-technology", externalDirectoryName: "TankWorld India",
   },
   {
     id: "goodrich-gasket-pvt-ltd", slug: "goodrich-gasket-pvt-ltd", name: "Goodrich Gasket Pvt. Ltd.",
@@ -6099,7 +6099,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["gaskets"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/goodrich-gasket-pvt-ltd", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/goodrich-gasket-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "gasket-industries", slug: "gasket-industries", name: "Gasket Industries",
@@ -6108,7 +6108,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["gaskets"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/gasket-industries", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/gasket-industries", externalDirectoryName: "TankWorld India",
   },
   {
     id: "dipti-metal-industries", slug: "dipti-metal-industries", name: "Dipti Metal Industries",
@@ -6117,7 +6117,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["gaskets", "nozzles-and-manways"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/dipti-metal-industries", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/dipti-metal-industries-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ringsy-engineering", slug: "ringsy-engineering", name: "Ringsy Engineering",
@@ -6126,7 +6126,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["gaskets"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ringsy-engineering", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ringsy-engineering", externalDirectoryName: "TankWorld India",
   },
   {
     id: "lightning-eliminators-and-consultants-inc", slug: "lightning-eliminators-and-consultants-inc", name: "Lightning Eliminators & Consultants, Inc.",
@@ -6135,7 +6135,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["charge-dissipation-systems", "lightning-protection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/lightning-eliminators-and-consultants-inc", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/lightning-eliminators-and-consultants-inc", externalDirectoryName: "TankWorld India",
   },
   {
     id: "lightning-master-corporation", slug: "lightning-master-corporation", name: "Lightning Master Corporation",
@@ -6144,7 +6144,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["air-terminals-and-strike-termination-devices", "in-tank-potential-equalizers", "lightning-protection", "bypass-conductors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/lightning-master-corporation", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/lightning-master-corporation", externalDirectoryName: "TankWorld India",
   },
   {
     id: "artis-industrial-pvt-ltd", slug: "artis-industrial-pvt-ltd", name: "ARTIS Industrial Pvt Ltd",
@@ -6153,7 +6153,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["catalyst-handling", "turnaround-and-shutdown-services"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/artis-industrial-pvt-ltd", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/artis-industrial-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "eddyfi-technologies", slug: "eddyfi-technologies", name: "Eddyfi Technologies",
@@ -6162,7 +6162,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["tank-floor-scanners", "ndt-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/eddyfi-technologies", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/eddyfi-technologies", externalDirectoryName: "TankWorld India",
   },
   {
     id: "inrotech-as", slug: "inrotech-as", name: "Inrotech A/S",
@@ -6171,7 +6171,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["hydraulic-jacking-and-automatic-welding-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/inrotech-as", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/inrotech-as", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ifm-electronic-india-private-limited", slug: "ifm-electronic-india-private-limited", name: "ifm electronic India Private Limited",
@@ -6180,7 +6180,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["radar-level-gauges", "temperature-measurement-mtt", "water-interface-detection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ifm-electronic-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ifm-electronic-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "aquametro-oil-and-marine-ag", slug: "aquametro-oil-and-marine-ag", name: "Aquametro Oil & Marine AG",
@@ -6189,7 +6189,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["flow-meters", "custody-transfer-metering"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/aquametro-oil-and-marine-ag", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/aquametro-oil-and-marine-ag", externalDirectoryName: "TankWorld India",
   },
   {
     id: "jettyrobot-sro", slug: "jettyrobot-sro", name: "JettyRobot s.r.o.",
@@ -6198,7 +6198,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["drone-and-robotic-inspection", "robotic-no-man-entry-cleaning"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/jettyrobot-sro", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/jettyrobot-sro", externalDirectoryName: "TankWorld India",
   },
   {
     id: "firetech-equipment-and-systems-pvt-ltd", slug: "firetech-equipment-and-systems-pvt-ltd", name: "Firetech Equipment and Systems Pvt Ltd",
@@ -6207,7 +6207,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["rim-seal-fire-protection", "rim-seal-foam-pourers", "fire-protection", "foam-systems-and-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/firetech-equipment-and-systems-pvt-ltd", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/firetech-equipment-and-systems-private-limtied", externalDirectoryName: "TankWorld India",
   },
   {
     id: "vimal-fire-controls-pvt-ltd", slug: "vimal-fire-controls-pvt-ltd", name: "Vimal Fire Controls Pvt. Ltd.",
@@ -6216,7 +6216,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["rim-seal-fire-protection", "rim-seal-foam-pourers", "foam-systems-and-equipment", "fire-detection", "fire-protection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/vimal-fire-controls-pvt-ltd", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/vimal-fire-controls-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "patol-limited", slug: "patol-limited", name: "Patol Limited",
@@ -6225,7 +6225,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["rim-seal-fire-protection", "rim-seal-detection-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/patol-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/patol-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ctr-manufacturing-industries-private-limited", slug: "ctr-manufacturing-industries-private-limited", name: "CTR Manufacturing Industries Private Limited",
@@ -6234,7 +6234,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["rim-seal-fire-protection", "floating-roof-systems", "fire-protection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ctr-manufacturing-industries-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ctr-manufacturing-industries-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "reliance-fire-protection-systems", slug: "reliance-fire-protection-systems", name: "Reliance Fire Protection Systems",
@@ -6243,7 +6243,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["rim-seal-fire-protection", "fire-detection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/reliance-fire-protection-systems", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/reliance-fire-protection-systems", externalDirectoryName: "TankWorld India",
   },
   {
     id: "saval", slug: "saval", name: "Saval",
@@ -6252,7 +6252,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["rim-seal-fire-protection", "rim-seal-detection-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/saval", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/saval-bv", externalDirectoryName: "TankWorld India",
   },
   {
     id: "non-entry-systems-ltd", slug: "non-entry-systems-ltd", name: "Non Entry Systems Ltd",
@@ -6261,7 +6261,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["robotic-no-man-entry-cleaning", "sludge-recovery-units", "sludge-removal"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/non-entry-systems-ltd", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/non-entry-systems-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "koks-robotics", slug: "koks-robotics", name: "KOKS Robotics",
@@ -6270,7 +6270,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["robotic-no-man-entry-cleaning", "tank-cleaning"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/koks-robotics", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/koks-robotics-s-r-o", externalDirectoryName: "TankWorld India",
   },
   {
     id: "spanchem-technologies", slug: "spanchem-technologies", name: "Spanchem Technologies",
@@ -6279,7 +6279,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["manual-confined-space-cleaning", "degassing-and-vapour-freeing"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/spanchem-technologies", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/spanchem-technologies-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "alfa-laval-india-private-limited", slug: "alfa-laval-india-private-limited", name: "Alfa Laval India Private Limited",
@@ -6288,7 +6288,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["robotic-no-man-entry-cleaning", "sludge-removal", "pumps", "centrifugal-pumps"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/alfa-laval-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/alfa-laval-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "nuova-saimar-srl", slug: "nuova-saimar-srl", name: "Nuova Saimar S.r.l.",
@@ -6297,7 +6297,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["sludge-recovery-units", "robotic-no-man-entry-cleaning"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/nuova-saimar-srl", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/nuova-saimar-srl", externalDirectoryName: "TankWorld India",
   },
   {
     id: "fleury-engineering", slug: "fleury-engineering", name: "Fleury Engineering",
@@ -6306,7 +6306,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["robotic-no-man-entry-cleaning", "manual-confined-space-cleaning"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/fleury-engineering", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/fleury-engineering", externalDirectoryName: "TankWorld India",
   },
   {
     id: "gerotto-federico-srl", slug: "gerotto-federico-srl", name: "Gerotto Federico S.r.l.",
@@ -6315,7 +6315,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["robotic-no-man-entry-cleaning", "tank-cleaning"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/gerotto-federico-srl", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/gerotto-federico-srl", externalDirectoryName: "TankWorld India",
   },
   {
     id: "petroneft-non-entry-engineering-solutions-private-limited", slug: "petroneft-non-entry-engineering-solutions-private-limited", name: "Petroneft Non-Entry Engineering Solutions Private Limited",
@@ -6324,7 +6324,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["robotic-no-man-entry-cleaning", "sludge-removal", "catalyst-handling", "tank-inspection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/petroneft-non-entry-engineering-solutions-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/petroneft-non-entry-engineering-solutions-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "woodfield-systems-international-pvt-ltd", slug: "woodfield-systems-international-pvt-ltd", name: "Woodfield Systems International Pvt. Ltd.",
@@ -6333,7 +6333,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["loading-arms", "marine-loading-arms", "floating-suction-systems", "industrial-platforms"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/woodfield-systems-international-pvt-ltd", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/woodfield-systems-international-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "heatly-and-gresham-india-private-limited", slug: "heatly-and-gresham-india-private-limited", name: "Heatly & Gresham (India) Private Limited",
@@ -6342,7 +6342,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["loading-arms", "marine-loading-arms"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/heatly-and-gresham-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/heatly-and-gresham-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "moonup-technology-private-limited", slug: "moonup-technology-private-limited", name: "Moonup Technology Private Limited",
@@ -6351,7 +6351,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["loading-arms", "steam-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/moonup-technology-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/moonup-technology-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "lloyds-engineering-works-limited", slug: "lloyds-engineering-works-limited", name: "Lloyds Engineering Works Limited",
@@ -6360,7 +6360,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["loading-arms", "marine-loading-arms"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/lloyds-engineering-works-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/lloyds-engineering-works-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "technika", slug: "technika", name: "Technika",
@@ -6369,7 +6369,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["loading-arms", "swivel-joint-roof-drains"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/technika", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/technika", externalDirectoryName: "TankWorld India",
   },
   {
     id: "jre-private-limited", slug: "jre-private-limited", name: "JRE Private Limited",
@@ -6378,7 +6378,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["loading-arms", "marine-loading-arms", "hose-type-roof-drains"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/jre-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/jre-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "kanon-loading-equipment-bv", slug: "kanon-loading-equipment-bv", name: "Kanon Loading Equipment B.V.",
@@ -6387,7 +6387,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["loading-arms", "marine-loading-arms", "cryogenic-loading-systems-lng"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/kanon-loading-equipment-bv", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/kanon-loading-equipment-bv", externalDirectoryName: "TankWorld India",
   },
   {
     id: "snowtech-equipments-private-limited", slug: "snowtech-equipments-private-limited", name: "Snowtech Equipments Private Limited",
@@ -6396,7 +6396,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["mixers-and-agitators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/snowtech-equipments-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/snowtech-equipments-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "shalkoot-mechanique-private-limited", slug: "shalkoot-mechanique-private-limited", name: "Shalkoot Mechanique Private Limited",
@@ -6405,7 +6405,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["mixers-and-agitators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/shalkoot-mechanique-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/shalkoot-mechanique-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "dipesh-engineering-works", slug: "dipesh-engineering-works", name: "Dipesh Engineering Works",
@@ -6414,7 +6414,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["mixers-and-agitators", "heat-exchangers", "pressure-vessels-and-reactors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/dipesh-engineering-works", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/dipesh-engineering-works", externalDirectoryName: "TankWorld India",
   },
   {
     id: "milton-roy-india-private-limited", slug: "milton-roy-india-private-limited", name: "Milton Roy India Private Limited",
@@ -6423,7 +6423,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["mixers-and-agitators", "metering-pumps", "pumps"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/milton-roy-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/miltonroy-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "galaxy-industrial-equipments-private-limited", slug: "galaxy-industrial-equipments-private-limited", name: "Galaxy Industrial Equipments Private Limited",
@@ -6432,7 +6432,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["mixers-and-agitators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/galaxy-industrial-equipments-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/galaxy-industrial-equipments-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "world-bridge-industrial-co-ltd", slug: "world-bridge-industrial-co-ltd", name: "World Bridge Industrial Co., Ltd.",
@@ -6441,7 +6441,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["rim-seals", "hose-type-roof-drains"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/world-bridge-industrial-co-ltd", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/world-bridge-industrial-co-ltd", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ateco-global-industries-co", slug: "ateco-global-industries-co", name: "Ateco Global Industries Co.",
@@ -6450,7 +6450,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["rim-seals", "floating-roof-systems", "internal-floating-roofs", "floating-suction-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ateco-global-industries-co", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ateco-global-industries-co", externalDirectoryName: "TankWorld India",
   },
   {
     id: "acuren-inspection-inc", slug: "acuren-inspection-inc", name: "Acuren Inspection, Inc.",
@@ -6459,7 +6459,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["drone-and-robotic-inspection", "autonomous-inspection-robots"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/acuren-inspection-inc", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/acuren-inspection-inc", externalDirectoryName: "TankWorld India",
   },
   {
     id: "dronedeploy-inc", slug: "dronedeploy-inc", name: "DroneDeploy, Inc.",
@@ -6468,7 +6468,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["drone-and-robotic-inspection", "autonomous-inspection-robots", "data-analytics-and-enterprise-software"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/dronedeploy-inc", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/dronedeploy-inc", externalDirectoryName: "TankWorld India",
   },
   {
     id: "xboom-utilities-private-limited", slug: "xboom-utilities-private-limited", name: "Xboom Utilities Private Limited",
@@ -6477,7 +6477,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["drone-and-robotic-inspection", "rov-services"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/xboom-utilities-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/xboom-utilities-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "specialty-products-and-services-india-llp", slug: "specialty-products-and-services-india-llp", name: "Specialty Products and Services (India) LLP",
@@ -6486,7 +6486,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["drone-and-robotic-inspection", "autonomous-inspection-robots"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/specialty-products-and-services-india-llp", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/specialty-products-and-services-india-llp", externalDirectoryName: "TankWorld India",
   },
   {
     id: "volar-alta-private-limited", slug: "volar-alta-private-limited", name: "Volar Alta Private Limited",
@@ -6495,7 +6495,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["drone-and-robotic-inspection", "autonomous-inspection-robots"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/volar-alta-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/volar-alta-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "agmay-technologies-private-limited", slug: "agmay-technologies-private-limited", name: "Agmay Technologies Private Limited",
@@ -6504,7 +6504,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["drone-and-robotic-inspection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/agmay-technologies-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/agmay-technologies-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "genesys-international-corporation-limited", slug: "genesys-international-corporation-limited", name: "Genesys International Corporation Limited",
@@ -6513,7 +6513,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["laser-scanning-and-lidar"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/genesys-international-corporation-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/genesys-international-corporation-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "geokno-india-private-limited", slug: "geokno-india-private-limited", name: "Geokno India Private Limited",
@@ -6522,7 +6522,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["laser-scanning-and-lidar"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/geokno-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/geokno-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "qubotix-technology-private-limited", slug: "qubotix-technology-private-limited", name: "Qubotix Technology Private Limited",
@@ -6531,7 +6531,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["laser-scanning-and-lidar"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/qubotix-technology-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/qubotix-technology-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "arcelormittal-nippon-steel-india-private-limited", slug: "arcelormittal-nippon-steel-india-private-limited", name: "ArcelorMittal Nippon Steel India Private Limited",
@@ -6540,7 +6540,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["steel-manufacturers", "plates-and-sheets"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/arcelormittal-nippon-steel-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/arcelormittal-nippon-steel-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "jsw-steel-limited", slug: "jsw-steel-limited", name: "JSW Steel Limited",
@@ -6549,7 +6549,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["steel-manufacturers", "plates-and-sheets"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/jsw-steel-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/jsw-steel-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "jindal-steel-limited", slug: "jindal-steel-limited", name: "Jindal Steel Limited",
@@ -6558,7 +6558,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["steel-manufacturers", "cranes-and-lifting-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/jindal-steel-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/jindal-steel-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "tata-steel-limited", slug: "tata-steel-limited", name: "Tata Steel Limited",
@@ -6567,7 +6567,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["steel-manufacturers", "cranes-and-lifting-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/tata-steel-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/tata-steel-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "steel-authority-of-india-limited", slug: "steel-authority-of-india-limited", name: "Steel Authority of India Limited",
@@ -6576,7 +6576,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["steel-manufacturers", "heavy-engineering-and-fabrication", "plates-and-sheets"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/steel-authority-of-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/steel-authority-of-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "jindal-stainless-limited", slug: "jindal-stainless-limited", name: "Jindal Stainless Limited",
@@ -6585,7 +6585,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["stainless-steel", "plates-and-sheets"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/jindal-stainless-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/jindal-stainless-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "hindalco-industries-limited", slug: "hindalco-industries-limited", name: "Hindalco Industries Limited",
@@ -6594,7 +6594,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["aluminium-products"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/hindalco-industries-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/hindalco-industries-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "national-aluminium-company-limited", slug: "national-aluminium-company-limited", name: "National Aluminium Company Limited",
@@ -6603,7 +6603,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["aluminium-products"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/national-aluminium-company-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/national-aluminium-co-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "vedanta-aluminium-metal-limited", slug: "vedanta-aluminium-metal-limited", name: "Vedanta Aluminium Metal Limited",
@@ -6612,7 +6612,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["aluminium-products"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/vedanta-aluminium-metal-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/vedanta-aluminium-metal-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "lloyds-metals-and-energy-limited", slug: "lloyds-metals-and-energy-limited", name: "Lloyds Metals and Energy Limited",
@@ -6621,7 +6621,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["steel-manufacturers", "pipes-and-tubes", "welding-equipment-and-consumables"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/lloyds-metals-and-energy-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/lloyds-metals-and-energy-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "indian-metals-and-ferro-alloys-limited", slug: "indian-metals-and-ferro-alloys-limited", name: "Indian Metals and Ferro Alloys Limited",
@@ -6630,7 +6630,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["stainless-steel", "power-generation"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/indian-metals-and-ferro-alloys-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "ratnamani-metals-and-tubes-limited", slug: "ratnamani-metals-and-tubes-limited", name: "Ratnamani Metals & Tubes Limited",
@@ -6639,7 +6639,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["pipes-and-tubes", "electrical-equipment-and-transformers", "welding-equipment-and-consumables"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ratnamani-metals-and-tubes-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ratnamani-metals-and-tubes-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "jindal-saw-limited", slug: "jindal-saw-limited", name: "Jindal SAW Limited",
@@ -6648,7 +6648,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["pipes-and-tubes", "stainless-steel"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/jindal-saw-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/jindal-saw-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "welspun-corp-limited", slug: "welspun-corp-limited", name: "Welspun Corp Limited",
@@ -6657,7 +6657,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["pipes-and-tubes"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/welspun-corp-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/welspun-corp-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "jindal-pipes-limited", slug: "jindal-pipes-limited", name: "Jindal Pipes Limited",
@@ -6666,7 +6666,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["pipes-and-tubes", "steel-manufacturers"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/jindal-pipes-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/jindal-pipes-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "dee-piping-systems-limited", slug: "dee-piping-systems-limited", name: "DEE Piping Systems Limited",
@@ -6675,7 +6675,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["pipes-and-tubes"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/dee-piping-systems-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/dee-development-engineers-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "apl-apollo-tubes-limited", slug: "apl-apollo-tubes-limited", name: "APL Apollo Tubes Limited",
@@ -6684,7 +6684,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["pipes-and-tubes", "plates-and-sheets"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/apl-apollo-tubes-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/apl-apollo-tubes-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "zenith-steel-pipes-and-industries-limited", slug: "zenith-steel-pipes-and-industries-limited", name: "Zenith Steel Pipes & Industries Limited",
@@ -6693,7 +6693,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["pipes-and-tubes"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/zenith-steel-pipes-and-industries-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/zenith-steel-pipes-and-industries-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "nezone-tubes-limited", slug: "nezone-tubes-limited", name: "Nezone Tubes Limited",
@@ -6702,7 +6702,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["pipes-and-tubes"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/nezone-tubes-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/nezone-tubes-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "mega-pipes-private-limited", slug: "mega-pipes-private-limited", name: "Mega Pipes Private Limited",
@@ -6711,7 +6711,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["pipes-and-tubes"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/mega-pipes-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/mega-pipes-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ramkrishna-forgings-limited", slug: "ramkrishna-forgings-limited", name: "Ramkrishna Forgings Limited",
@@ -6720,7 +6720,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["forgings"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ramkrishna-forgings-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ramkrishna-forgings-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "hilton-metal-forging-limited", slug: "hilton-metal-forging-limited", name: "Hilton Metal Forging Limited",
@@ -6729,7 +6729,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["forgings"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/hilton-metal-forging-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/hilton-metal-forging-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "petromet-flange-inc", slug: "petromet-flange-inc", name: "Petromet Flange Inc.",
@@ -6738,7 +6738,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["forgings", "shipbuilding"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/petromet-flange-inc", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/petromet-flange-inc", externalDirectoryName: "TankWorld India",
   },
   {
     id: "metal-forge-india-private-limited", slug: "metal-forge-india-private-limited", name: "Metal Forge India Private Limited",
@@ -6747,7 +6747,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["forgings"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/metal-forge-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/metal-forge-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "steelcast-limited", slug: "steelcast-limited", name: "Steelcast Limited",
@@ -6756,7 +6756,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["forgings", "pumps", "valves", "stainless-steel"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/steelcast-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/steelcast-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "nitin-castings-limited", slug: "nitin-castings-limited", name: "Nitin Castings Limited",
@@ -6765,7 +6765,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["forgings", "stainless-steel", "smr-and-reformer-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/nitin-castings-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/nitin-castings-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "rdc-concrete-india-limited", slug: "rdc-concrete-india-limited", name: "RDC Concrete (India) Limited",
@@ -6774,7 +6774,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cement-and-aggregates"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/rdc-concrete-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/rdc-concrete-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "qcrete-readymix-india-private-limited", slug: "qcrete-readymix-india-private-limited", name: "Qcrete Readymix (India) Private Limited",
@@ -6783,7 +6783,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cement-and-aggregates"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/qcrete-readymix-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/qcrete-readymix-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "prism-johnson-limited", slug: "prism-johnson-limited", name: "Prism Johnson Limited",
@@ -6792,7 +6792,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cement-and-aggregates"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/prism-johnson-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/prism-johnson-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "skyway-rmc-plants-private-limited", slug: "skyway-rmc-plants-private-limited", name: "Skyway RMC Plants Private Limited",
@@ -6801,7 +6801,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cement-and-aggregates"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/skyway-rmc-plants-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/skyway-rmc-plants-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ultratech-cement-limited", slug: "ultratech-cement-limited", name: "UltraTech Cement Limited",
@@ -6810,7 +6810,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cement-and-aggregates"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ultratech-cement-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ultratech-cement-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "epp-composites-private-limited", slug: "epp-composites-private-limited", name: "EPP Composites Private Limited",
@@ -6819,7 +6819,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["frp-products"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/epp-composites-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/epp-composites-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "chemical-process-piping-private-limited", slug: "chemical-process-piping-private-limited", name: "Chemical Process Piping Private Limited",
@@ -6828,7 +6828,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["frp-products", "industrial-water-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/chemical-process-piping-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/chemical-process-piping-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "supreme-industries-limited", slug: "supreme-industries-limited", name: "The Supreme Industries Limited",
@@ -6837,7 +6837,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["frp-products", "tank-construction", "valves"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/supreme-industries-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/the-supreme-industries-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "prince-pipes-and-fittings-limited", slug: "prince-pipes-and-fittings-limited", name: "Prince Pipes and Fittings Limited",
@@ -6846,7 +6846,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["frp-products"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/prince-pipes-and-fittings-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/prince-pipes-and-fittings-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "polycab-india-limited", slug: "polycab-india-limited", name: "Polycab India Limited",
@@ -6855,7 +6855,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cable-manufacturers", "solar-power-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/polycab-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/polycab-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "kei-industries-limited", slug: "kei-industries-limited", name: "KEI Industries Limited",
@@ -6864,7 +6864,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cable-manufacturers", "gas-detection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/kei-industries-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/kei-industries-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "finolex-cables-limited", slug: "finolex-cables-limited", name: "Finolex Cables Limited",
@@ -6873,7 +6873,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cable-manufacturers", "electrical-equipment-and-transformers"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/finolex-cables-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/finolex-cables-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "rhi-magnesita-india-limited", slug: "rhi-magnesita-india-limited", name: "RHI Magnesita India Limited",
@@ -6882,7 +6882,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["refractory-materials"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/rhi-magnesita-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/rhi-magnesita-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ifgl-refractories-limited", slug: "ifgl-refractories-limited", name: "IFGL Refractories Limited",
@@ -6891,7 +6891,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["refractory-materials", "refractory-services"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ifgl-refractories-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ifgl-refractories-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "saint-gobain-india-private-limited", slug: "saint-gobain-india-private-limited", name: "Saint-Gobain India Private Limited",
@@ -6900,7 +6900,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["refractory-materials", "heavy-engineering-and-fabrication"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/saint-gobain-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/saint-gobain-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "trl-krosaki-refractories-limited", slug: "trl-krosaki-refractories-limited", name: "TRL Krosaki Refractories Limited",
@@ -6909,7 +6909,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["refractory-materials", "refractory-services", "aluminium-products"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/trl-krosaki-refractories-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/trl-krosaki-refractories-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "acc-limited", slug: "acc-limited", name: "ACC Limited",
@@ -6918,7 +6918,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cement-and-aggregates"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/acc-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/acc-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "va-tech-wabag-limited", slug: "va-tech-wabag-limited", name: "VA Tech Wabag Limited",
@@ -6927,7 +6927,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["industrial-water-systems", "wastewater-treatment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/va-tech-wabag-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/va-tech-wabag-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ion-exchange-india-limited", slug: "ion-exchange-india-limited", name: "Ion Exchange (India) Limited",
@@ -6936,7 +6936,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["industrial-water-systems", "wastewater-treatment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ion-exchange-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ion-exchange-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "thermax-limited", slug: "thermax-limited", name: "Thermax Limited",
@@ -6945,7 +6945,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["steam-systems", "industrial-water-systems", "wastewater-treatment", "hydrogen-infrastructure", "heavy-engineering-and-fabrication", "pipes-and-tubes"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/thermax-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/thermax-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "kirloskar-pneumatic-company-limited", slug: "kirloskar-pneumatic-company-limited", name: "Kirloskar Pneumatic Company Limited",
@@ -6954,7 +6954,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["compressed-air", "compressors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/kirloskar-pneumatic-company-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/kirloskar-pneumatic-company-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "schneider-electric-india-private-limited", slug: "schneider-electric-india-private-limited", name: "Schneider Electric India Private Limited",
@@ -6963,7 +6963,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["ups-systems", "electrical-equipment-and-transformers"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/schneider-electric-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/schneider-electric-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "abb-india-limited", slug: "abb-india-limited", name: "ABB India Limited",
@@ -6972,7 +6972,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["electrical-equipment-and-transformers", "marine-and-port-equipment", "power-generation"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/abb-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/abb-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "tata-power-renewable-energy-limited", slug: "tata-power-renewable-energy-limited", name: "Tata Power Renewable Energy Limited",
@@ -6981,7 +6981,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["solar-power-systems", "bess-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/tata-power-renewable-energy-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/tata-power-renewable-energy-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "amara-raja-energy-and-mobility-limited", slug: "amara-raja-energy-and-mobility-limited", name: "Amara Raja Energy & Mobility Limited",
@@ -6990,7 +6990,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["bess-systems", "electrical-equipment-and-transformers", "solar-power-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/amara-raja-energy-and-mobility-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/amara-raja-energy-and-mobility-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "adani-enterprises-limited", slug: "adani-enterprises-limited", name: "Adani Enterprises Limited",
@@ -6999,7 +6999,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["hydrogen-infrastructure"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/adani-enterprises-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/adani-enterprises-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "jsw-energy-limited", slug: "jsw-energy-limited", name: "JSW Energy Limited",
@@ -7008,7 +7008,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["hydrogen-infrastructure", "power-generation", "hydrogen-generation"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/jsw-energy-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "power-grid-corporation-of-india-limited", slug: "power-grid-corporation-of-india-limited", name: "Power Grid Corporation of India Limited",
@@ -7017,7 +7017,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["hydrogen-infrastructure", "electrical-equipment-and-transformers"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/power-grid-corporation-of-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "ntpc-limited", slug: "ntpc-limited", name: "NTPC Limited",
@@ -7026,7 +7026,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["hydrogen-infrastructure", "power-generation", "hydrogen-generation"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ntpc-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "mvs-engineering-private-limited", slug: "mvs-engineering-private-limited", name: "MVS Engineering Private Limited",
@@ -7035,7 +7035,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["hydrogen-infrastructure", "industrial-water-systems", "hydrogen-generation"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/mvs-engineering-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/mvs-engineering-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "hygreen-energy", slug: "hygreen-energy", name: "Hygreen Energy",
@@ -7044,7 +7044,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["hydrogen-infrastructure"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/hygreen-energy", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/hygreen-energy", externalDirectoryName: "TankWorld India",
   },
   {
     id: "linde-india-limited", slug: "linde-india-limited", name: "Linde India Limited",
@@ -7053,7 +7053,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["hydrogen-infrastructure"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/linde-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/linde-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "safex-fire-services-limited", slug: "safex-fire-services-limited", name: "Safex Fire Services Limited",
@@ -7062,7 +7062,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["foam-systems-and-equipment", "fire-water-systems", "portable-fire-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/safex-fire-services-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/safex-fire-services-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "integrated-fire-protection-private-limited", slug: "integrated-fire-protection-private-limited", name: "Integrated Fire Protection Private Limited",
@@ -7071,7 +7071,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["fire-fighting-foam", "foam-systems-and-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/integrated-fire-protection-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/integrated-fire-protection-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "padmini-industries-limited", slug: "padmini-industries-limited", name: "Padmini Industries Limited",
@@ -7080,7 +7080,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["portable-fire-equipment", "fire-water-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/padmini-industries-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/padmini-industries-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "uniphos-envirotronic-private-limited", slug: "uniphos-envirotronic-private-limited", name: "Uniphos Envirotronic Private Limited",
@@ -7089,7 +7089,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["gas-detection", "environmental-monitoring"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/uniphos-envirotronic-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/uniphos-envirotronic-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "prateek-explosionproof-private-limited", slug: "prateek-explosionproof-private-limited", name: "Prateek Explosionproof Private Limited",
@@ -7098,7 +7098,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["explosion-protection-atex", "hazardous-area-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/prateek-explosionproof-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/prateek-explosionproof-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "petronash-engineering-services-private-limited", slug: "petronash-engineering-services-private-limited", name: "Petronash Engineering Services Private Limited",
@@ -7107,7 +7107,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["functional-safety", "electrical-and-instrumentation"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/petronash-engineering-services-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/petronash-engineering-services-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "obo-bettermann-india-private-limited", slug: "obo-bettermann-india-private-limited", name: "OBO Bettermann India Private Limited",
@@ -7116,7 +7116,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["surge-protection-devices", "earthing-and-bonding"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/obo-bettermann-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/obo-bettermann-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "dehn-india-private-limited", slug: "dehn-india-private-limited", name: "DEHN India Private Limited",
@@ -7125,7 +7125,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["surge-protection-devices", "earthing-and-bonding", "cathodic-protection", "electrical-equipment-and-transformers"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/dehn-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/dehn-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ocean-non-wovens-private-limited", slug: "ocean-non-wovens-private-limited", name: "Ocean Non Wovens Private Limited",
@@ -7134,7 +7134,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["containment-liners-and-geomembranes"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ocean-non-wovens-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ocean-non-wovens-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "karam-safety-private-limited", slug: "karam-safety-private-limited", name: "Karam Safety Private Limited",
@@ -7143,7 +7143,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["occupational-safety", "industrial-safety-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/karam-safety-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/karam-safety-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "bureau-veritas-india-private-limited", slug: "bureau-veritas-india-private-limited", name: "Bureau Veritas India Private Limited",
@@ -7152,7 +7152,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["hazop-and-risk-assessment", "functional-safety", "process-safety"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/bureau-veritas-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/bureau-veritas-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "agasti-tank-works-private-limited", slug: "agasti-tank-works-private-limited", name: "Agasti Tank Works Private Limited",
@@ -7161,7 +7161,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["submerged-shunts", "rim-seals", "articulated-roof-drains"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/agasti-tank-works-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/agasti-tank-works-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "enviroguard-solutions-llp", slug: "enviroguard-solutions-llp", name: "Enviroguard Solutions LLP",
@@ -7170,7 +7170,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["spill-containment", "spill-response-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/enviroguard-solutions-llp", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/enviroguard-solutions-llp", externalDirectoryName: "TankWorld India",
   },
   {
     id: "blue-star-engineering-and-electronics-limited", slug: "blue-star-engineering-and-electronics-limited", name: "Blue Star Engineering & Electronics Limited",
@@ -7179,7 +7179,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["ndt-equipment", "radiographic-equipment", "weld-inspection-equipment", "borescopes-and-visual-inspection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/blue-star-engineering-and-electronics-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/blue-star-engineering-and-electronics-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "mistras-group-inc", slug: "mistras-group-inc", name: "MISTRAS Group, Inc.",
@@ -7188,7 +7188,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["acoustic-emission-systems", "leak-detection", "gas-detection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/mistras-group-inc", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/mistras-group-inc", externalDirectoryName: "TankWorld India",
   },
   {
     id: "jotun-powder-coatings-india-private-limited", slug: "jotun-powder-coatings-india-private-limited", name: "Jotun Powder Coatings (India) Private Limited",
@@ -7197,7 +7197,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["corrosion-protection", "tank-and-vessel-linings"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/jotun-powder-coatings-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/jotun-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "irc-engineering-services-india-private-limited", slug: "irc-engineering-services-india-private-limited", name: "IRC Engineering Services India Private Limited",
@@ -7206,7 +7206,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["fitness-for-service"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/irc-engineering-services-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/irc-engineering-services-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ndt-and-pwht-solutions-private-limited", slug: "ndt-and-pwht-solutions-private-limited", name: "NDT and PWHT Solutions Private Limited",
@@ -7215,7 +7215,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["hydrotesting", "rope-access-services", "leak-detection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ndt-and-pwht-solutions-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/integrity-and-advanced-inspection-solutions-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "inox-india-limited", slug: "inox-india-limited", name: "INOX India Limited",
@@ -7224,7 +7224,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["cryogenic-and-lng-storage-tanks"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/inox-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/inox-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "irm-offshore-and-marine-engineers-private-limited", slug: "irm-offshore-and-marine-engineers-private-limited", name: "IRM Offshore and Marine Engineers Private Limited",
@@ -7233,7 +7233,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["marine-and-port-equipment", "shipbuilding", "offshore-drilling"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/irm-offshore-and-marine-engineers-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/irm-offshore-and-marine-engineers-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "aegis-scaffolding-services-private-limited", slug: "aegis-scaffolding-services-private-limited", name: "Aegis Scaffolding Services Private Limited",
@@ -7242,7 +7242,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["scaffolding-services", "painting-and-coating-contractors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/aegis-scaffolding-services-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/aegis-scaffolding-services-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "sgb-brandsafway-private-limited", slug: "sgb-brandsafway-private-limited", name: "SGB BrandSafway Private Limited",
@@ -7251,7 +7251,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["scaffolding-services", "painting-and-coating-contractors"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/sgb-brandsafway-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/sgb-brandsafway-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "tremco-cpg-india-private-limited", slug: "tremco-cpg-india-private-limited", name: "Tremco CPG (India) Private Limited",
@@ -7260,7 +7260,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["painting-and-coating-contractors", "roofing-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/tremco-cpg-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/tremco-cpg-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "symcom-exim-private-limited", slug: "symcom-exim-private-limited", name: "Symcom Exim Private Limited",
@@ -7269,7 +7269,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["demolition-and-decommissioning"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/symcom-exim-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/symcom-exim-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "powertronix-engineering-private-limited", slug: "powertronix-engineering-private-limited", name: "Powertronix Engineering Private Limited",
@@ -7278,7 +7278,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["electrical-contractors", "electrical-and-instrumentation"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/powertronix-engineering-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/powertronix-engineering-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "praj-industries-limited", slug: "praj-industries-limited", name: "Praj Industries Limited",
@@ -7287,7 +7287,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["biofuel-and-ethanol-storage-systems", "cbg-and-biogas-infrastructure"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/praj-industries-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/praj-industries-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "trualt-bioenergy-limited", slug: "trualt-bioenergy-limited", name: "TruAlt Bioenergy Limited",
@@ -7296,7 +7296,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["biofuel-and-ethanol-storage-systems", "cbg-and-biogas-infrastructure"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/trualt-bioenergy-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/trualt-bioenergy-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "waaree-energies-limited", slug: "waaree-energies-limited", name: "Waaree Energies Limited",
@@ -7305,7 +7305,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["solar-power-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/waaree-energies-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/waaree-energies-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "hbl-engineering-limited", slug: "hbl-engineering-limited", name: "HBL Engineering Limited",
@@ -7314,7 +7314,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["bess-systems", "electrical-equipment-and-transformers", "gas-detection"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/hbl-engineering-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/hbl-engineering-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "climeworks-ag", slug: "climeworks-ag", name: "Climeworks AG",
@@ -7323,7 +7323,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["carbon-capture-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/climeworks-ag", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/climeworks-ag", externalDirectoryName: "TankWorld India",
   },
   {
     id: "premier-energies-limited", slug: "premier-energies-limited", name: "Premier Energies Limited",
@@ -7332,7 +7332,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["solar-power-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/premier-energies-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/premier-energies-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "vikram-solar-limited", slug: "vikram-solar-limited", name: "Vikram Solar Limited",
@@ -7341,7 +7341,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["solar-power-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/vikram-solar-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/vikram-solar-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "borosil-renewables-limited", slug: "borosil-renewables-limited", name: "Borosil Renewables Limited",
@@ -7350,7 +7350,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["solar-power-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/borosil-renewables-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/borosil-renewables-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "exide-industries-limited", slug: "exide-industries-limited", name: "Exide Industries Limited",
@@ -7359,7 +7359,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["bess-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/exide-industries-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/exide-industries-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "concord-enviro-systems-limited", slug: "concord-enviro-systems-limited", name: "Concord Enviro Systems Limited",
@@ -7368,7 +7368,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["wastewater-treatment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/concord-enviro-systems-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/concord-enviro-systems-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "shakti-pumps-india-limited", slug: "shakti-pumps-india-limited", name: "Shakti Pumps (India) Limited",
@@ -7377,7 +7377,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["pumps", "industrial-water-systems", "solar-power-systems", "vertical-turbine-and-sump-pumps", "multistage-pumps", "submersible-pumps"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/shakti-pumps-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/shakti-pumps-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "gravita-india-limited", slug: "gravita-india-limited", name: "Gravita India Limited",
@@ -7386,7 +7386,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["aluminium-products"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/gravita-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/gravita-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "jain-resource-recycling-limited", slug: "jain-resource-recycling-limited", name: "Jain Resource Recycling Limited",
@@ -7395,7 +7395,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["aluminium-products"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/jain-resource-recycling-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/jain-resource-recycling-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ems-limited", slug: "ems-limited", name: "EMS Limited",
@@ -7404,7 +7404,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["wastewater-treatment", "industrial-water-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ems-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ems-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "denta-water-and-infra-solutions-limited", slug: "denta-water-and-infra-solutions-limited", name: "Denta Water and Infra Solutions Limited",
@@ -7413,7 +7413,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["industrial-water-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/denta-water-and-infra-solutions-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "enviro-infra-engineers-limited", slug: "enviro-infra-engineers-limited", name: "Enviro Infra Engineers Limited",
@@ -7422,7 +7422,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["wastewater-treatment", "industrial-water-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/enviro-infra-engineers-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/enviro-infra-engineers-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "felix-industries-limited", slug: "felix-industries-limited", name: "Felix Industries Limited",
@@ -7431,7 +7431,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["wastewater-treatment", "sludge-removal"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/felix-industries-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/felix-industries-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "indian-hume-pipe-company-limited", slug: "indian-hume-pipe-company-limited", name: "The Indian Hume Pipe Company Limited",
@@ -7440,7 +7440,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["pipes-and-tubes"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/indian-hume-pipe-company-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/the-indian-hume-pipe-company-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "jash-engineering-limited", slug: "jash-engineering-limited", name: "Jash Engineering Limited",
@@ -7449,7 +7449,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["valves", "industrial-water-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/jash-engineering-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/jash-engineering-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "sbm-offshore-nv", slug: "sbm-offshore-nv", name: "SBM Offshore N.V.",
@@ -7458,7 +7458,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["fpso-fso-design-and-conversion", "offshore-loading-systems-spm-calm"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/sbm-offshore-nv", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/sbm-offshore-nv", externalDirectoryName: "TankWorld India",
   },
   {
     id: "modec-inc", slug: "modec-inc", name: "MODEC, Inc.",
@@ -7467,7 +7467,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["fpso-fso-design-and-conversion", "flng-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/modec-inc", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "bw-offshore-limited", slug: "bw-offshore-limited", name: "BW Offshore Limited",
@@ -7476,7 +7476,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["fpso-fso-design-and-conversion"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/bw-offshore-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "yinson-holdings-berhad", slug: "yinson-holdings-berhad", name: "Yinson Holdings Berhad",
@@ -7485,7 +7485,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["fpso-fso-design-and-conversion"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/yinson-holdings-berhad", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/yinson-holdings-berhad", externalDirectoryName: "TankWorld India",
   },
   {
     id: "golar-lng-limited", slug: "golar-lng-limited", name: "Golar LNG Limited",
@@ -7494,7 +7494,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["flng-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/golar-lng-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "surabhi-transport-private-limited", slug: "surabhi-transport-private-limited", name: "Surabhi Transport Private Limited",
@@ -7503,7 +7503,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["trucking-and-road-tankers", "stainless-steel"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/surabhi-transport-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/surabhi-transport-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "interstate-oil-carrier-limited", slug: "interstate-oil-carrier-limited", name: "Interstate Oil Carrier Limited",
@@ -7512,7 +7512,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["trucking-and-road-tankers", "stainless-steel"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/interstate-oil-carrier-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/interstate-oil-carrier-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "rishi-kiran-logistics-private-limited", slug: "rishi-kiran-logistics-private-limited", name: "Rishi Kiran Logistics Private Limited",
@@ -7521,7 +7521,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["trucking-and-road-tankers"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/rishi-kiran-logistics-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/rishi-kiran-logistics-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "adani-ports-and-special-economic-zone-limited", slug: "adani-ports-and-special-economic-zone-limited", name: "Adani Ports and Special Economic Zone Limited",
@@ -7530,7 +7530,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["port-operators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/adani-ports-and-special-economic-zone-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/adani-ports-and-special-economic-zone-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "ocean-sparkle-limited", slug: "ocean-sparkle-limited", name: "Ocean Sparkle Limited",
@@ -7539,7 +7539,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["marine-logistics", "marine-and-port-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/ocean-sparkle-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/ocean-sparkle-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "shipping-corporation-of-india-limited", slug: "shipping-corporation-of-india-limited", name: "Shipping Corporation of India Limited",
@@ -7548,7 +7548,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["marine-logistics", "engineering-consultants", "offshore-support-vessels", "shipbuilding"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/shipping-corporation-of-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/shipping-corporation-of-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "container-corporation-of-india-limited", slug: "container-corporation-of-india-limited", name: "Container Corporation of India Limited",
@@ -7557,7 +7557,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["rail-logistics"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/container-corporation-of-india-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/container-corporation-of-india-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "allcargo-logistics-limited", slug: "allcargo-logistics-limited", name: "Allcargo Logistics Limited",
@@ -7566,7 +7566,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["freight-forwarding"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/allcargo-logistics-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/allcargo-logistics-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "jm-baxi-ports-and-logistics-private-limited", slug: "jm-baxi-ports-and-logistics-private-limited", name: "J M Baxi Ports & Logistics Private Limited",
@@ -7575,7 +7575,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["freight-forwarding", "marine-and-port-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/jm-baxi-ports-and-logistics-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/j-m-baxi-ports-and-logistics-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "central-warehousing-corporation", slug: "central-warehousing-corporation", name: "Central Warehousing Corporation",
@@ -7584,7 +7584,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["warehouse-operators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/central-warehousing-corporation", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/central-warehousing-corporation", externalDirectoryName: "TankWorld India",
   },
   {
     id: "snowman-logistics-limited", slug: "snowman-logistics-limited", name: "Snowman Logistics Limited",
@@ -7593,7 +7593,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["warehouse-operators"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/snowman-logistics-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "rhenus-logistics-india-private-limited", slug: "rhenus-logistics-india-private-limited", name: "Rhenus Logistics India Private Limited",
@@ -7602,7 +7602,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["inland-waterways", "freight-forwarding"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/rhenus-logistics-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/rhenus-logistics-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "assam-inland-waterways-company-limited", slug: "assam-inland-waterways-company-limited", name: "Assam Inland Waterways Company Limited",
@@ -7611,7 +7611,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["inland-waterways"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/assam-inland-waterways-company-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/assam-inland-waterways-company-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "inland-and-coastal-shipping-limited", slug: "inland-and-coastal-shipping-limited", name: "Inland & Coastal Shipping Limited",
@@ -7620,7 +7620,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["inland-waterways"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/inland-and-coastal-shipping-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/inland-and-coastal-shipping-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "tuv-sud-south-asia-private-limited", slug: "tuv-sud-south-asia-private-limited", name: "TÜV SÜD South Asia Private Limited",
@@ -7629,7 +7629,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["owner-s-engineers", "inspection-and-certification"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/tuv-sud-south-asia-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/tuv-sud-south-asia-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "sgs-india-private-limited", slug: "sgs-india-private-limited", name: "SGS India Private Limited",
@@ -7638,7 +7638,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["owner-s-engineers", "inspection-and-certification"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/sgs-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/s-g-s-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "sgurrenergy-india-private-limited", slug: "sgurrenergy-india-private-limited", name: "SgurrEnergy India Private Limited",
@@ -7647,7 +7647,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["owner-s-engineers", "bess-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/sgurrenergy-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/sgurrenergy-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "stup-consultants-private-limited", slug: "stup-consultants-private-limited", name: "STUP Consultants Private Limited",
@@ -7656,7 +7656,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["owner-s-engineers", "engineering-consultants"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/stup-consultants-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/stup-consultants-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "qq-engineering-and-consulting", slug: "qq-engineering-and-consulting", name: "QQ Engineering & Consulting",
@@ -7665,7 +7665,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["owner-s-engineers", "engineering-consultants", "solar-power-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/qq-engineering-and-consulting", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/qq-engineering-and-consulting", externalDirectoryName: "TankWorld India",
   },
   {
     id: "nilsan-nishotech-systems-private-limited", slug: "nilsan-nishotech-systems-private-limited", name: "Nilsan Nishotech Systems Private Limited",
@@ -7674,7 +7674,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["pigging-systems"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/nilsan-nishotech-systems-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/nilsan-nishotech-systems-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "hytera-communications-corporation-limited", slug: "hytera-communications-corporation-limited", name: "Hytera Communications Corporation Limited",
@@ -7683,7 +7683,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["industrial-networking", "hazardous-area-equipment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/hytera-communications-corporation-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/hytera-communications-corporation-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "energy-efficiency-services-limited", slug: "energy-efficiency-services-limited", name: "Energy Efficiency Services Limited",
@@ -7692,7 +7692,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["energy-efficiency-systems", "engineering-consultants"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/energy-efficiency-services-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/energy-efficiency-services-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "tata-consulting-engineers-limited", slug: "tata-consulting-engineers-limited", name: "Tata Consulting Engineers Limited",
@@ -7701,7 +7701,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["engineering-consultants"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/tata-consulting-engineers-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/tata-consulting-engineers-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "sanjana-cryogenic-storages-limited", slug: "sanjana-cryogenic-storages-limited", name: "Sanjana Cryogenic Storages Limited",
@@ -7710,7 +7710,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["ammonia-storage-and-handling", "cryogenic-loading-systems-lng"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/sanjana-cryogenic-storages-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "", externalDirectoryName: "",
   },
   {
     id: "thyssenkrupp-industrial-solutions-india-private-limited", slug: "thyssenkrupp-industrial-solutions-india-private-limited", name: "thyssenkrupp Industrial Solutions (India) Private Limited",
@@ -7719,7 +7719,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["ammonia-storage-and-handling", "amine-and-gas-treating-systems", "hydrogen-generation", "psa-and-gas-purification"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/thyssenkrupp-industrial-solutions-india-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/thyssenkrupp-uhde-india-private-limited", externalDirectoryName: "TankWorld India",
   },
   {
     id: "sun-engineering-services", slug: "sun-engineering-services", name: "Sun Engineering Services",
@@ -7728,7 +7728,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["water-draw-off-systems", "valves", "control-valves", "stainless-steel"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/sun-engineering-services", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/sun-engineering-services", externalDirectoryName: "TankWorld India",
   },
   {
     id: "chase-associates", slug: "chase-associates", name: "Chase Associates",
@@ -7737,7 +7737,7 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["nozzles-and-manways", "wastewater-treatment"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/chase-associates", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/chase-associates-inc", externalDirectoryName: "TankWorld India",
   },
   {
     id: "y-access-manufacturing-private-limited", slug: "y-access-manufacturing-private-limited", name: "Y-Access Manufacturing Private Limited",
@@ -7746,6 +7746,6 @@ export const COMPANY_SEED: CompanySeed[] = [
     logo: "", heroImage: "",
     linkedin: "",
     categoryIds: ["industrial-ladders", "scaffolding-services", "aluminium-products"], isFeatured: false,
-    externalDirectoryUrl: "https://tankworldindia.com/#/company/y-access-manufacturing-private-limited", externalDirectoryName: "TankWorld India",
+    externalDirectoryUrl: "https://tankworldindia.com/company/y-access-manufacturing-private-limited", externalDirectoryName: "TankWorld India",
   },
 ];
