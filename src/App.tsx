@@ -355,7 +355,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
   return (
     <>
     <header ref={headerRef} className="sticky top-0 z-[60] bg-bg-card border-b border-border-main">
-    <div className="page-frame h-[72px] flex items-center justify-between gap-3">
+    <div className="header-frame h-[72px] flex items-center justify-between gap-3">
 
       <div className="flex items-center gap-2 sm:gap-4 md:gap-6 min-w-0 flex-1">
         <button
@@ -689,7 +689,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
         a full-width field here that opens the mobile search overlay. */}
     {user && (
       <div className="md:hidden border-t border-border-main">
-        <div className="page-frame py-2">
+        <div className="header-frame py-2">
           <button
             type="button"
             onClick={() => setMobileSearchOpen(true)}
@@ -706,7 +706,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
     {/* Section links — desktop only; phones use the drawer */}
     {user && (
       <nav aria-label="Sections" className="hidden lg:block border-t border-border-main">
-        <div className="page-frame flex items-center gap-1 h-11">
+        <div className="header-frame flex items-center gap-1 h-11">
           {MAIN_SECTIONS.filter((item: any) => !item.adminOnly || isAdmin).map((item) => {
             const active = isSectionActive(item.path, location.pathname);
             return (

@@ -128,6 +128,17 @@
     .page-frame { padding-inline: 24px; }
   }
 
+  /* Header rows run edge to edge, as on TankWorld India (2 Dec 2026): the
+     logo sits at the left edge and the account menu at the right, on any
+     screen width; the page content below keeps its 1240 px column. */
+  .header-frame {
+    width: 100%;
+    padding-inline: 16px;
+  }
+  @media (min-width: 768px) {
+    .header-frame { padding-inline: 24px; }
+  }
+
   .tabular { font-variant-numeric: tabular-nums; }
 
   .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
