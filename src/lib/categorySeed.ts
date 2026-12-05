@@ -1,6 +1,6 @@
 // Generated 2026-11-15 to match TankWorldIndia's CATEGORY_TREE exactly (source of truth for supplier
 // categories: same slugs, names, parents and order) plus TankBazaar's facility categories.
-// 439 nodes: TWI 21 L1 · 230 L2 · 178 L3; TankBazaar 4 L1 · 6 L2.
+// 440 nodes: TWI 21 L1 · 231 L2 · 178 L3; TankBazaar 4 L1 · 6 L2.
 // TankBazaar part mirrors the TankBazaar app: facilityClass storage|process (L1 Storage Terminals /
 // Process Industries), processType slugs as Process Industries L2, plus Oil Rigs & Platforms and
 // Pipelines for TankBazaar's rig and pipeline datasets. Captive/independent, port/inland/floating,
@@ -407,7 +407,8 @@ export const CATEGORY_SEED: CategorySeedNode[] = [
   { id: "rov-services", slug: "rov-services", name: "ROV Services", level: 3, parentId: "subsea-services-and-intervention", order: 1, source: "TWI" },
   { id: "commercial-diving", slug: "commercial-diving", name: "Commercial Diving", level: 3, parentId: "subsea-services-and-intervention", order: 2, source: "TWI" },
   { id: "subsea-survey-and-inspection", slug: "subsea-survey-and-inspection", name: "Subsea Survey & Inspection", level: 3, parentId: "subsea-services-and-intervention", order: 3, source: "TWI" },
-  { id: "offshore-onshore-facility-om", slug: "offshore-onshore-facility-om", name: "Offshore & Onshore Facility Operations & Maintenance", level: 2, parentId: "offshore-and-subsea-systems", order: 8, source: "TWI" },
+  { id: "marine-outfalls-and-intake-pipelines", slug: "marine-outfalls-and-intake-pipelines", name: "Marine Outfalls & Intake Pipelines", level: 2, parentId: "offshore-and-subsea-systems", order: 8, source: "TWI" },
+  { id: "offshore-onshore-facility-om", slug: "offshore-onshore-facility-om", name: "Offshore & Onshore Facility Operations & Maintenance", level: 2, parentId: "offshore-and-subsea-systems", order: 9, source: "TWI" },
   { id: "process-plant-equipment", slug: "process-plant-equipment", name: "Process Plant Equipment", level: 1, parentId: "", order: 22, source: "TWI" },
   { id: "pressure-vessels-and-reactors", slug: "pressure-vessels-and-reactors", name: "Pressure Vessels & Reactors", level: 2, parentId: "process-plant-equipment", order: 1, source: "TWI" },
   { id: "pressure-vessels", slug: "pressure-vessels", name: "Pressure Vessels", level: 3, parentId: "pressure-vessels-and-reactors", order: 1, source: "TWI" },
