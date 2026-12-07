@@ -29,6 +29,8 @@ export function EventSeedTool() {
         };
         if (e.endDate) data.endDate = e.endDate;
         if (e.location) data.location = e.location;
+        if (e.imageUrl) data.imageUrl = e.imageUrl;
+        if (e.logoUrl) data.logoUrl = e.logoUrl;
         batch.set(ref, data);
         added++;
       }

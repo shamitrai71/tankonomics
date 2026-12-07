@@ -8,6 +8,7 @@
  */
 
 import { useState, useEffect } from "react";
+import { cloudinaryUrl } from "../lib/cloudinary";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { doc, getDoc, orderBy, where, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
@@ -161,7 +162,7 @@ export default function EventDetail() {
       {/* Hero */}
       <div className="relative h-[320px] md:h-[380px] w-full overflow-hidden">
         {event.imageUrl ? (
-          <img src={event.imageUrl} className="w-full h-full object-cover" alt="" />
+          <img src={cloudinaryUrl(event.imageUrl, 1920)} className="w-full h-full object-cover" alt="" />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-blueprint to-primary" />
         )}
@@ -182,6 +183,11 @@ export default function EventDetail() {
 
         <div className="absolute bottom-8 left-0 right-0">
           <div className="page-frame">
+            {event.logoUrl && (
+              <div className="w-20 h-20 md:w-24 md:h-24 mb-4 bg-white rounded-2xl shadow-lg flex items-center justify-center overflow-hidden">
+                <img src={cloudinaryUrl(event.logoUrl, 240)} className="w-full h-full object-contain p-2" alt={`${event.title} logo`} />
+              </div>
+            )}
             <p className="eyebrow tabular text-accent mb-2 flex items-center gap-2">
               <Mic className="w-3 h-3" strokeWidth={1.75} />
               Technical session

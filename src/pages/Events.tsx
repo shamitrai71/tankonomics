@@ -10,6 +10,7 @@
  */
 
 import { PageHeader } from "../components/PageHeader";
+import { cloudinaryUrl } from "../lib/cloudinary";
 import { useCollection, createDocument, removeDocument } from "../hooks/useFirestore";
 import { useAuth } from "../App";
 import { usePageCopy } from "../lib/pageCopy";
@@ -526,6 +527,12 @@ export default function Events() {
                             <span className="eyebrow tabular text-accent mt-1">+{range.dayCount - 1}d</span>
                           )}
                         </div>
+
+                        {event.logoUrl && (
+                          <div className="w-16 h-16 bg-white border border-border-main rounded-xl flex items-center justify-center overflow-hidden shrink-0">
+                            <img src={cloudinaryUrl(event.logoUrl, 160)} className="w-full h-full object-contain p-1.5" alt="" loading="lazy" />
+                          </div>
+                        )}
 
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5 mb-1.5">

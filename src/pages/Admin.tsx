@@ -3,6 +3,7 @@ import { SafeImage } from "../components/SafeImage";
 import { CompanyDataTools } from "../components/CompanyDataTools";
 import { TwiSeedTool } from "../components/TwiSeedTool";
 import { EventSeedTool } from "../components/EventSeedTool";
+import { EVENT_IMAGE_GUIDE, EVENT_LOGO_GUIDE, cloudinaryUrl } from "../lib/cloudinary";
 import { FOUNDING_ADMIN_EMAILS, ROLE_LABEL, type Role } from "../lib/roles";
 import { Link } from "react-router-dom";
 import { 
@@ -209,6 +210,7 @@ export default function Admin() {
   const [themeSavedSuccessfully, setThemeSavedSuccessfully] = useState(false);
   const [isLogoUploading, setIsLogoUploading] = useState(false);
   const [isEventUploading, setIsEventUploading] = useState(false);
+  const [isEventLogoUploading, setIsEventLogoUploading] = useState(false);
 
   // Pages State
   // Each collection below only subscribes while a tab that actually needs it
@@ -255,6 +257,7 @@ export default function Admin() {
     location:"", 
     description:"",
     imageUrl:"",
+    logoUrl:"",
     categoryIds: [] as string[],
     ctaText:"",
     ctaUrl:""
@@ -393,6 +396,7 @@ export default function Admin() {
       location: event.location || "",
       description: event.description || "",
       imageUrl: event.imageUrl || event.image || "",
+      logoUrl: event.logoUrl || "",
       categoryIds: Array.isArray(event.categoryIds) ? event.categoryIds : [],
       ctaText: event.ctaText || "",
       ctaUrl: event.ctaUrl || "",
@@ -405,7 +409,7 @@ export default function Admin() {
     setEditingEventId(null);
     setEventData({
       title:"", date:"", endDate:"", time:"", endTime:"",
-      location:"", description:"", imageUrl:"", categoryIds: [], ctaText:"", ctaUrl:""
+      location:"", description:"", imageUrl:"", logoUrl:"", categoryIds: [], ctaText:"", ctaUrl:""
     });
   };
 
@@ -446,6 +450,7 @@ export default function Admin() {
       fields.location = eventData.location?.trim() || null;
       fields.description = eventData.description?.trim() || null;
       fields.imageUrl = eventData.imageUrl?.trim() || null;
+      fields.logoUrl = eventData.logoUrl?.trim() || null;
       fields.ctaText = eventData.ctaText?.trim() || null;
       fields.ctaUrl = eventData.ctaUrl?.trim() || null;
       // Coerce categoryIds to a clean array of non-empty strings.
@@ -888,7 +893,7 @@ export default function Admin() {
     }
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, field:"logo" |"heroImage" |"themeLogo" |"themeLogoDark" |"eventImage") => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, field:"logo" |"heroImage" |"themeLogo" |"themeLogoDark" |"eventImage" |"eventLogo") => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
@@ -905,9 +910,10 @@ export default function Admin() {
     try {
       if (field === "themeLogo" || field === "themeLogoDark") setIsLogoUploading(true);
       if (field === "eventImage") setIsEventUploading(true);
+      if (field === "eventLogo") setIsEventLogoUploading(true);
 
       const folder = (field === "themeLogo" || field === "themeLogoDark") ? "logos"
-                   : field === "eventImage" ? "events"
+                   : (field === "eventImage" || field === "eventLogo") ? "events"
                    : "companies";
       const url = await uploadImage(file, { folder });
 
@@ -917,6 +923,8 @@ export default function Admin() {
         setThemeData(prev => ({ ...prev, logoUrlDark: url }));
       } else if (field === "eventImage") {
         setEventData(prev => ({ ...prev, imageUrl: url }));
+      } else if (field === "eventLogo") {
+        setEventData(prev => ({ ...prev, logoUrl: url }));
       } else {
         setNewCompany(prev => ({ ...prev, [field]: url }));
       }
@@ -926,6 +934,7 @@ export default function Admin() {
     } finally {
       if (field === "themeLogo" || field === "themeLogoDark") setIsLogoUploading(false);
       if (field === "eventImage") setIsEventUploading(false);
+      if (field === "eventLogo") setIsEventLogoUploading(false);
     }
   };
 
@@ -3353,14 +3362,48 @@ const handleEditCompany = async (company: any) => {
                        <div className="flex-1">
                           <p className="eyebrow tabular text-text-heading uppercase">Event Image</p>
                           <p className="text-[8px] text-text-body/55 uppercase leading-relaxed">
-                            Click to upload or use URL below
+                            Click to upload, or paste a Cloudinary link below
                           </p>
+                          <p className="text-[11px] text-text-body/70 mt-1 leading-snug normal-case">{EVENT_IMAGE_GUIDE}</p>
                        </div>
                     </div>
 
                     <div className="relative">
                       <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/55" />
-                      <input placeholder="Or Paste Image URL" value={eventData.imageUrl} onChange={(e) => setEventData({...eventData, imageUrl: e.target.value})} className="w-full pl-10 pr-4 py-3 bg-bg-main border border-border-main rounded-xl text-sm outline-none focus:ring-2 focus:ring-slate-900" />
+                      <input placeholder="Cover image link (Cloudinary or any https link)" value={eventData.imageUrl} onChange={(e) => setEventData({...eventData, imageUrl: e.target.value})} className="w-full pl-10 pr-4 py-3 bg-bg-main border border-border-main rounded-xl text-sm outline-none focus:ring-2 focus:ring-slate-900" />
+                    </div>
+
+                    <div className="flex items-center gap-4 p-4 bg-bg-main border border-border-main rounded-xl relative overflow-hidden">
+                       <div className="w-16 h-16 bg-white border border-border-main rounded-lg flex items-center justify-center shadow-sm overflow-hidden relative group/logo shrink-0">
+                         {isEventLogoUploading ? (
+                           <Loader2 className="w-5 h-5 animate-spin text-primary" />
+                         ) : eventData.logoUrl ? (
+                           <img src={cloudinaryUrl(eventData.logoUrl, 160)} className="w-full h-full object-contain p-1.5" alt="Event logo preview" />
+                         ) : (
+                           <Calendar className="w-6 h-6 text-text-body/30" />
+                         )}
+                         <input
+                           type="file"
+                           accept="image/*"
+                           onChange={(e) => handleFileUpload(e, "eventLogo")}
+                           className="absolute inset-0 opacity-0 cursor-pointer z-20"
+                         />
+                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/logo:opacity-100 flex items-center justify-center transition-opacity z-10">
+                            <Plus className="w-4 h-4 text-white" />
+                         </div>
+                       </div>
+                       <div className="flex-1 min-w-0">
+                          <p className="eyebrow tabular text-text-heading uppercase">Event Logo</p>
+                          <p className="text-[8px] text-text-body/55 uppercase leading-relaxed">
+                            Click to upload, or paste a Cloudinary link below
+                          </p>
+                          <p className="text-[11px] text-text-body/70 mt-1 leading-snug normal-case">{EVENT_LOGO_GUIDE}</p>
+                       </div>
+                    </div>
+
+                    <div className="relative">
+                      <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/55" />
+                      <input placeholder="Logo link (Cloudinary or any https link)" value={eventData.logoUrl} onChange={(e) => setEventData({...eventData, logoUrl: e.target.value})} className="w-full pl-10 pr-4 py-3 bg-bg-main border border-border-main rounded-xl text-sm outline-none focus:ring-2 focus:ring-slate-900" />
                     </div>
                   </div>
                 </div>
@@ -3394,7 +3437,7 @@ const handleEditCompany = async (company: any) => {
                   <div key={event.id} className="p-4 flex items-center justify-between hover:bg-bg-main transition-colors">
                     <div className="flex items-center gap-4">
                       {event.imageUrl ? (
-                        <img src={event.imageUrl} className="w-16 h-12 object-cover rounded-lg bg-bg-main" />
+                        <img src={cloudinaryUrl(event.imageUrl, 160)} className="w-16 h-12 object-cover rounded-lg bg-bg-main" />
                       ) : (
                         <div className="w-16 h-12 bg-bg-main rounded-lg flex items-center justify-center text-text-body/40">
                           <Calendar className="w-6 h-6" />

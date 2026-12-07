@@ -13,6 +13,9 @@ export interface EventSeedRow {
   location: string;
   description: string;
   region: string;
+  /** Cloudinary links: cover 1920x640, logo 400x400 transparent PNG. Fill in, then re-import or use Edit. */
+  imageUrl?: string;
+  logoUrl?: string;
 }
 
 export const EVENT_SEED_2027: EventSeedRow[] = [

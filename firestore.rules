@@ -187,6 +187,7 @@ service cloud.firestore {
              (!('categoryIds' in data.keys()) || data.categoryIds == null || data.categoryIds is list) &&
              (!('image' in data.keys()) || data.image == null || data.image is string) &&
              (!('imageUrl' in data.keys()) || data.imageUrl == null || data.imageUrl is string) &&
+             (!('logoUrl' in data.keys()) || data.logoUrl == null || data.logoUrl is string) &&
              (!('ctaText' in data.keys()) || data.ctaText == null || data.ctaText is string) &&
              (!('ctaUrl' in data.keys()) || data.ctaUrl == null || data.ctaUrl is string) &&
              (!('companyId' in data.keys()) || data.companyId == null || data.companyId is string) &&
