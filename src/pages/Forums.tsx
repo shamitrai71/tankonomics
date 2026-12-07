@@ -77,7 +77,7 @@ export default function Forums() {
       topic.content?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       topic.authorName?.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesCategory && matchesSearch;
-  });
+  }).sort((a: any, b: any) => Number(!!b.isFeatured) - Number(!!a.isFeatured));
 
   const handleCreateTopic = async () => {
     if (!newTopic.title.trim() || !newTopic.content.trim()) return;
@@ -312,7 +312,7 @@ export default function Forums() {
                   <div
                     key={topic.id}
                     onClick={() => navigate(`/forums/${topic.id}`)}
-                    className="group bg-bg-card border border-border-main rounded-2xl p-5 glow-hover cursor-pointer relative"
+                    className={`group bg-bg-card border border-border-main rounded-2xl p-5 ${topic.isFeatured ? "glow-pulse" : "glow-hover"} cursor-pointer relative`}
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">

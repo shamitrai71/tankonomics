@@ -80,6 +80,7 @@ import { LOCATION_SEED } from "../lib/locationSeed";
 import { stableLocationDocId, tbIdFromUrl, resolveTbId, tbUrl } from "../lib/tbLocationId";
 import { COMPANY_TYPES, RELATIONSHIPS, LOCATION_TYPES, LOCATION_ROLES, locationTypeLabel, normaliseLocationType, companyCountry, companyDescription, companyLinkedin, listToText, textToList, slugify as slugifyName, SLUG_RE } from "../lib/companyFields";
 import { Layers } from "lucide-react";
+import { FeatureToggle } from "../components/FeatureToggle";
 import { toast, confirmDialog } from "../lib/dialogs";
 
 // Case-insensitive match on name or id/slug — id === slug for every company
@@ -228,6 +229,7 @@ export default function Admin() {
 
   // Forum State
   const [forumTitle, setForumTitle] = useState("");
+  const [forumFeatured, setForumFeatured] = useState(false);
   const [forumCategoryIds, setForumCategoryIds] = useState<string[]>([]);
   const { data: forumTopics, loading: loadingForums } = useCollection<any>("forum_topics", [orderBy("createdAt", "desc")], activeTab === "analytics" || activeTab === "forums");
 
@@ -269,6 +271,7 @@ export default function Admin() {
   // Survey State
   const [surveyQuestion, setSurveyQuestion] = useState("");
   const [surveyOptions, setSurveyOptions] = useState(["", ""]);
+  const [surveyFeatured, setSurveyFeatured] = useState(false);
   const { data: surveys, loading: loadingSurveys } = useCollection<any>("surveys", [orderBy("createdAt", "desc")], activeTab === "analytics" || activeTab === "surveys");
 
   // Members State
@@ -377,7 +380,9 @@ export default function Admin() {
         authorUid: user?.uid,
         authorName: user?.displayName ||"Admin",
         replyCount: 0,
+        isFeatured: forumFeatured,
       });
+      setForumFeatured(false);
       setForumTitle("");
       setForumCategoryIds([]);
     } catch (err: any) {
@@ -501,7 +506,9 @@ export default function Admin() {
         options: surveyOptions.map(text => ({ text, votes: 0 })),
         creatorUid: user?.uid,
         totalVotes: 0,
+        isFeatured: surveyFeatured,
       });
+      setSurveyFeatured(false);
       setSurveyQuestion("");
       setSurveyOptions(["", ""]);
     } catch (err: any) {
@@ -2705,6 +2712,7 @@ const handleEditCompany = async (company: any) => {
                             className={`w-full h-full object-contain ${company.isFeatured ? "brightness-0 invert" : ""}`} />
                         </div>
                         <div className="flex items-center gap-2">
+                          <FeatureToggle collectionName="companies" id={company.id} isFeatured={company.isFeatured} onDark={!!company.isFeatured} />
                           <button 
                             onClick={() => handleEditCompany(company)}
                             title="Edit company"
@@ -3270,6 +3278,10 @@ const handleEditCompany = async (company: any) => {
                   selectedIds={forumCategoryIds} 
                   onChange={setForumCategoryIds} 
                 />
+                <label className="flex items-start gap-2 text-[13px] text-text-body">
+                  <input type="checkbox" className="mt-0.5" checked={forumFeatured} onChange={(e) => setForumFeatured(e.target.checked)} />
+                  <span>Featured topic: shows first in the list with a soft glow border.</span>
+                </label>
                 <button onClick={handleCreateForum} className="w-full bg-primary text-white py-3 rounded-xl hover:brightness-110 shadow-lg">Activate Topic</button>
               </div>
             </div>
@@ -3279,7 +3291,9 @@ const handleEditCompany = async (company: any) => {
                   <div>
                     <p className="font-bold text-text-heading">{topic.title}</p>
                     <p className="text-[10px] text-text-body/55">{topic.category}</p>
+                    {topic.isFeatured && <p className="text-[11px] font-medium text-accent">Featured</p>}
                   </div>
+                  <FeatureToggle collectionName="forum_topics" id={topic.id} isFeatured={topic.isFeatured} />
                   <button onClick={async () => {
                         if (!await confirmDialog(`Delete "${topic.title}"? Note: existing replies are not deleted and will become orphaned.`)) return;
                         try {
@@ -3474,6 +3488,7 @@ const handleEditCompany = async (company: any) => {
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
+                      <FeatureToggle collectionName="events" id={event.id} isFeatured={event.isFeatured} />
                       <button onClick={() => startEditEvent(event)} className={`p-2 transition-colors ${editingEventId === event.id ? "text-accent" : "text-text-body/40 hover:text-accent"}`} title="Edit event">
                         <Edit className="w-4 h-4" />
                       </button>
@@ -3520,6 +3535,10 @@ const handleEditCompany = async (company: any) => {
                    ))}
                    <button onClick={() => setSurveyOptions([...surveyOptions, ""])} className="eyebrow tabular text-accent uppercase mt-2 hover:opacity-70 transition-opacity whitespace-nowrap">+ Add Option</button>
                 </div>
+                <label className="flex items-start gap-2 text-[13px] text-text-body">
+                  <input type="checkbox" className="mt-0.5" checked={surveyFeatured} onChange={(e) => setSurveyFeatured(e.target.checked)} />
+                  <span>Featured survey: shows first in the list with a soft glow border.</span>
+                </label>
                 <button onClick={handleCreateSurvey} className="w-full bg-primary text-white py-3 rounded-xl hover:brightness-110 shadow-lg">Initiate Survey</button>
               </div>
             </div>
@@ -3528,11 +3547,12 @@ const handleEditCompany = async (company: any) => {
                  <div key={survey.id} className="p-6 transition-all hover:bg-bg-main/50">
                    <div className="flex items-start justify-between mb-4">
                      <div className="flex-1">
-                       <p className="font-bold text-text-heading text-base mb-1">{survey.question}</p>
+                       <p className="font-bold text-text-heading text-base mb-1">{survey.question}{survey.isFeatured && <span className="ml-2 text-[11px] font-medium text-accent">Featured</span>}</p>
                        <p className="text-[10px] text-text-body/55 font-medium flex items-center gap-2">
                          <Clock className="w-3 h-3" /> {survey.createdAt?.seconds ? format(survey.createdAt.seconds * 1000, 'MMM d, yyyy') : '-'} • {survey.totalVotes || 0} TOTAL VOTES
                        </p>
                      </div>
+                     <FeatureToggle collectionName="surveys" id={survey.id} isFeatured={survey.isFeatured} />
                      <button onClick={async () => {
                      if (!await confirmDialog(`Delete "${survey.question}"? Note: existing votes are not deleted and will become orphaned.`)) return;
                      try {

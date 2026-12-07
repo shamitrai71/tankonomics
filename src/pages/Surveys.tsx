@@ -56,7 +56,7 @@ export default function Surveys() {
       survey.question?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       survey.companyName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       survey.options?.some((o: any) => (o.text || "").toLowerCase().includes(searchTerm.toLowerCase())),
-  );
+  ).sort((a: any, b: any) => Number(!!b.isFeatured) - Number(!!a.isFeatured));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [votingOnId, setVotingOnId] = useState<string | null>(null);
   // The member's own answer per survey (one read per survey listed; the rules
@@ -331,7 +331,7 @@ export default function Surveys() {
                   id={`survey-${survey.id}`}
                   className={`bg-bg-card border rounded-xl p-5 md:p-6 transition-all ${
                     highlightId === survey.id ? "border-accent ring-4 ring-accent/15" : "border-border-main"
-                  }`}
+                  } ${survey.isFeatured ? "glow-pulse" : ""}`}
                 >
                   <div className="flex items-center gap-2 flex-wrap text-[12px] text-text-body">
                     <span className={`inline-flex px-2 py-0.5 rounded-full font-medium ${answered ? "bg-accent/10 text-accent" : "bg-primary/10 text-primary"}`}>

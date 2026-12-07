@@ -403,7 +403,8 @@ service cloud.firestore {
              data.createdAt == request.time &&
              data.categoryIds is list &&
              (!('authorName' in data.keys()) || data.authorName is string) &&
-             (!('replyCount' in data.keys()) || data.replyCount is number);
+             (!('replyCount' in data.keys()) || data.replyCount is number) &&
+             (!('isFeatured' in data.keys()) || data.isFeatured is bool);
     }
 
     function isValidForumPost(data) {
