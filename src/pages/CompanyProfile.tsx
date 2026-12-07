@@ -418,14 +418,6 @@ export default function CompanyProfile() {
 
             {/* Action buttons */}
             <div className="flex flex-wrap items-center gap-2">
-              {status === "unclaimed" && (
-                <button
-                  onClick={() => setIsClaiming(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-accent text-white rounded-xl text-[13px] font-medium hover:brightness-110 transition-all"
-                >
-                  Claim this company
-                </button>
-              )}
               <button
                 onClick={handleFollow}
                 disabled={engagementLoading || !user}
@@ -1125,7 +1117,7 @@ export default function CompanyProfile() {
           <aside className="space-y-6">
             {/* Claim or Manage card */}
             {!company.isClaimed ? (
-              <div className="bg-bg-card border border-border-main rounded-2xl p-6">
+              <div className={`bg-bg-card border border-border-main rounded-2xl p-6 ${hasPendingClaim ? "" : "glow-comet"}`}>
                 <h3 className="font-display text-xl text-text-heading mb-2 leading-tight">
                   {hasPendingClaim ? "Claim under review" : "Is this your company?"}
                 </h3>
