@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { SafeImage } from "../components/SafeImage";
 import { CompanyDataTools } from "../components/CompanyDataTools";
 import { TwiSeedTool } from "../components/TwiSeedTool";
+import { EventSeedTool } from "../components/EventSeedTool";
 import { FOUNDING_ADMIN_EMAILS, ROLE_LABEL, type Role } from "../lib/roles";
 import { Link } from "react-router-dom";
 import { 
@@ -3277,6 +3278,7 @@ const handleEditCompany = async (company: any) => {
         {activeTab === "events" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="events" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-1">
+              <EventSeedTool />
               <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-sm space-y-4">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="font-bold text-text-heading">{editingEventId ? "Edit Event" : "Post Official Event"}</h2>
