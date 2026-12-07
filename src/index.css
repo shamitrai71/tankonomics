@@ -91,6 +91,50 @@
 }
 
 @layer utilities {
+
+  /* ── Glow borders ───────────────────────────────────────────────
+     glow-pulse  featured event      soft breathing teal halo
+     glow-comet  featured news       one bright arc circles the border
+     glow-ring   claimed company     rotating gradient ring (details card)
+     glow-hover  long lists          calm hover glow, no loop
+     Colours come from --primary-brand and --accent-brand. All loops stop
+     under prefers-reduced-motion. Needs @property for the angle; older
+     browsers simply show the card's normal static border. */
+  @property --glow-a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+  @keyframes glow-spin { to { --glow-a: 360deg; } }
+  @keyframes glow-breathe {
+    0%, 100% { box-shadow: 0 0 0 1px var(--accent-brand), 0 0 6px 1px color-mix(in srgb, var(--accent-brand) 25%, transparent); }
+    50%      { box-shadow: 0 0 0 1px var(--accent-brand), 0 0 18px 4px color-mix(in srgb, var(--accent-brand) 50%, transparent); }
+  }
+
+  .glow-pulse.glow-pulse { border-color: var(--accent-brand); animation: glow-breathe 2.6s ease-in-out infinite; }
+
+  .glow-comet { position: relative; }
+  .glow-comet::before {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 2px; pointer-events: none;
+    background: conic-gradient(from var(--glow-a), transparent 0 300deg, var(--accent-brand) 340deg, color-mix(in srgb, var(--accent-brand) 45%, white) 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: glow-spin 3s linear infinite;
+  }
+
+  .glow-ring.glow-ring {
+    border: 2px solid transparent;
+    background:
+      linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+      conic-gradient(from var(--glow-a), var(--primary-brand), var(--accent-brand), color-mix(in srgb, var(--accent-brand) 45%, white), var(--accent-brand), var(--primary-brand)) border-box;
+    animation: glow-spin 5s linear infinite;
+  }
+
+  .glow-hover { transition: box-shadow .25s ease, border-color .25s ease; }
+  .glow-hover:hover {
+    border-color: var(--accent-brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-brand) 18%, transparent), 0 6px 20px color-mix(in srgb, var(--primary-brand) 18%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glow-pulse.glow-pulse, .glow-comet::before, .glow-ring.glow-ring { animation: none; }
+  }
   /* Decorative textures were removed in the redesign. The class names stay
      so older markup does not break; they now draw nothing. */
   .bp-grid, .bp-grid-paper { background-image: none; }

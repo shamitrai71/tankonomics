@@ -374,7 +374,7 @@ export default function CompanyProfile() {
 
       {/* Identity card — overlaps the hero */}
       <div className="page-frame -mt-20 md:-mt-24 relative z-10">
-        <div className="bg-bg-card border border-border-main rounded-2xl p-5 md:p-7 shadow-xl">
+        <div className={`bg-bg-card border border-border-main rounded-2xl p-5 md:p-7 shadow-xl ${status === "managed" ? "glow-ring" : ""}`}>
           <div className="flex flex-col md:flex-row md:items-end gap-5 md:gap-7">
             {/* Logo */}
             <div className="relative shrink-0 -mt-14 md:-mt-12">

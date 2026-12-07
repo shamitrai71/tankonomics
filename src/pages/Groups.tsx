@@ -218,7 +218,7 @@ export default function Groups() {
               const st = stateOf(group);
               const n = group.memberCount || 1;
               return (
-                <article key={group.id} className="bg-bg-card border border-border-main rounded-xl hover:border-text-heading transition-colors flex flex-col overflow-hidden">
+                <article key={group.id} className="bg-bg-card border border-border-main rounded-xl glow-hover flex flex-col overflow-hidden">
                   {group.coverUrl && <img src={group.coverUrl} className="w-full h-24 object-cover border-b border-border-main" alt="" />}
                   <div className="p-5 flex-1 flex flex-col">
                     <div className="flex items-start gap-3">

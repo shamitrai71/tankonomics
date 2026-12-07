@@ -580,7 +580,7 @@ export default function Jobs() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                        className="bg-bg-card border border-border-main rounded-2xl p-5 hover:border-text-heading transition-all flex flex-col group"
+                        className="bg-bg-card border border-border-main rounded-2xl p-5 glow-hover flex flex-col group"
                       >
                         <div className="flex items-start gap-4 mb-4">
                           <div className="w-12 h-12 bg-bg-main rounded-xl border border-border-main p-2 flex items-center justify-center shrink-0 overflow-hidden">

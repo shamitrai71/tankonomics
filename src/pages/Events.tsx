@@ -517,7 +517,7 @@ export default function Events() {
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         onClick={() => navigate(`/events/${event.id}`)}
-                        className="bg-bg-card border border-border-main rounded-2xl p-5 hover:border-text-heading transition-all cursor-pointer group flex gap-5 items-start"
+                        className={`bg-bg-card border border-border-main rounded-2xl p-5 cursor-pointer group flex gap-5 items-start ${event.isFeatured ? "glow-pulse" : "glow-hover"}`}
                       >
                         {/* Date plinth */}
                         <div className="w-16 bg-bg-main border border-border-main rounded-xl flex flex-col items-center justify-center shrink-0 py-2">

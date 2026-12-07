@@ -472,7 +472,7 @@ export default function Companies() {
                   return (
                     <article
                       key={company.id}
-                      className="bg-bg-card border border-border-main rounded-2xl p-5 hover:border-text-heading transition-colors flex flex-col"
+                      className="bg-bg-card border border-border-main rounded-2xl p-5 glow-hover flex flex-col"
                     >
                       <div className="flex items-start gap-4">
                         <SafeImage

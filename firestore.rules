@@ -147,7 +147,9 @@ service cloud.firestore {
              (!('source' in data.keys()) || data.source == null || (data.source is string && data.source.size() <= 128)) &&
              (!('authorUid' in data.keys()) || data.authorUid == null || (data.authorUid is string && data.authorUid.size() <= 128)) &&
              // First-party story: ticked by an admin when the story comes from the company or body it is about.
-             (!('isOfficial' in data.keys()) || data.isOfficial is bool);
+             (!('isOfficial' in data.keys()) || data.isOfficial is bool) &&
+             // Featured story: ticked by an admin; the story shows a moving glow border.
+             (!('isFeatured' in data.keys()) || data.isFeatured is bool);
     }
 
     function isValidPost(data) {
@@ -709,7 +711,8 @@ service cloud.firestore {
     match /news/{newsId} {
       allow read: if isApprovedUser();
       allow create: if isAdmin() && isValidNews(incoming());
-      allow update: if isAdmin() && isValidNews(incoming());
+      allow update: if isAdmin() && (isValidNews(incoming()) ||
+                      incoming().diff(existing()).affectedKeys().hasOnly(['isFeatured', 'updatedAt']));
       allow delete: if isAdmin();
     }
 

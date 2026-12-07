@@ -852,7 +852,7 @@ export default function Home() {
               if (item.type === "news") {
                 const publisher = publisherName(item.source);
                 return (
-                  <article key={item.id} className="bg-bg-card border border-border-main rounded-lg overflow-hidden">
+                  <article key={item.id} className={`bg-bg-card border border-border-main rounded-lg overflow-hidden ${item.isFeatured ? "glow-comet" : ""}`}>
                     <p className="px-5 pt-4 flex flex-wrap items-center gap-x-2 text-[13px] text-text-body">
                       <Newspaper className="w-4 h-4" strokeWidth={1.75} />
                       <span className="font-medium text-text-heading">Industry news</span>

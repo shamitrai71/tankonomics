@@ -258,6 +258,7 @@ export default function Admin() {
     description:"",
     imageUrl:"",
     logoUrl:"",
+    isFeatured: false,
     categoryIds: [] as string[],
     ctaText:"",
     ctaUrl:""
@@ -358,7 +359,7 @@ export default function Admin() {
   const handleCreateNews = async () => {
     if (!preview) return;
     try {
-      await createDocument("news", { ...preview, isOfficial: !!preview.isOfficial, authorUid: user?.uid });
+      await createDocument("news", { ...preview, isOfficial: !!preview.isOfficial, isFeatured: !!preview.isFeatured, authorUid: user?.uid });
       setPreview(null);
       setUrl("");
     } catch (error: any) {
@@ -397,6 +398,7 @@ export default function Admin() {
       description: event.description || "",
       imageUrl: event.imageUrl || event.image || "",
       logoUrl: event.logoUrl || "",
+      isFeatured: !!event.isFeatured,
       categoryIds: Array.isArray(event.categoryIds) ? event.categoryIds : [],
       ctaText: event.ctaText || "",
       ctaUrl: event.ctaUrl || "",
@@ -409,7 +411,7 @@ export default function Admin() {
     setEditingEventId(null);
     setEventData({
       title:"", date:"", endDate:"", time:"", endTime:"",
-      location:"", description:"", imageUrl:"", logoUrl:"", categoryIds: [], ctaText:"", ctaUrl:""
+      location:"", description:"", imageUrl:"", logoUrl:"", isFeatured: false, categoryIds: [], ctaText:"", ctaUrl:""
     });
   };
 
@@ -451,6 +453,7 @@ export default function Admin() {
       fields.description = eventData.description?.trim() || null;
       fields.imageUrl = eventData.imageUrl?.trim() || null;
       fields.logoUrl = eventData.logoUrl?.trim() || null;
+      fields.isFeatured = !!eventData.isFeatured;
       fields.ctaText = eventData.ctaText?.trim() || null;
       fields.ctaUrl = eventData.ctaUrl?.trim() || null;
       // Coerce categoryIds to a clean array of non-empty strings.
@@ -3208,6 +3211,10 @@ const handleEditCompany = async (company: any) => {
                          <input type="checkbox" className="mt-0.5" checked={!!preview.isOfficial} onChange={(e) => setPreview({ ...preview, isOfficial: e.target.checked })} />
                          <span>First-party: published by the company or body the story is about. The story then shows "Official update".</span>
                        </label>
+                       <label className="flex items-start gap-2 text-[13px] text-text-body">
+                         <input type="checkbox" className="mt-0.5" checked={!!preview.isFeatured} onChange={(e) => setPreview({ ...preview, isFeatured: e.target.checked })} />
+                         <span>Featured: the story shows a moving glow border on the News page and the home feed.</span>
+                       </label>
                        <button onClick={handleCreateNews} className="w-full bg-indigo-600 text-white py-3 rounded-xl hover:bg-indigo-700 shadow-lg shadow-indigo-100 italic">Publish News</button>
                     </div>
                   )}
@@ -3226,9 +3233,14 @@ const handleEditCompany = async (company: any) => {
                         <div>
                           <p className="font-bold text-text-heading text-sm line-clamp-1">{item.title}</p>
                           {item.isOfficial && <p className="text-[11px] font-medium text-accent">Official update</p>}
+                          {item.isFeatured && <p className="text-[11px] font-medium text-accent">Featured</p>}
                           <p className="text-[10px] text-text-body/55 uppercase">{item.source}</p>
                         </div>
                       </div>
+                      <button onClick={async () => {
+                        try { await updateDocument("news", item.id, { isFeatured: !item.isFeatured }); }
+                        catch (err: any) { toast(`Could not update: ${err?.message || "unknown error"}.`); }
+                      }} className="mr-3 text-[12px] font-medium text-accent hover:underline">{item.isFeatured ? "Unfeature" : "Feature"}</button>
                       <button onClick={async () => {
                         if (!await confirmDialog(`Delete "${item.title}"?`)) return;
                         try {
@@ -3408,6 +3420,10 @@ const handleEditCompany = async (company: any) => {
                   </div>
                 </div>
 
+                  <label className="flex items-start gap-2 text-[13px] text-text-body mb-4">
+                    <input type="checkbox" className="mt-0.5" checked={!!eventData.isFeatured} onChange={(e) => setEventData({...eventData, isFeatured: e.target.checked})} />
+                    <span>Featured event: shows a soft pulsing glow border in the Events list.</span>
+                  </label>
                 <div>
                   <label className="eyebrow tabular text-text-body/55 mb-1 block">Classification (Select Multiple)</label>
                   <CategorySelector 
