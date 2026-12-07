@@ -46,7 +46,7 @@ export default function News() {
               const publisher = publisherName(item.source);
               const added = item.createdAt?.seconds ? format(item.createdAt.seconds * 1000, "d MMM yyyy") : "";
               return (
-                <article key={item.id} className={`bg-bg-card border border-border-main rounded-lg p-4 flex flex-col sm:flex-row gap-4 ${item.isFeatured ? "glow-comet" : "glow-hover"}`}>
+                <article key={item.id} className={`bg-bg-card border border-border-main rounded-lg p-4 flex flex-col sm:flex-row gap-4 ${item.isFeatured ? "glow-pulse" : "glow-hover"}`}>
                   <SafeImage
                     src={item.image}
                     className="w-full sm:w-56 aspect-video rounded-md border border-border-main object-cover shrink-0 self-start"

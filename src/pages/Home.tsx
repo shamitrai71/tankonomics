@@ -852,7 +852,7 @@ export default function Home() {
               if (item.type === "news") {
                 const publisher = publisherName(item.source);
                 return (
-                  <article key={item.id} className={`bg-bg-card border border-border-main rounded-lg overflow-hidden ${item.isFeatured ? "glow-comet" : ""}`}>
+                  <article key={item.id} className={`bg-bg-card border border-border-main rounded-lg overflow-hidden ${item.isFeatured ? "glow-pulse" : "glow-hover"}`}>
                     <p className="px-5 pt-4 flex flex-wrap items-center gap-x-2 text-[13px] text-text-body">
                       <Newspaper className="w-4 h-4" strokeWidth={1.75} />
                       <span className="font-medium text-text-heading">Industry news</span>
@@ -896,7 +896,7 @@ export default function Home() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   key={item.id}
-                  className="bg-bg-card border border-border-main rounded-lg overflow-hidden"
+                  className="bg-bg-card border border-border-main rounded-lg overflow-hidden glow-hover"
                 >
                   {/* Card header */}
                   <div className="px-5 py-4 flex items-center justify-between">

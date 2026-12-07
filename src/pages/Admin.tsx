@@ -3221,7 +3221,7 @@ const handleEditCompany = async (company: any) => {
                        </label>
                        <label className="flex items-start gap-2 text-[13px] text-text-body">
                          <input type="checkbox" className="mt-0.5" checked={!!preview.isFeatured} onChange={(e) => setPreview({ ...preview, isFeatured: e.target.checked })} />
-                         <span>Featured: the story shows a moving glow border on the News page and the home feed.</span>
+                         <span>Featured: the story shows a soft pulsing glow border on the News page and the home feed.</span>
                        </label>
                        <button onClick={handleCreateNews} className="w-full bg-indigo-600 text-white py-3 rounded-xl hover:bg-indigo-700 shadow-lg shadow-indigo-100 italic">Publish News</button>
                     </div>
