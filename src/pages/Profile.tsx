@@ -19,11 +19,12 @@
  *
  * What is intentionally unchanged:
  *   - The data shape (`formData`), the save flow (`handleSave`), all the
- *     Firestore hooks, the LinkedIn-import flow, the recommendation/
+ *     Firestore hooks, the LinkedIn profile link, the recommendation/
  *     endorsement/connection/like/follow business logic. We're rebuilding
  *     the surface, not the engine.
  */
 
+import { normaliseLinkedinProfileUrl } from "../lib/linkedinUrl";
 import { SafeImage } from "../components/SafeImage";
 import { useState, useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -588,49 +589,9 @@ export default function Profile() {
 
   const [saving, setSaving] = useState(false);
   const [showToast, setShowToast] = useState(false);
-  const [importingLinkedin, setImportingLinkedin] = useState(false);
   const [permissionError, setPermissionError] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (!event.origin.endsWith(".run.app") && !event.origin.includes("localhost")) return;
-      if (event.data?.type === "OAUTH_AUTH_SUCCESS") {
-        setImportingLinkedin(false);
-        const ld = event.data.payload;
-        setFormData((prev: any) => ({
-          ...prev,
-          displayName: ld.name || prev.displayName,
-          jobTitle: ld.jobTitle !== "Imported from LinkedIn" ? ld.jobTitle : prev.jobTitle,
-          company: ld.company !== "Imported from LinkedIn" ? ld.company : prev.company,
-          socialLinks: { ...prev.socialLinks, linkedin: `https://www.linkedin.com/in/${ld.linkedinId}/` },
-        }));
-        toast("LinkedIn profile data imported. Review and save to apply.");
-      }
-      if (event.data?.type === "OAUTH_AUTH_ERROR") {
-        setImportingLinkedin(false);
-        toast(`LinkedIn Import Error: ${event.data.error}`);
-      }
-    };
-    window.addEventListener("message", handleMessage);
-    return () => window.removeEventListener("message", handleMessage);
-  }, []);
-
-  const handleLinkedInImport = async () => {
-    setImportingLinkedin(true);
-    try {
-      const response = await fetch("/api/auth/linkedin/url");
-      const { url } = await response.json();
-      const width = 600, height = 700;
-      const left = window.innerWidth / 2 - width / 2;
-      const top = window.innerHeight / 2 - height / 2;
-      window.open(url, "linkedin_oauth", `width=${width},height=${height},top=${top},left=${left}`);
-    } catch (err) {
-      console.error("Failed to start LinkedIn import:", err);
-      setImportingLinkedin(false);
-    }
-  };
 
   const behavioralTraits = [
     "Adaptability", "Collaboration", "Communication", "Conflict Resolution",
@@ -752,6 +713,13 @@ export default function Profile() {
       return;
     }
     if (saving) return;
+    // LinkedIn: only a personal profile address, stored in canonical form.
+    const linkedinInput = String(formData.socialLinks?.linkedin || "").trim();
+    const linkedinUrl = normaliseLinkedinProfileUrl(linkedinInput);
+    if (linkedinInput && !linkedinUrl) {
+      toast("The LinkedIn URL must be your profile address, like https://www.linkedin.com/in/your-name");
+      return;
+    }
     setSaving(true);
     try {
       let safePhotoURL = formData.photoURL || "";
@@ -778,7 +746,7 @@ export default function Profile() {
         savedJobs: Array.isArray(formData.savedJobs) ? formData.savedJobs : [],
         profileLabels: formData.profileLabels || {},
         socialLinks: {
-          linkedin: formData.socialLinks?.linkedin || "",
+          linkedin: linkedinUrl,
           twitter: formData.socialLinks?.twitter || "",
           facebook: formData.socialLinks?.facebook || "",
           instagram: formData.socialLinks?.instagram || "",
@@ -1108,6 +1076,18 @@ export default function Profile() {
                     {profile.industrySegment}
                   </span>
                 )}
+                {normaliseLinkedinProfileUrl(profile?.socialLinks?.linkedin) && (
+                  <a
+                    href={normaliseLinkedinProfileUrl(profile?.socialLinks?.linkedin)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="LinkedIn profile"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-bg-card border border-border-main rounded-full text-[13px] text-text-heading hover:border-text-heading transition-all"
+                  >
+                    <Linkedin className="w-3.5 h-3.5 text-[#0A66C2]" strokeWidth={1.75} />
+                    LinkedIn
+                  </a>
+                )}
                 {profile?.isPro && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-text-heading text-bg-card rounded-full eyebrow tabular">
                     <Sparkles className="w-3 h-3" strokeWidth={2} />
@@ -1166,14 +1146,6 @@ export default function Profile() {
                       )}
                     </button>
                   )}
-                  <button
-                    onClick={handleLinkedInImport}
-                    disabled={importingLinkedin}
-                    className="inline-flex items-center justify-center gap-2 bg-bg-card border border-border-main text-text-heading px-5 py-3 rounded-xl text-[13px] font-medium hover:border-text-heading transition-all disabled:opacity-60"
-                  >
-                    <Linkedin className="w-4 h-4" strokeWidth={1.75} />
-                    {importingLinkedin ? "Syncing…" : "Sync from LinkedIn"}
-                  </button>
                 </>
               ) : (
                 <>
@@ -1365,7 +1337,7 @@ export default function Profile() {
                 </EditSection>
 
                 <EditSection title="Social profiles" description="External links" icon={LinkIcon}>
-                  <FieldInput label="LinkedIn URL" value={formData.socialLinks.linkedin} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, linkedin: v } })} placeholder="https://linkedin.com/in/…" icon={Linkedin} />
+                  <FieldInput label="LinkedIn URL" value={formData.socialLinks.linkedin} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, linkedin: v } })} placeholder="https://www.linkedin.com/in/your-name" icon={Linkedin} />
                   <FieldInput label="Twitter / X URL" value={formData.socialLinks.twitter} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, twitter: v } })} placeholder="https://x.com/…" icon={Twitter} />
                   <FieldInput label="Facebook URL" value={formData.socialLinks.facebook} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, facebook: v } })} placeholder="https://facebook.com/…" icon={Facebook} />
                   <FieldInput label="Instagram URL" value={formData.socialLinks.instagram} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, instagram: v } })} placeholder="https://instagram.com/…" icon={Instagram} />

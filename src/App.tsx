@@ -55,7 +55,6 @@ import {
   X,
   ShieldCheck,
   Facebook,
-  Linkedin,
   Mail,
   Lock as LockIcon,
   ChevronRight,
@@ -1206,11 +1205,18 @@ function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promis
               Facebook
             </button>
             <button
-              onClick={() => onSignIn("linkedin")}
+              onClick={() => onSignIn("microsoft")}
               className="flex items-center justify-center gap-2 px-4 py-3 bg-bg-card border border-border-main rounded-xl text-text-body text-sm font-medium hover:border-text-heading hover:text-text-heading transition-all"
             >
-              <Linkedin className="w-4 h-4" />
-              LinkedIn
+              <MicrosoftGlyph />
+              Microsoft
+            </button>
+            <button
+              onClick={() => onSignIn("apple")}
+              className="col-span-2 flex items-center justify-center gap-2 px-4 py-3 bg-bg-card border border-border-main rounded-xl text-text-body text-sm font-medium hover:border-text-heading hover:text-text-heading transition-all"
+            >
+              <AppleGlyph />
+              Apple
             </button>
           </div>
 
@@ -1306,6 +1312,31 @@ function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promis
         </motion.div>
       </section>
     </div>
+  );
+}
+
+/** Shown when the email already has an account through another sign-in method. */
+const SAME_EMAIL_MESSAGE =
+  "An account with this email already exists. Sign in with the method you used before (Google, Microsoft, Apple, Facebook or email).";
+
+/** Microsoft four-square glyph in its brand colours. */
+function MicrosoftGlyph() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="0" y="0" width="7.5" height="7.5" fill="#F25022" />
+      <rect x="8.5" y="0" width="7.5" height="7.5" fill="#7FBA00" />
+      <rect x="0" y="8.5" width="7.5" height="7.5" fill="#00A4EF" />
+      <rect x="8.5" y="8.5" width="7.5" height="7.5" fill="#FFB900" />
+    </svg>
+  );
+}
+
+/** Apple glyph; follows the text colour so it reads in light and dark themes. */
+function AppleGlyph() {
+  return (
+    <svg width="15" height="16" viewBox="0 0 384 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="currentColor">
+      <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/>
+    </svg>
   );
 }
 
@@ -1564,7 +1595,9 @@ export default function App() {
   // Runs once on mount; getRedirectResult is a no-op if there's no pending redirect.
   useEffect(() => {
     getRedirectResult(auth).catch((error) => {
-      if (error?.code !== 'auth/no-auth-event') {
+      if (error?.code === 'auth/account-exists-with-different-credential') {
+        toast(SAME_EMAIL_MESSAGE);
+      } else if (error?.code !== 'auth/no-auth-event') {
         console.error("Redirect sign-in error:", error);
       }
     });
@@ -1577,8 +1610,16 @@ export default function App() {
         provider = new GoogleAuthProvider();
       } else if (providerName === 'facebook') {
         provider = new FacebookAuthProvider();
-      } else if (providerName === 'linkedin') {
-        provider = new OAuthProvider('linkedin.com');
+      } else if (providerName === 'microsoft') {
+        // Personal and work/school Microsoft accounts (tenant "common").
+        const ms = new OAuthProvider('microsoft.com');
+        ms.setCustomParameters({ prompt: 'select_account', tenant: 'common' });
+        provider = ms;
+      } else if (providerName === 'apple') {
+        const apple = new OAuthProvider('apple.com');
+        apple.addScope('email');
+        apple.addScope('name');
+        provider = apple;
       } else {
         return;
       }
@@ -1595,7 +1636,12 @@ export default function App() {
       await signInWithRedirect(auth, provider);
       // Execution stops here: the browser navigates to the OAuth provider.
       // When the user returns, the useEffect above picks up the credential.
-    } catch (error) {
+    } catch (error: any) {
+      if (error?.code === 'auth/account-exists-with-different-credential') {
+        toast(SAME_EMAIL_MESSAGE);
+        return;
+      }
+      if (error?.code === 'auth/popup-closed-by-user' || error?.code === 'auth/cancelled-popup-request') return;
       console.error("Sign in error:", error);
       toast("Social Sign-in failed. Please ensure the provider is configured in Firebase Console.");
     }

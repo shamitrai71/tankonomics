@@ -69,7 +69,7 @@ steps:
       - --max-instances=10
       - --timeout=60s
       - --set-env-vars=NODE_ENV=production,APP_URL=${_APP_URL}
-      - --set-secrets=GEMINI_API_KEY=gemini-key:latest,RESEND_API_KEY=resend-key:latest,LINKEDIN_CLIENT_ID=linkedin-client-id:latest,LINKEDIN_CLIENT_SECRET=linkedin-client-secret:latest
+      - --set-secrets=GEMINI_API_KEY=gemini-key:latest,RESEND_API_KEY=resend-key:latest
 
 # Record the built images so they appear in the Cloud Build UI
 images:

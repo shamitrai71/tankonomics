@@ -3,7 +3,7 @@
 The single record of cross-app decisions for the three T3 apps. The same file
 sits at the root of all three repos; when it changes, copy it to all three.
 
-- **Last updated:** 27 Nov 2026.
+- **Last updated:** 12 Dec 2026.
 - **Status words:**
   - **Decided** means Shamit decided it.
   - **Proposed** means a design waiting for review.
@@ -705,6 +705,8 @@ link forms; the TankBazaar export writes `#terminal-{N}` and
   claimant another way before approving. Approval sets `ownerUid`,
   `isClaimed`, `ownerSource: claim`, `assignedBy`, `assignedAt`, and declines
   any other pending claim for the company.
+  *Updated 12 Dec 2026:* a claim now needs a verified official email; see
+  "Sign-in email and official email" below.
 - **Emptying before the seed** also deletes each company's `private` and
   `products` subcollections, which Firestore does not delete with the
   company, and the backup includes them.
@@ -816,6 +818,51 @@ products; the seed-from-TWI tool; the claim change; the three roles; the
 
 *Still to do:* the company page and Admin screens for the new fields, and the
 TWI export (validation report first, rehearsed on `tankonomics-staging`).
+
+**Sign-in email and official email — Decided (12 Dec 2026)**
+
+- **Any email can open an account.** Most people use a personal email on
+  professional networks, so sign-up does not ask for a company address.
+- **An official email is needed to claim a company.** The user adds their
+  official email as a second address on the account and confirms it with a
+  code sent to that address. Only then can they send a claim.
+- **The user decides which email is primary.** The primary email is the one
+  used to sign in and to receive Tankonomics communications; the other is
+  secondary. The user can switch them at any time. A corporate
+  communications user, for example, may keep the official email as primary.
+- **Both emails are private.** They sit in the private part of the user
+  record (§7 item 5) and are never shown on any page.
+
+*Proposed, to confirm:*
+
+- **What counts as official.** An address on the company's website domain.
+  For a firm that uses a free-mail address (Gmail, Rediff and the like), the
+  address the company itself publishes, which the admin checks against the
+  company's record. Anything else is still recorded as a mismatch
+  (`emailDomainMatches: false`) and checked by the admin, as in the 27 Nov
+  claim rule.
+- **Storage.** The sign-in email is the Firebase Auth email; switching primary
+  uses Firebase's verify-before-update email change. The secondary email and
+  its confirmation date are stored in the private user record.
+- **Leaving a company.** Both emails stay on the account, so the user can
+  still sign in after the official address stops working, provided they
+  switch primary before leaving. Removing the official email, or a bounce
+  from it, sends the user's company link and any ownership to admin review;
+  ownership can also be handed over by the owner.
+
+**Sign-in methods and LinkedIn — Decided (12 Dec 2026)**
+
+- **No LinkedIn sign-in or import.** The LinkedIn button on the sign-in page,
+  the "Sync from LinkedIn" import on the profile page and its server routes
+  are removed.
+- **LinkedIn profile link.** Members add their LinkedIn profile URL on Edit
+  profile (Social profiles). It shows as a LinkedIn button on their profile
+  page. Only personal profile addresses (`linkedin.com/in/…`) are accepted,
+  stored as `https://www.linkedin.com/in/<id>/` in `users.socialLinks.linkedin`.
+- **Sign-in providers:** Google, Microsoft (personal and work accounts),
+  Apple, Facebook and email. Microsoft and Apple are switched on in the
+  Firebase console (Microsoft Entra app registration; Apple Developer
+  Services ID and key) before launch.
 
 **Open**
 
@@ -953,3 +1000,9 @@ TWI export (validation report first, rehearsed on `tankonomics-staging`).
   ids; location source links passed to the admin-only store through a separate
   file; Tankonomics → TWI links rewritten. Current seed source: TWI roster
   `TWI_companies_2026-12-01d_8776` (5,631 companies registry-checked).
+- **12 Dec 2026:** §13 sign-in email and official email decided (any email
+  for sign-up; a verified official email to claim a company; the user picks
+  which is primary); the 27 Nov claim note updated to point to it.
+- **12 Dec 2026 (later):** §13 sign-in methods: no LinkedIn sign-in or
+  import; members add a LinkedIn profile URL shown as a button on their
+  profile; Microsoft and Apple sign-in added.
