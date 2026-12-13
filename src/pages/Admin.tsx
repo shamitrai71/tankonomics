@@ -81,7 +81,7 @@ import { stableLocationDocId, tbIdFromUrl, resolveTbId, tbUrl } from "../lib/tbL
 import { COMPANY_TYPES, RELATIONSHIPS, LOCATION_TYPES, LOCATION_ROLES, locationTypeLabel, normaliseLocationType, companyCountry, companyDescription, companyLinkedin, listToText, textToList, slugify as slugifyName, SLUG_RE } from "../lib/companyFields";
 import { Layers } from "lucide-react";
 import { FeatureToggle } from "../components/FeatureToggle";
-import { toast, confirmDialog } from "../lib/dialogs";
+import { toast, confirmDialog, noticeDialog } from "../lib/dialogs";
 
 // Case-insensitive match on name or id/slug — id === slug for every company
 // in this app, so one check covers searching by either.
@@ -247,6 +247,7 @@ export default function Admin() {
   const [editingTaxNode, setEditingTaxNode] = useState<any>(null);
   const [isSeedingTax, setIsSeedingTax] = useState(false);
   const [isSeedingCats, setIsSeedingCats] = useState(false);
+  const [seedCatsProgress, setSeedCatsProgress] = useState("");
   const [isSeedingCompanies, setIsSeedingCompanies] = useState(false);
   const [isSeedingLocations, setIsSeedingLocations] = useState(false);
   const [isMigratingLocations, setIsMigratingLocations] = useState(false);
@@ -818,7 +819,10 @@ export default function Admin() {
       //    batched writes hit (isAdmin()'s exists() lookup per op).
       const existing = await getDocs(collection(db, "company_categories"));
       let cleared = 0;
-      for (const d of existing.docs) { await deleteDoc(doc(db, "company_categories", d.id)); cleared++; }
+      for (const d of existing.docs) {
+        await deleteDoc(doc(db, "company_categories", d.id)); cleared++;
+        if (cleared % 25 === 0) setSeedCatsProgress(`Clearing ${cleared}/${existing.size}`);
+      }
 
       // 2. Seed with stable slug IDs (doc id === slug). Idempotent — safe to re-run.
       //    L1 nodes first so parents exist before children (cosmetic; Firestore
@@ -834,6 +838,7 @@ export default function Admin() {
             updatedAt: serverTimestamp(),
           });
           done++;
+          if (done % 25 === 0) setSeedCatsProgress(`Seeding ${done}/${ordered.length}`);
         } catch (err: any) {
           failures.push({ id: node.id, reason: err?.code ? `${err.code}: ${err.message}` : (err?.message || String(err)) });
         }
@@ -841,8 +846,10 @@ export default function Admin() {
       if (failures.length > 0) {
         console.error("Category seed failures:", failures);
       }
-      toast(
-        `Cleared ${cleared} old categor${cleared === 1 ? "y" : "ies"}, seeded ${done} from the master tree.` +
+      // Shown as a dialog that stays until OK: the seed runs for minutes, so a
+      // 5-second toast was easy to miss.
+      await noticeDialog(
+        `Master tree seeded.\n\nCleared ${cleared} old categor${cleared === 1 ? "y" : "ies"}, seeded ${done} of ${ordered.length}.` +
         (failures.length > 0
           ? `\n\n${failures.length} failed:\n` + failures.slice(0, 10).map(f => `${f.id}: ${f.reason}`).join("\n") +
             (failures.length > 10 ? `\n…and ${failures.length - 10} more (see console)` : "")
@@ -850,9 +857,10 @@ export default function Admin() {
       );
     } catch (err: any) {
       console.error("Category seed failed:", err);
-      toast(`Category seeding failed: ${err?.message || "Unknown error"}`);
+      await noticeDialog(`Category seeding failed: ${err?.message || "Unknown error"}`);
     } finally {
       setIsSeedingCats(false);
+      setSeedCatsProgress("");
     }
   };
 
@@ -1826,7 +1834,7 @@ const handleEditCompany = async (company: any) => {
                   className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-4 py-2.5 rounded-xl text-[13px] font-medium hover:opacity-90 disabled:opacity-50 transition-all"
                 >
                   {isSeedingCats ? <Loader2 className="w-4 h-4 animate-spin" /> : <Layers className="w-4 h-4" />}
-                  Seed master tree ({CATEGORY_SEED.length})
+                  {isSeedingCats ? (seedCatsProgress || "Starting…") : `Seed master tree (${CATEGORY_SEED.length})`}
                 </button>
               </div>
               <p className="text-xs text-text-body mb-2 font-medium">Manage categories and sub-categories used across Directory, Jobs, Events, and Forums.</p>

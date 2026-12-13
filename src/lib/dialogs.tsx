@@ -4,6 +4,7 @@
  *   toast("Saved.")                         a short message, bottom of the screen
  *   if (!(await confirmDialog("Delete?"))) return;
  *   const v = await promptDialog("Name this", "default");
+ *   await noticeDialog("Seeding finished.")  a message that stays until OK is pressed
  *
  * They work from anywhere (no hook needed); <DialogHost /> is mounted once in App.
  */
@@ -12,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 type ToastKind = "info" | "success" | "error";
 type Toast = { id: number; text: string; kind: ToastKind };
 type Ask = {
-  id: number; kind: "confirm" | "prompt"; text: string; value: string;
+  id: number; kind: "confirm" | "prompt" | "notice"; text: string; value: string;
   ok: string; danger: boolean; resolve: (v: any) => void;
 };
 
@@ -49,6 +50,14 @@ export function confirmDialog(message: unknown, opts: { ok?: string; danger?: bo
   const g = okLabel(text);
   return new Promise((resolve) => {
     asks = [...asks, { id: seq++, kind: "confirm", text, value: "", ok: opts.ok || g.ok, danger: opts.danger ?? g.danger, resolve }];
+    emit();
+  });
+}
+
+/** A message that stays on screen until the user presses OK (for results of long admin jobs). */
+export function noticeDialog(message: unknown): Promise<void> {
+  return new Promise((resolve) => {
+    asks = [...asks, { id: seq++, kind: "notice", text: String(message ?? ""), value: "", ok: "OK", danger: false, resolve: () => resolve() }];
     emit();
   });
 }
@@ -110,8 +119,10 @@ export function DialogHost() {
                 className="mt-4 w-full px-3 py-2.5 bg-bg-main border border-border-main rounded-lg text-[14px] text-text-heading outline-none focus:border-primary" />
             )}
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" onClick={() => close(a, a.kind === "prompt" ? null : false)}
-                className="px-4 py-2 rounded-lg text-[14px] font-medium border border-border-main text-text-heading hover:bg-bg-main">Cancel</button>
+              {a.kind !== "notice" && (
+                <button type="button" onClick={() => close(a, a.kind === "prompt" ? null : false)}
+                  className="px-4 py-2 rounded-lg text-[14px] font-medium border border-border-main text-text-heading hover:bg-bg-main">Cancel</button>
+              )}
               <button ref={okRef} type="submit"
                 className={`px-4 py-2 rounded-lg text-[14px] font-medium text-white hover:brightness-110 ${a.danger ? "bg-rust" : "bg-primary"}`}>{a.ok}</button>
             </div>
