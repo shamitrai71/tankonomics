@@ -194,6 +194,9 @@ STD_GROUPS = [
    ("NFPA 72 Fire Alarm", [], False, None), ("NFPA 70", ["NEC"], False, None),
    ("NFPA 101 Life Safety", [], False, None), ("NFPA 25 Fire System Inspection", [], False, None),
    ("IEC 61508", [], False, None), ("IEC 61511", ["SIS"], False, None),
+   # Added by hand in Admin, then brought into the seed on 13 Dec 2026. The
+   # name here reproduces the id it was given; NAME_FIXES sets the title.
+   ("NFPA 780 Lightning Risk Assessment", [], False, None),
  ]),
  ("Management System Standards", [
    ("ISO 9001", [], True, None), ("ISO 14001", [], True, None), ("ISO 45001", [], True, None),
@@ -435,6 +438,8 @@ NAME_FIXES = {
   "std-oisd-std-129-storage-tank-inspection": ("OISD-STD-129 Inspection of Storage Tanks", ["OISD 129"]),
   "std-is-1893-seismic-design": ("IS 1893 Earthquake Resistant Design (Parts 1, 2 and 4)",
       ["IS 1893 Part 1 General Provisions", "IS 1893 Part 2 Liquid Retaining Tanks", "IS 1893 Part 4 Industrial Structures"]),
+  "std-nfpa-780-lightning-risk-assessment": ("NFPA 780 Lightning Protection Systems",
+      ["NFPA 780", "Lightning risk assessment", "Lightning protection of tanks"]),
 }
 for n in NODES:
     if n["id"] in NAME_FIXES:

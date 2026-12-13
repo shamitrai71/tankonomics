@@ -4267,6 +4267,20 @@ export const TAXONOMY_SEED: TaxonomyNode[] = [
   "order": 14
  },
  {
+  "id": "std-nfpa-780-lightning-risk-assessment",
+  "slug": "std-nfpa-780-lightning-risk-assessment",
+  "type": "standard",
+  "name": "NFPA 780 Lightning Protection Systems",
+  "parentId": "std-grp-fire-hazardous-area-standards",
+  "level": 2,
+  "aliases": [
+   "NFPA 780",
+   "Lightning risk assessment",
+   "Lightning protection of tanks"
+  ],
+  "order": 15
+ },
+ {
   "id": "std-grp-management-system-standards",
   "slug": "std-grp-management-system-standards",
   "type": "standard",
