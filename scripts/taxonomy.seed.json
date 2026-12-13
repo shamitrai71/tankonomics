@@ -402,6 +402,21 @@
    "order": 5
   },
   {
+   "id": "ind-underground-storage-caverns",
+   "slug": "ind-underground-storage-caverns",
+   "type": "industry",
+   "name": "Underground Storage (Caverns)",
+   "parentId": "ind-tank-storage",
+   "level": 2,
+   "aliases": [
+    "Rock Caverns",
+    "Salt Caverns",
+    "Cavern Storage",
+    "Strategic Caverns"
+   ],
+   "order": 6
+  },
+  {
    "id": "ind-ports-marine",
    "slug": "ind-ports-marine",
    "type": "industry",
@@ -530,6 +545,30 @@
    "level": 2,
    "aliases": [],
    "order": 5
+  },
+  {
+   "id": "ind-city-gas-distribution",
+   "slug": "ind-city-gas-distribution",
+   "type": "industry",
+   "name": "City Gas Distribution",
+   "parentId": "ind-pipelines",
+   "level": 2,
+   "aliases": [
+    "CGD",
+    "PNG",
+    "CNG"
+   ],
+   "order": 6
+  },
+  {
+   "id": "ind-slurry-pipelines",
+   "slug": "ind-slurry-pipelines",
+   "type": "industry",
+   "name": "Slurry Pipelines",
+   "parentId": "ind-pipelines",
+   "level": 2,
+   "aliases": [],
+   "order": 7
   },
   {
    "id": "ind-renewables",
@@ -776,6 +815,95 @@
    "level": 2,
    "aliases": [],
    "order": 4
+  },
+  {
+   "id": "ind-upstream-oil-gas",
+   "slug": "ind-upstream-oil-gas",
+   "type": "industry",
+   "name": "Upstream Oil & Gas",
+   "parentId": null,
+   "level": 1,
+   "aliases": [],
+   "order": 9
+  },
+  {
+   "id": "ind-exploration",
+   "slug": "ind-exploration",
+   "type": "industry",
+   "name": "Exploration",
+   "parentId": "ind-upstream-oil-gas",
+   "level": 2,
+   "aliases": [],
+   "order": 0
+  },
+  {
+   "id": "ind-onshore-production",
+   "slug": "ind-onshore-production",
+   "type": "industry",
+   "name": "Onshore Production",
+   "parentId": "ind-upstream-oil-gas",
+   "level": 2,
+   "aliases": [],
+   "order": 1
+  },
+  {
+   "id": "ind-well-services-drilling",
+   "slug": "ind-well-services-drilling",
+   "type": "industry",
+   "name": "Well Services & Drilling",
+   "parentId": "ind-upstream-oil-gas",
+   "level": 2,
+   "aliases": [
+    "Drilling"
+   ],
+   "order": 2
+  },
+  {
+   "id": "ind-offshore-subsea",
+   "slug": "ind-offshore-subsea",
+   "type": "industry",
+   "name": "Offshore & Subsea",
+   "parentId": null,
+   "level": 1,
+   "aliases": [],
+   "order": 10
+  },
+  {
+   "id": "ind-offshore-platforms",
+   "slug": "ind-offshore-platforms",
+   "type": "industry",
+   "name": "Offshore Platforms",
+   "parentId": "ind-offshore-subsea",
+   "level": 2,
+   "aliases": [],
+   "order": 0
+  },
+  {
+   "id": "ind-subsea-production",
+   "slug": "ind-subsea-production",
+   "type": "industry",
+   "name": "Subsea Production",
+   "parentId": "ind-offshore-subsea",
+   "level": 2,
+   "aliases": [
+    "SURF",
+    "Subsea"
+   ],
+   "order": 1
+  },
+  {
+   "id": "ind-fpso-floating-production",
+   "slug": "ind-fpso-floating-production",
+   "type": "industry",
+   "name": "FPSO & Floating Production",
+   "parentId": "ind-offshore-subsea",
+   "level": 2,
+   "aliases": [
+    "FPSO",
+    "FSO",
+    "FLNG"
+   ],
+   "order": 2
   },
   {
    "id": "vert-terminal-operators",
@@ -3567,6 +3695,80 @@
    "order": 6
   },
   {
+   "id": "fam-pipelines",
+   "slug": "fam-pipelines",
+   "type": "family",
+   "name": "Pipelines",
+   "parentId": null,
+   "level": 1,
+   "aliases": [],
+   "order": 15
+  },
+  {
+   "id": "role-pipeline-engineer",
+   "slug": "role-pipeline-engineer",
+   "type": "role",
+   "name": "Pipeline Engineer",
+   "parentId": "fam-pipelines",
+   "level": 2,
+   "aliases": [],
+   "order": 0
+  },
+  {
+   "id": "role-pipeline-construction-manager",
+   "slug": "role-pipeline-construction-manager",
+   "type": "role",
+   "name": "Pipeline Construction Manager",
+   "parentId": "fam-pipelines",
+   "level": 2,
+   "aliases": [
+    "Spread Manager"
+   ],
+   "order": 1
+  },
+  {
+   "id": "fam-upstream-subsea",
+   "slug": "fam-upstream-subsea",
+   "type": "family",
+   "name": "Upstream & Subsea",
+   "parentId": null,
+   "level": 1,
+   "aliases": [],
+   "order": 16
+  },
+  {
+   "id": "role-drilling-engineer",
+   "slug": "role-drilling-engineer",
+   "type": "role",
+   "name": "Drilling Engineer",
+   "parentId": "fam-upstream-subsea",
+   "level": 2,
+   "aliases": [],
+   "order": 0
+  },
+  {
+   "id": "role-production-engineer",
+   "slug": "role-production-engineer",
+   "type": "role",
+   "name": "Production Engineer",
+   "parentId": "fam-upstream-subsea",
+   "level": 2,
+   "aliases": [
+    "Petroleum Engineer"
+   ],
+   "order": 1
+  },
+  {
+   "id": "role-subsea-engineer",
+   "slug": "role-subsea-engineer",
+   "type": "role",
+   "name": "Subsea Engineer",
+   "parentId": "fam-upstream-subsea",
+   "level": 2,
+   "aliases": [],
+   "order": 2
+  },
+  {
    "id": "std-grp-engineering-standards",
    "slug": "std-grp-engineering-standards",
    "type": "standard",
@@ -4205,34 +4407,38 @@
    "id": "std-oisd-std-117-fire-protection",
    "slug": "std-oisd-std-117-fire-protection",
    "type": "standard",
-   "name": "OISD-STD-117 Fire Protection",
+   "name": "OISD-STD-117 Fire Protection for Depots, Terminals and Pipeline Installations",
    "parentId": "std-grp-indian-regulatory-codes",
    "level": 2,
-   "aliases": [],
-   "order": 1,
-   "note": "Verify standard number against the official OISD catalogue before exposing in pickers (F5)."
+   "aliases": [
+    "OISD 117",
+    "Fire Protection Facilities for Petroleum Depots, Terminals, Pipeline Installations and Lube Oil Installations"
+   ],
+   "order": 1
   },
   {
    "id": "std-oisd-std-118-facility-layouts",
    "slug": "std-oisd-std-118-facility-layouts",
    "type": "standard",
-   "name": "OISD-STD-118 Facility Layouts",
+   "name": "OISD-STD-118 Layouts for Oil and Gas Installations",
    "parentId": "std-grp-indian-regulatory-codes",
    "level": 2,
-   "aliases": [],
-   "order": 2,
-   "note": "Verify standard number against the official OISD catalogue before exposing in pickers (F5)."
+   "aliases": [
+    "OISD 118"
+   ],
+   "order": 2
   },
   {
    "id": "std-oisd-std-129-storage-tank-inspection",
    "slug": "std-oisd-std-129-storage-tank-inspection",
    "type": "standard",
-   "name": "OISD-STD-129 Storage Tank Inspection",
+   "name": "OISD-STD-129 Inspection of Storage Tanks",
    "parentId": "std-grp-indian-regulatory-codes",
    "level": 2,
-   "aliases": [],
-   "order": 3,
-   "note": "Verify standard number against the official OISD catalogue before exposing in pickers (F5)."
+   "aliases": [
+    "OISD 129"
+   ],
+   "order": 3
   },
   {
    "id": "std-peso-petroleum-rules-2002",
@@ -4294,12 +4500,15 @@
    "id": "std-is-1893-seismic-design",
    "slug": "std-is-1893-seismic-design",
    "type": "standard",
-   "name": "IS 1893 Seismic Design",
+   "name": "IS 1893 Earthquake Resistant Design (Parts 1, 2 and 4)",
    "parentId": "std-grp-indian-regulatory-codes",
    "level": 2,
-   "aliases": [],
-   "order": 9,
-   "note": "Verify standard number against the official OISD catalogue before exposing in pickers (F5)."
+   "aliases": [
+    "IS 1893 Part 1 General Provisions",
+    "IS 1893 Part 2 Liquid Retaining Tanks",
+    "IS 1893 Part 4 Industrial Structures"
+   ],
+   "order": 9
   },
   {
    "id": "std-bis-standards",
@@ -4644,6 +4853,19 @@
     "Ship-Shore Loading"
    ],
    "order": 20
+  },
+  {
+   "id": "comp-cavern-storage-operations",
+   "slug": "comp-cavern-storage-operations",
+   "type": "competency",
+   "name": "Cavern Storage Operations",
+   "parentId": "comp-grp-storage-terminal-operations",
+   "level": 2,
+   "aliases": [
+    "Rock Cavern Operations",
+    "Salt Cavern Operations"
+   ],
+   "order": 21
   },
   {
    "id": "comp-grp-product-cargo-knowledge",
@@ -5050,6 +5272,47 @@
    "order": 1
   },
   {
+   "id": "comp-hdd-trenchless-crossings",
+   "slug": "comp-hdd-trenchless-crossings",
+   "type": "competency",
+   "name": "HDD & Trenchless Crossings",
+   "parentId": "comp-grp-pipeline-operations",
+   "level": 2,
+   "aliases": [
+    "HDD",
+    "Horizontal Directional Drilling",
+    "Micro-tunnelling"
+   ],
+   "order": 2
+  },
+  {
+   "id": "comp-pipeline-welding",
+   "slug": "comp-pipeline-welding",
+   "type": "competency",
+   "name": "Pipeline Welding",
+   "parentId": "comp-grp-pipeline-operations",
+   "level": 2,
+   "aliases": [
+    "Mainline Welding",
+    "Automatic Pipeline Welding"
+   ],
+   "order": 3
+  },
+  {
+   "id": "comp-hydrotesting-pre-commissioning",
+   "slug": "comp-hydrotesting-pre-commissioning",
+   "type": "competency",
+   "name": "Hydrotesting & Pre-commissioning",
+   "parentId": "comp-grp-pipeline-operations",
+   "level": 2,
+   "aliases": [
+    "Hydrotest",
+    "Dewatering",
+    "Drying"
+   ],
+   "order": 4
+  },
+  {
    "id": "comp-grp-project-execution",
    "slug": "comp-grp-project-execution",
    "type": "competency",
@@ -5448,6 +5711,29 @@
    "level": 2,
    "aliases": [],
    "order": 4
+  },
+  {
+   "id": "comp-grp-offshore-subsea-operations",
+   "slug": "comp-grp-offshore-subsea-operations",
+   "type": "competency",
+   "name": "Offshore & Subsea Operations",
+   "parentId": null,
+   "level": 1,
+   "aliases": [],
+   "order": 11
+  },
+  {
+   "id": "comp-fpso-operations",
+   "slug": "comp-fpso-operations",
+   "type": "competency",
+   "name": "FPSO Operations",
+   "parentId": "comp-grp-offshore-subsea-operations",
+   "level": 2,
+   "aliases": [
+    "FSO Operations",
+    "Floating Production"
+   ],
+   "order": 0
   },
   {
    "id": "cert-grp-api-personnel-certifications",

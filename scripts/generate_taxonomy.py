@@ -43,15 +43,24 @@ IND = [
  ("Petroleum & Liquid Fuels", ["Crude Oil","Refined Products","Aviation Fuel","Marine Fuels","Lubricants","Bitumen","Ethanol","Methanol"]),
  ("Chemicals", ["Petrochemicals","Specialty Chemicals","Industrial Chemicals","Solvents","Acids","Alkalis","Fertilizers","Polymers","Resins","Bulk Chemical Storage"]),
  ("LNG & Cryogenic", ["LNG Import","LNG Export","LNG Peak Shaving","LPG","Ammonia","Liquid Hydrogen","Liquid Nitrogen","Liquid Oxygen","CO2 Storage"]),
- ("Tank Storage", ["Independent Terminals","Strategic Petroleum Reserves","Inland Tank Farms","Marine Terminals","Distribution Terminals","Pipeline Tank Farms"]),
+ ("Tank Storage", ["Independent Terminals","Strategic Petroleum Reserves","Inland Tank Farms","Marine Terminals","Distribution Terminals","Pipeline Tank Farms","Underground Storage (Caverns)"]),
  ("Ports & Marine", ["Port Authorities","Jetty Operations","Berths","Harbour Infrastructure","Bulk Liquid Ports"]),
- ("Pipelines", ["Cross-country Pipelines","Gathering Pipelines","Distribution Pipelines","Product Pipelines","Gas Pipelines","Hydrogen Pipelines"]),
+ ("Pipelines", ["Cross-country Pipelines","Gathering Pipelines","Distribution Pipelines","Product Pipelines","Gas Pipelines","Hydrogen Pipelines","City Gas Distribution","Slurry Pipelines"]),
  ("Renewables", ["Hydrogen","Green Ammonia","Biofuels","Renewable Diesel","Sustainable Aviation Fuel","Carbon Capture","Carbon Storage","Battery Energy Storage","Carbon Markets","Solar","Wind","Nuclear"]),
  ("Mining & Bulk Liquids", ["Slurry","Mining Chemicals","Acid Storage","Process Liquids"]),
  ("Utilities", ["Water","Wastewater","Fire Water","Cooling Water","Industrial Water"]),
+ # Added 12 Dec 2026 (approved): upstream and offshore, matching TWI's
+ # Upstream & Drilling and Offshore & Subsea Systems categories.
+ ("Upstream Oil & Gas", ["Exploration","Onshore Production","Well Services & Drilling"]),
+ ("Offshore & Subsea", ["Offshore Platforms","Subsea Production","FPSO & Floating Production"]),
 ]
 ALIAS_IND = {"Sustainable Aviation Fuel": ["SAF"], "CO2 Storage": ["CO₂ Storage"],
-             "Biofuels": ["Biodiesel"], "Liquid Hydrogen": ["LH2"]}
+             "Biofuels": ["Biodiesel"], "Liquid Hydrogen": ["LH2"],
+             "Underground Storage (Caverns)": ["Rock Caverns","Salt Caverns","Cavern Storage","Strategic Caverns"],
+             "City Gas Distribution": ["CGD","PNG","CNG"],
+             "Well Services & Drilling": ["Drilling"],
+             "FPSO & Floating Production": ["FPSO","FSO","FLNG"],
+             "Subsea Production": ["SURF","Subsea"]}
 NOTE_IND = {"Biofuels": "Canonical under Renewables (also relevant to Petroleum & Liquid Fuels).",
             "Sustainable Aviation Fuel": "Canonical under Renewables (also relevant to Aviation Fuel)."}
 for name, children in IND:
@@ -118,6 +127,9 @@ FAM = [
  ("Warehouse", [("Storekeeper",[]),("Warehouse Executive",[]),("Inventory Controller",[]),("Warehouse Manager",[])]),
  ("Logistics", [("Fleet Coordinator",[]),("Transport Planner",[]),("Logistics Manager",[]),("Shipping Manager",[])]),
  ("Digital", [("SCADA Engineer",[]),("PLC Engineer",[]),("Automation Engineer",[]),("Cybersecurity Engineer",[]),("Data Scientist",[]),("AI Engineer",[]),("Digital Transformation Manager",[])]),
+ # Added 12 Dec 2026 (approved).
+ ("Pipelines", [("Pipeline Engineer",[]),("Pipeline Construction Manager",["Spread Manager"])]),
+ ("Upstream & Subsea", [("Drilling Engineer",[]),("Production Engineer",["Petroleum Engineer"]),("Subsea Engineer",[])]),
 ]
 for fam, roles in FAM:
     fid = add("family", fam, prefix="fam")
@@ -140,7 +152,10 @@ def emit_grouped(type_, groups, new_prefix, group_prefix, legacy_prefix="disc"):
             add(type_, name, parent=gid, level=2, aliases=aliases,
                 prefix=(legacy_prefix if legacy else new_prefix), note=note)
 
-OISD_NOTE = "Verify standard number against the official OISD catalogue before exposing in pickers (F5)."
+# F5 (TALENT_BANK_PHASE0_ADDENDUM.md): the three OISD numbers and IS 1893 were
+# verified against the published standards on 12 Dec 2026. Their notes are
+# removed and their names corrected to the official titles in NAME_FIXES
+# below; ids stay as first generated, because ids never change.
 
 STD_GROUPS = [
  ("Engineering Standards", [
@@ -192,15 +207,15 @@ STD_GROUPS = [
  ]),
  ("Indian Regulatory & Codes", [
    ("OISD Standards", ["Oil Industry Safety Directorate"], False, None),
-   ("OISD-STD-117 Fire Protection", [], False, OISD_NOTE),
-   ("OISD-STD-118 Facility Layouts", [], False, OISD_NOTE),
-   ("OISD-STD-129 Storage Tank Inspection", [], False, OISD_NOTE),
+   ("OISD-STD-117 Fire Protection", [], False, None),
+   ("OISD-STD-118 Facility Layouts", [], False, None),
+   ("OISD-STD-129 Storage Tank Inspection", [], False, None),
    ("PESO / Petroleum Rules 2002", ["CCOE"], False, None),
    ("SMPV Rules 2016", ["Static & Mobile Pressure Vessels"], False, None),
    ("Gas Cylinder Rules 2016", [], False, None),
    ("Indian Boiler Regulations", ["IBR"], False, None),
    ("IS 803 MS Storage Tanks", [], False, None),
-   ("IS 1893 Seismic Design", [], False, OISD_NOTE),
+   ("IS 1893 Seismic Design", [], False, None),
    ("BIS Standards", ["Bureau of Indian Standards"], False, None),
  ]),
  ("Labour & Statutory Compliance", [
@@ -234,6 +249,7 @@ COMP_GROUPS = [
    ("LNG Terminal Operations", [], False, None),
    ("Tank Settlement Analysis", [], False, None),
    ("Loading Master Operations", ["Ship-Shore Loading"], False, None),
+   ("Cavern Storage Operations", ["Rock Cavern Operations","Salt Cavern Operations"], False, None),
  ]),
  ("Product & Cargo Knowledge", [
    ("LNG", [], True, None), ("LPG", [], True, None), ("Jet Fuel", [], True, None),
@@ -266,6 +282,9 @@ COMP_GROUPS = [
  ]),
  ("Pipeline Operations", [
    ("Pigging", [], True, None), ("Pipeline Commissioning", [], True, None),
+   ("HDD & Trenchless Crossings", ["HDD", "Horizontal Directional Drilling", "Micro-tunnelling"], False, None),
+   ("Pipeline Welding", ["Mainline Welding", "Automatic Pipeline Welding"], False, None),
+   ("Hydrotesting & Pre-commissioning", ["Hydrotest", "Dewatering", "Drying"], False, None),
  ]),
  ("Project Execution", [
    ("Shutdown", [], True, None), ("Turnaround", [], True, None),
@@ -298,6 +317,10 @@ COMP_GROUPS = [
    ("Carbon Capture & Storage", ["CCS", "CCUS"], False, None),
    ("Battery Energy Storage Systems", ["BESS"], False, None),
    ("Biofuel Operations", [], False, None),
+ ]),
+ # Added 12 Dec 2026 (approved).
+ ("Offshore & Subsea Operations", [
+   ("FPSO Operations", ["FSO Operations", "Floating Production"], False, None),
  ]),
 ]
 
@@ -403,6 +426,19 @@ ENUMS = {
   "employmentType": ["Permanent","Contract","Turnaround","Shutdown","Part-time","Internship"],
   "requirementStrength": ["required","preferred","nice-to-have"],
 }
+
+# ---------------------------------------------------------------- NAME FIXES (ids unchanged)
+NAME_FIXES = {
+  "std-oisd-std-117-fire-protection": ("OISD-STD-117 Fire Protection for Depots, Terminals and Pipeline Installations",
+      ["OISD 117", "Fire Protection Facilities for Petroleum Depots, Terminals, Pipeline Installations and Lube Oil Installations"]),
+  "std-oisd-std-118-facility-layouts": ("OISD-STD-118 Layouts for Oil and Gas Installations", ["OISD 118"]),
+  "std-oisd-std-129-storage-tank-inspection": ("OISD-STD-129 Inspection of Storage Tanks", ["OISD 129"]),
+  "std-is-1893-seismic-design": ("IS 1893 Earthquake Resistant Design (Parts 1, 2 and 4)",
+      ["IS 1893 Part 1 General Provisions", "IS 1893 Part 2 Liquid Retaining Tanks", "IS 1893 Part 4 Industrial Structures"]),
+}
+for n in NODES:
+    if n["id"] in NAME_FIXES:
+        n["name"], n["aliases"] = NAME_FIXES[n["id"]]
 
 # ---------------------------------------------------------------- OUTPUT + integrity checks
 ids = [n["id"] for n in NODES]

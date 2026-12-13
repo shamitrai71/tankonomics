@@ -13,7 +13,7 @@
 | F2 | Approved | `Loading Master` added as a **role** (Marine family) + a competency |
 | F3 | **Rejected** | Five separate certs: ISO 9001 / 14001 / 45001 / 50001 / **27001** Lead Auditor |
 | F4 | Approved | Competency `Marine Classification Rules` [DNV, Lloyd's Register, ABS] |
-| F5 | Verify | OISD nodes ship marked `note: "verify number against OISD catalogue"`; publish to pickers only after Shamit confirms |
+| F5 | **Verified (12 Dec 2026)** | OISD-STD-117 (Fire Protection Facilities for Petroleum Depots, Terminals, Pipeline Installations and Lube Oil Installations), OISD-STD-118 (Layouts for Oil and Gas Installations), OISD-STD-129 (Inspection of Storage Tanks) and IS 1893 (Criteria for Earthquake Resistant Design of Structures; Part 1 General, Part 2 Liquid Retaining Tanks, Part 4 Industrial Structures) checked against the published titles. Notes removed and names corrected; ids unchanged |
 | F6 | Strongly approved | Group restructure included in the same regeneration |
 
 ## 2. The competency layer — adopted, with one correction
@@ -122,3 +122,25 @@ Loading Master role). Files touched at implementation: `generate_taxonomy.py`
 **Approval needed on:** the §2 split (the substantive change), §6 rejections
 (confirm you agree with what we're *not* doing), and F5 — the OISD numbers
 remain yours to verify before those nodes reach any picker.
+
+## 9. Additions — 12 Dec 2026 (approved)
+
+Added after the T3 category additions (Pipeline Construction, Underground
+Storage Caverns) and to cover TWI's upstream, offshore and subsea categories.
+All additions are new ids; no existing id or order changed. 675 → 699 nodes.
+
+- **Industry:** Underground Storage (Caverns) under Tank Storage; City Gas
+  Distribution and Slurry Pipelines under Pipelines; new level-1 Upstream Oil
+  & Gas (Exploration, Onshore Production, Well Services & Drilling) and
+  Offshore & Subsea (Offshore Platforms, Subsea Production, FPSO & Floating
+  Production).
+- **Families and roles:** Pipelines (Pipeline Engineer, Pipeline Construction
+  Manager); Upstream & Subsea (Drilling Engineer, Production Engineer, Subsea
+  Engineer).
+- **Competencies:** Cavern Storage Operations; HDD & Trenchless Crossings,
+  Pipeline Welding, Hydrotesting & Pre-commissioning (Pipeline Operations);
+  new group Offshore & Subsea Operations with FPSO Operations.
+- **F5 standards:** names corrected to their official titles (see §1).
+
+To apply: regenerate (`python3 scripts/generate_taxonomy.py`), push, then
+Admin → Taxonomy → "Re-sync from seed" once.
