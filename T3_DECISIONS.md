@@ -3,7 +3,7 @@
 The single record of cross-app decisions for the three T3 apps. The same file
 sits at the root of all three repos; when it changes, copy it to all three.
 
-- **Last updated:** 12 Dec 2026.
+- **Last updated:** 13 Dec 2026.
 - **Status words:**
   - **Decided** means Shamit decided it.
   - **Proposed** means a design waiting for review.
@@ -938,6 +938,74 @@ are capped (for example a weekly digest when several jobs match); a minimum
 grade before a candidate is notified; the verification bonus stays small,
 so candidates between jobs are not shut out.
 
+**Job post fields and Google job search — Proposed (13 Dec 2026), to approve**
+
+Ideas taken from a review of the Postajob API (github.com/postajob/api).
+Postajob itself is not used: the repo holds documentation only, was last
+updated in March 2020, the service could not be reached, it has no INR, and
+it sends candidates to outside boards instead of keeping them on Tankonomics.
+
+1. **Structured salary.** Replace the free-text `salary` with
+   `salary: { min, max, unit, currency, disclosed }`.
+   - `unit`: year, month, day or hour. Default month.
+   - `currency`: INR by default; AED, SAR, QAR, OMR, KWD, BHD and USD for the
+     Gulf. Amounts in whole currency units.
+   - `disclosed`: the company chooses whether candidates see the figures.
+     Undisclosed salaries are still used for matching and for the salary
+     survey totals, never shown.
+   - Old free-text salaries stay readable until each job is edited.
+2. **Job lifecycle.** Replace open/closed with Draft, Live, Paused, Filled
+   and Expired.
+   - `liveAt` is set when a job goes live; `expiresAt` defaults to 30 days
+     later. The company can renew it for another 30 days (to a set limit).
+   - Expired and Filled jobs leave the board and the matching run, and stop
+     notifications. The company sees them on its dashboard and can repost.
+   - A reminder email goes to the company 3 days before expiry.
+3. **Checks before a job can go live.**
+   - Title, and a description of at least 300 characters.
+   - Industry, functional domain and role from the taxonomy (already planned).
+   - Employment type from the taxonomy list (Permanent, Contract, Turnaround,
+     Shutdown, Part-time, Internship); the old list goes.
+   - Location: country, state and city as separate fields, or "Remote" with
+     the countries candidates can work from. Site-based roles can also name
+     the site (refinery, terminal, project).
+   - The company must be claimed and approved (already in the rules).
+   - Drafts can be saved without these.
+4. **How to apply.** Applying on Tankonomics stays the default. A company may
+   add an external apply link (its careers page) as well; that link is shown
+   only to signed-in members, so matching and the candidate record stay on
+   Tankonomics.
+5. **Languages.** Optional list of languages required (for example Hindi,
+   Arabic, Gujarati); used as a filter, not in the score at first.
+6. **No age range** or other personal filters on a job post.
+7. **Google job search (free reach).** Add Google's JobPosting markup so live
+   Tankonomics jobs appear in Google's job results and lead back to
+   Tankonomics. Google's rules make these changes necessary:
+   - Each job gets its own page, `/jobs/<id>`; the markup never goes on the
+     list page.
+   - The job details must be readable without signing in, so live jobs
+     become public (title, company, location, description, salary if
+     disclosed, apply button that asks the visitor to sign in). `creatorEmail`
+     must be removed from job documents first.
+   - The markup must match what the page shows, and is written by the server
+     (server.ts) into the page, so Google does not depend on running the app.
+   - Expired or filled jobs drop the markup and say "This job is closed", so
+     Google removes them; leaving expired jobs up risks a Google penalty.
+   - Salary goes in the markup only when the company disclosed it.
+   - Live job pages go in the sitemap; Google's Indexing API can be added
+     later to get new and closed jobs picked up faster.
+   - Field mapping: title, description, `datePosted` = `liveAt`,
+     `validThrough` = `expiresAt`, `hiringOrganization` = the company's
+     display name, logo and website, `jobLocation` from the location
+     fields, `baseSalary` from salary, `employmentType`: Permanent →
+     FULL_TIME, Part-time → PART_TIME, Contract, Turnaround and Shutdown →
+     CONTRACTOR (Turnaround and Shutdown also TEMPORARY), Internship →
+     INTERN; `directApply` true.
+
+*Open for Shamit:* whether job posting is premium-only; whether the
+external apply link is allowed at all; the renewal limit; whether live jobs
+may be public (needed for Google); minimum description length.
+
 ## 16. Tender board — Decided (26 Nov 2026)
 
 - **It lives in Tankonomics, not TWI.** The tender board is part of the
@@ -1039,3 +1107,6 @@ so candidates between jobs are not shut out.
 - **12 Dec 2026 (night):** §15 job matching and notifications decided; Tier B
   is now email verification only (Blueprint needed only to apply); company
   verification gives a profile badge and a score bonus.
+- **13 Dec 2026:** §15 proposed job post changes from the Postajob review:
+  structured salary, a job lifecycle with expiry, checks before going live,
+  apply link, languages, and Google job search markup. Awaiting approval.

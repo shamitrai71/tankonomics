@@ -4250,8 +4250,21 @@ const handleEditCompany = async (company: any) => {
               <div>
                 <h2 className="font-display text-2xl text-text-heading">Talent Bank Taxonomy</h2>
                 <p className="text-xs text-text-body/55 mt-1 font-medium">
-                  {taxonomyNodes.length} nodes · powers job–resume matching · see docs/TALENT_BANK_PHASE0.md
+                  {taxonomyNodes.length} nodes ({TAXONOMY_SEED.length} from the seed) · powers job–resume matching · see docs/TALENT_BANK_PHASE0.md
                 </p>
+                {(() => {
+                  // Nodes added here with "Add node" are not in the seed, so
+                  // Re-sync leaves them alone. List them so they can be kept
+                  // (and added to scripts/generate_taxonomy.py) or deleted.
+                  const seedIds = new Set(TAXONOMY_SEED.map((n: any) => n.id));
+                  const extra = taxonomyNodes.filter((n: any) => !seedIds.has(n.id));
+                  if (!extra.length) return null;
+                  return (
+                    <p className="text-[12px] text-text-body mt-2">
+                      Not in the seed ({extra.length}): {extra.map((n: any) => `${n.name} (${n.type}, ${n.id})`).join("; ")}
+                    </p>
+                  );
+                })()}
               </div>
               <button
                 onClick={handleSeedTaxonomy}
