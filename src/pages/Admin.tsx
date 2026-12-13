@@ -82,6 +82,11 @@ import { COMPANY_TYPES, RELATIONSHIPS, LOCATION_TYPES, LOCATION_ROLES, locationT
 import { Layers } from "lucide-react";
 import { FeatureToggle } from "../components/FeatureToggle";
 import { toast, confirmDialog, noticeDialog } from "../lib/dialogs";
+import { byRecentlyUpdated, timeOf } from "../lib/companyIndex";
+import { CompanyExport } from "../components/CompanyExport";
+
+// The Active Directory shows this many companies until the filter is used.
+const DIRECTORY_PREVIEW = 50;
 
 // Case-insensitive match on name or id/slug — id === slug for every company
 // in this app, so one check covers searching by either.
@@ -294,7 +299,12 @@ export default function Admin() {
   // queue lives inside that tab). groups has no analytics-tab usage at all.
   const categoryTabs: Tab[] = ["analytics", "companies", "resumes", "forums", "events"];
   const { data: categories, loading: loadingCategories } = useCollection<any>("company_categories", [orderBy("level", "asc"), orderBy("order", "asc")], categoryTabs.includes(activeTab));
-  const { data: companies, loading: loadingCompanies } = useCollection<any>("companies", [orderBy("createdAt", "desc")], activeTab === "analytics" || activeTab === "companies" || activeTab === "batchLogos" || activeTab === "members");
+  // No orderBy: Firestore leaves out documents missing the ordered field, so
+  // ordering by createdAt dropped any company without one. Sorted here instead,
+  // most recently updated first.
+  const { data: companiesRaw, loading: loadingCompanies } = useCollection<any>("companies", [], activeTab === "analytics" || activeTab === "companies" || activeTab === "batchLogos" || activeTab === "members");
+  const companies = [...companiesRaw].sort(byRecentlyUpdated);
+  const newestCompany = companiesRaw.reduce((best: any, c: any) => (!best || timeOf(c.createdAt) > timeOf(best.createdAt) ? c : best), null);
   const { data: adminDocs } = useCollection<any>("admins", [], activeTab === "members");
   const { data: claims, loading: loadingClaims } = useCollection<any>("company_claims", [orderBy("createdAt", "desc")], activeTab === "companies");
   const { data: groups, loading: loadingGroups } = useCollection<any>("groups", [orderBy("createdAt", "desc")], activeTab === "groups");
@@ -1665,7 +1675,7 @@ const handleEditCompany = async (company: any) => {
                   <div className="space-y-4">
                      {[
                        { type:"User", name: members[0]?.displayName, action:"Joined Network", icon: Users, time: members[0]?.createdAt },
-                       { type:"Company", name: companies[0]?.name, action:"Profile Registered", icon: Building2, time: companies[0]?.createdAt },
+                       { type:"Company", name: newestCompany?.name, action:"Profile Registered", icon: Building2, time: newestCompany?.createdAt },
                        { type:"News", name: recentNews[0]?.title, action:"Article Published", icon: Globe, time: recentNews[0]?.createdAt }
                      ].map((item, i) => (
                        <div key={i} className="flex items-center justify-between p-4 bg-bg-main rounded-2xl group hover:bg-accent/10/50 transition-all">
@@ -2686,12 +2696,15 @@ const handleEditCompany = async (company: any) => {
                 <h2 className="font-display text-2xl text-text-heading flex items-center gap-2">
                   <Building2 className="w-5 h-5 text-accent" /> Active Directory
                 </h2>
-                <div className="eyebrow tabular text-text-body/55 tracking-widest">
-                  {companySearch.trim()
-                    ? `${companies.filter((c: any) => matchesCompanySearch(c, companySearch)).length} of ${companies.length}`
-                    : `${companies.length} Registered Companies`}
-                </div>
+                <CompanyExport companies={companies} categories={categories} claims={claims} />
               </div>
+              <p className="text-[13px] text-text-body">
+                {companySearch.trim()
+                  ? `${companies.filter((c: any) => matchesCompanySearch(c, companySearch)).length} of ${companies.length} companies match.`
+                  : companies.length > DIRECTORY_PREVIEW
+                    ? `Showing the ${DIRECTORY_PREVIEW} most recently updated of ${companies.length} companies. Filter to find any other.`
+                    : `${companies.length} companies.`}
+              </p>
 
               <input
                 type="text"
@@ -2702,8 +2715,9 @@ const handleEditCompany = async (company: any) => {
               />
 
               <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
-                {companies
-                  .filter((c: any) => matchesCompanySearch(c, companySearch))
+                {(companySearch.trim()
+                  ? companies.filter((c: any) => matchesCompanySearch(c, companySearch))
+                  : companies.slice(0, DIRECTORY_PREVIEW))
                   .map((company: any) => (
                   <div 
                     key={company.id} 

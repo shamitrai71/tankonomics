@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, createContext, useContext, ReactNode } from "react";
 import { ROLE_LABEL, roleOf, type Role } from "./lib/roles";
 import { companyHqLine } from "./lib/companyFields";
+import { useAllCompanies } from "./lib/companyIndex";
 import { 
   BrowserRouter as Router, 
   Routes, 
@@ -225,9 +226,9 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
   // orderBy makes the 300-doc cap deterministic — "most recent 300" instead of
   // an arbitrary 300, so once a collection grows past that, older docs are the
   // ones that age out of search rather than a silent, unpredictable subset.
-  // companies uses updatedAt (touched on every write, incl. re-seeding);
-  // everything else uses createdAt (set once, reliably, at creation).
-  const { data: searchCompanies } = useCollection<any>("companies", [orderBy("updatedAt", "desc"), limit(300)], searchEnabled);
+  // Companies are the exception: search covers every company (see
+  // lib/companyIndex.ts), read once and shared with the directory page.
+  const { data: searchCompanies } = useAllCompanies(searchEnabled);
   const { data: searchJobs } = useCollection<any>("jobs", [orderBy("createdAt", "desc"), limit(300)], searchEnabled);
   const { data: searchGroups } = useCollection<any>("groups", [orderBy("createdAt", "desc"), limit(300)], searchEnabled);
   const { data: searchTopics } = useCollection<any>("forum_topics", [orderBy("createdAt", "desc"), limit(300)], searchEnabled);

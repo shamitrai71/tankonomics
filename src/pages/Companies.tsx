@@ -7,7 +7,10 @@
  * Status wording is limited to what the system supports: "Unclaimed page" and
  * "Managed by the company".
  *
- * Data wiring (categories, companies, filtering, search) is unchanged.
+ * Nothing is listed until the visitor searches or picks a sector (13 Dec
+ * 2026; the page is due to be retired). A search of 2+ characters covers
+ * every company (lib/companyIndex.ts); a sector on its own pages through
+ * that sector's companies.
  */
 
 import { PageHeader } from "../components/PageHeader";
@@ -16,6 +19,7 @@ import { useCollection } from "../hooks/useFirestore";
 import { usePageCopy } from "../lib/pageCopy";
 import { orderBy, query, collection, limit, startAfter, getDocs, where, QueryDocumentSnapshot } from "firebase/firestore";
 import { db } from "../firebase";
+import { useAllCompanies } from "../lib/companyIndex";
 import {
   Building2,
   Search,
@@ -76,7 +80,9 @@ export default function Companies() {
   const [lastDoc, setLastDoc] = useState<QueryDocumentSnapshot | null>(null);
 
   const fetchCompaniesPage = useCallback(async (categoryFilter: string[], cursor: QueryDocumentSnapshot | null) => {
-    const constraints: any[] = [orderBy("createdAt", "desc")];
+    // No orderBy("createdAt"): it dropped companies without that field.
+    // Default order is by slug, which also reads naturally in a directory.
+    const constraints: any[] = [];
     // Server-side coarse narrowing: bounds WHICH page-worth of documents gets
     // read, using the allCategoryIds field computed at write time (see
     // getAncestorAndSelfIds in Admin.tsx). This does NOT replace the
@@ -99,11 +105,20 @@ export default function Companies() {
 
   // Re-fetch from scratch whenever the category filter changes -- the server-side
   // constraint itself changed, so old pages/cursor are no longer valid.
+  const searching = searchTerm.trim().length >= 2;
+  const browsing = selectedCategories.length > 0;
+  const { data: allCompanies, loading: loadingAll } = useAllCompanies(searching);
+
   useEffect(() => {
     let cancelled = false;
-    setLoadingCompanies(true);
     setCompanies([]);
     setLastDoc(null);
+    if (!browsing || searching) {
+      setHasMore(false);
+      setLoadingCompanies(false);
+      return;
+    }
+    setLoadingCompanies(true);
     setHasMore(true);
     fetchCompaniesPage(selectedCategories, null).then(({ docs, lastVisible, gotFullPage }) => {
       if (cancelled) return;
@@ -117,7 +132,7 @@ export default function Companies() {
       setLoadingCompanies(false);
     });
     return () => { cancelled = true; };
-  }, [selectedCategories.join(","), fetchCompaniesPage]);
+  }, [selectedCategories.join(","), searching, fetchCompaniesPage]);
 
   const loadMoreCompanies = async () => {
     if (loadingMore || !hasMore) return;
@@ -138,10 +153,14 @@ export default function Companies() {
     setSelectedCategories((prev) => (prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]));
   };
 
-  const filteredCompanies = companies.filter((company) => {
-    const matchesSearch =
-      company.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      company.description?.toLowerCase().includes(searchTerm.toLowerCase());
+  // Nothing until the visitor searches or picks a sector.
+  const pool = searching ? allCompanies : browsing ? companies : [];
+  const listLoading = searching ? loadingAll : loadingCompanies;
+  const filteredCompanies = pool.filter((company: any) => {
+    const term = searchTerm.trim().toLowerCase();
+    const matchesSearch = !term ||
+      (company.name || "").toLowerCase().includes(term) ||
+      (company.description || "").toLowerCase().includes(term);
 
     // Drill-down matching, now depth-aware (L1 → L2 → L3).
     //
@@ -253,12 +272,8 @@ export default function Companies() {
             </button>
           )}
         </div>
-        {/* Honest, not silent: search only runs against companies already loaded.
-            Firestore has no substring search; a real search index is separate work. */}
-        {searchTerm && hasMore && (
-          <p className="text-[12px] text-text-body/60 mb-2">
-            Searching the {companies.length} companies loaded so far. Pick a sector on the left, or load more below, to search further.
-          </p>
+        {searchTerm.trim().length === 1 && (
+          <p className="text-[12px] text-text-body/60 mb-2">Type at least 2 characters to search.</p>
         )}
 
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 mt-6">
@@ -434,9 +449,11 @@ export default function Companies() {
           {/* Results */}
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-5">
-              <p className="text-[13px] text-text-body mr-1">
-                {filteredCompanies.length} {filteredCompanies.length === 1 ? "company" : "companies"}
-              </p>
+              {(searching || browsing) && !listLoading && (
+                <p className="text-[13px] text-text-body mr-1">
+                  {filteredCompanies.length} {filteredCompanies.length === 1 ? "company" : "companies"}
+                </p>
+              )}
               {selectedCategories.map((id) => (
                 <button
                   key={id}
@@ -455,7 +472,13 @@ export default function Companies() {
               )}
             </div>
 
-            {loadingCompanies || loadingCats ? (
+            {!searching && !browsing ? (
+              <div className="py-12 text-center bg-bg-card border border-dashed border-border-main rounded-2xl">
+                <Search className="w-8 h-8 text-text-body/30 mx-auto mb-3" strokeWidth={1.5} />
+                <p className="text-[15px] font-medium text-text-heading">Search for a company or pick a sector.</p>
+                <p className="text-text-body text-[13px] mt-1">Companies show here once you do.</p>
+              </div>
+            ) : listLoading || loadingCats ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[1, 2, 3, 4].map((i) => (
                   <div key={i} className="h-48 bg-bg-card border border-border-main rounded-2xl animate-pulse" />
@@ -553,7 +576,7 @@ export default function Companies() {
               </div>
             )}
 
-            {!loadingCompanies && hasMore && (
+            {browsing && !searching && !loadingCompanies && hasMore && (
               <div className="mt-8 text-center">
                 <button
                   onClick={loadMoreCompanies}
