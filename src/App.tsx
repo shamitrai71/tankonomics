@@ -1675,7 +1675,7 @@ export default function App() {
       isCompanyOwner: ownedCompanies.length > 0 || isAdmin,
       role: roleOf(isAdmin, ownedCompanies.length),
       hasBlueprint,
-      // Tier: A (registered) < B (member: email-verified + Blueprint) < C
+      // Tier: A (registered) < B (member: email-verified) < C
       // (company premium: owns an approved company with plan=='premium').
       // Admin orthogonal. isPro remains a separate USER flag reserved for the
       // future Premium Individual product — it does NOT grant C.
@@ -1687,7 +1687,9 @@ export default function App() {
         isAdmin ? "admin"
         : (profile?.isFounder === true) ? "C"
         : (ownedCompanies.some((c: any) => c.status === "approved" && c.plan === "premium")) ? "C"
-        : (user?.emailVerified && hasBlueprint) ? "B"
+        // Tier B needs only a verified email (12 Dec 2026); a Blueprint is
+        // what makes a member a job candidate, not what makes them a member.
+        : user?.emailVerified ? "B"
         : "A"
       ),
       // Access-gate status — admins always read as approved regardless of

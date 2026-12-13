@@ -89,3 +89,21 @@ signature stay unchanged.
   by name. Resolving the ids to names is a small refinement.
 - When Tier 3 is built, update the admin panel copy (currently "platform-wide")
   and add the per-company editing surface.
+
+## 6. Decided 12 Dec 2026 — matching on job posting
+
+- **Run on posting.** When a job is posted, the scorer runs against
+  Blueprints that are "Open to job matches" and grades the candidates.
+- **Company email:** the grading and the number of matched candidates only;
+  no names or contact details (reveal depends on the business model).
+- **Candidate notices:** email, in-app notification and a message about the
+  opening. *Proposed:* a minimum grade before notifying, a weekly digest cap
+  and an unsubscribe link.
+- **Company-verified bonus:** a member verified by their company gets a
+  score bonus and a profile badge. *Proposed:* a small fixed bonus that sits
+  outside the five weighted components, so it can never outweigh a missing
+  must-have and candidates between jobs are not shut out. Needs a
+  `companyVerified` flag set by the company owner's verification, not by
+  the member.
+- **Where it runs:** on the server (Cloud Run), not in the browser, because
+  it reads every open Blueprint and sends email.

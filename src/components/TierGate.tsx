@@ -1,7 +1,6 @@
 import { ReactNode } from "react";
 import { useAuth } from "../App";
-import { useNavigate } from "react-router-dom";
-import { Lock, Mail, FileText } from "lucide-react";
+import { Lock, Mail } from "lucide-react";
 
 type RequiredTier = "B" | "C";
 
@@ -10,7 +9,8 @@ type RequiredTier = "B" | "C";
  * requirement instead of letting the user hit a silent permission error.
  * Rules still enforce server-side; this is the guiding UI layer.
  *
- * - requiredTier="B": needs a verified member (email verified + Blueprint).
+ * - requiredTier="B": needs a verified member (email verified). A Blueprint is
+ *   needed only to apply for jobs, which the Jobs page explains itself.
  * - requiredTier="C": needs company premium (approved-company owner + Pro).
  * Admins always pass.
  */
@@ -23,8 +23,7 @@ export function TierGate({
   children?: ReactNode;
   compact?: boolean;
 }) {
-  const { user, tier, hasBlueprint } = useAuth();
-  const navigate = useNavigate();
+  const { user, tier } = useAuth();
 
   const rank = { A: 0, B: 1, C: 2, admin: 3 } as const;
   const need = requiredTier === "B" ? 1 : 2;
@@ -32,7 +31,6 @@ export function TierGate({
 
   // Work out the most useful next step to show.
   const emailUnverified = user && !user.emailVerified;
-  const needsBlueprint = user && user.emailVerified && !hasBlueprint;
 
   const box = (icon: ReactNode, title: string, body: string, cta?: { label: string; onClick: () => void }) => (
     <div className={`rounded-2xl border border-border-main bg-bg-main ${compact ? "p-4" : "p-6"} text-center`}>
@@ -65,15 +63,6 @@ export function TierGate({
       <Mail className="w-5 h-5" strokeWidth={1.75} />,
       "Verify your email to participate",
       "Confirm your email address to post, comment, and join discussions across the network."
-    );
-  }
-
-  if (needsBlueprint) {
-    return box(
-      <FileText className="w-5 h-5" strokeWidth={1.75} />,
-      "Create your Blueprint to participate",
-      "Members build a professional Blueprint before posting. It takes a couple of minutes and unlocks the full network.",
-      { label: "Create my Blueprint", onClick: () => navigate("/create-resume") }
     );
   }
 

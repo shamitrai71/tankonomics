@@ -263,6 +263,7 @@ in the code at `4a13ce9`:
 | TankBazaar | Pipelines, rigs, fields and basins are still embedded in `index.html` | Phases 2 to 4 of the data move |
 | TankBazaar | `liveDataCache` rule is `allow read, write: if true` | Give the vessels function its own service account, then close the rule |
 | Tankonomics | `users` readable by any signed-in user; open notification creation; browser-written counters | §7 items 3 and 5 |
+| Tankonomics | Blueprints (`resumes`) set to "Public" were readable by any signed-in user, mobile number included | **Fixed 12 Dec 2026:** only the owner and admins read a Blueprint; mobile, address, date of birth, age, marital status and dependents moved to `resumes/{uid}/private/details`; the toggle now means "Open to job matches" (admin matching skips the others). Company access through a match or application comes with the employer applicant view |
 | Tankonomics | Server endpoints `/api/notify`, `/api/metadata`, `/api/job-apply` have no auth check (README §9) | Verify ID tokens, as the bridge will |
 
 ## 10. TankWorldIndia company data and locations — Decided
@@ -911,6 +912,32 @@ TWI export (validation report first, rehearsed on `tankonomics-staging`).
   is specific to the industry, which levels.fyi cannot offer. It can become a
   paid report or a lead magnet.
 
+**Job matching, notifications and candidates — Decided (12 Dec 2026)**
+
+- **Matching on posting.** When a company posts a job, Tankonomics matches
+  candidates against it and grades them with the matching engine.
+- **The company is told the results, not the people.** The posting company
+  is emailed the grading and the number of matched candidates. No names or
+  contact details go out at this stage.
+- **Candidates are told about the opening.** Matched candidates get an
+  email, an in-app notification and a message about the job.
+- **Name and contact reveal depends on the business model** adopted later,
+  so it stays open. Until then, companies see no candidate names or contact
+  details.
+- **Company dashboard.** Premium companies that post jobs get their own
+  dashboard to manage their jobs and the other parts of Tankonomics they use.
+- **Candidates and tiers.** A candidate must have a Blueprint. Tier B
+  (Member) needs only a verified email; the Blueprint is no longer part of
+  the Tier B test.
+- **Company verification.** A member verified by their company gets a badge
+  on their profile page and a bonus in their match score.
+
+*Proposed, to confirm:* only Blueprints switched to "Open to job matches"
+are matched and notified; candidate emails carry an unsubscribe link and
+are capped (for example a weekly digest when several jobs match); a minimum
+grade before a candidate is notified; the verification bonus stays small,
+so candidates between jobs are not shut out.
+
 ## 16. Tender board — Decided (26 Nov 2026)
 
 - **It lives in Tankonomics, not TWI.** The tender board is part of the
@@ -1006,3 +1033,9 @@ TWI export (validation report first, rehearsed on `tankonomics-staging`).
 - **12 Dec 2026 (later):** §13 sign-in methods: no LinkedIn sign-in or
   import; members add a LinkedIn profile URL shown as a button on their
   profile; Microsoft and Apple sign-in added.
+- **12 Dec 2026 (evening):** §9 Blueprint privacy fixed (owner and admins
+  only; personal details in a private sub-document; one Blueprint per user
+  enforced by the rules).
+- **12 Dec 2026 (night):** §15 job matching and notifications decided; Tier B
+  is now email verification only (Blueprint needed only to apply); company
+  verification gives a profile badge and a score bonus.

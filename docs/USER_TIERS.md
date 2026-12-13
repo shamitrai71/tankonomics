@@ -17,7 +17,7 @@ admin (per group), founder badge. Any role can attach to any tier.
 | Tier | Who | Key privileges |
 |---|---|---|
 | **A — Registered** | Signed-in individual, unverified | View site, **view jobs** (cannot apply without a Blueprint), view feeds/groups, no messaging |
-| **B — Member** | Verified individual | Participate in forums/events/surveys, **apply to jobs** (Blueprint attached — enforced), post to feeds, join/create groups, message connections |
+| **B — Member** | Email-verified individual (12 Dec 2026: no Blueprint needed for B) | Participate in forums/events/surveys, **apply to jobs** (Blueprint attached — enforced), post to feeds, join/create groups, message connections |
 | **C — Company Premium** | **Company owner** (claimed + approved company) **+ premium** — owner-only seat, one per company via `ownerUid` | Everything in B, plus: post jobs (already rule-enforced via approved-owner gate), act/post as the company, create forums/events/surveys, premium badge, job-results dashboard (future) |
 | **Premium Individual** *(second product, defined now, built later)* | Any B who subscribes | Career-side perks: "who viewed your profile", profile boost, early match alerts. Different buyer and pitch from C — never conflate the two products |
 
@@ -27,9 +27,11 @@ admin (per group), founder badge. Any role can attach to any tier.
   built) is the gate, not viewing. The original plan's "Jobs: Blocked" for A is
   reversed.
 - **"Connected" is verification, not company affiliation.** An unaffiliated
-  job-seeker (exactly who Jobs serves) must be able to reach B. Working
-  definition: email verified + (completed Blueprint OR approved company
-  affiliation). *Wording to confirm at Stage 1 build.*
+  job-seeker (exactly who Jobs serves) must be able to reach B.
+  **Decided 12 Dec 2026:** Tier B = verified email. A Blueprint is needed
+  only to be a job candidate (apply or be matched). A member verified by
+  their company gets a profile badge and a match-score bonus (see
+  MATCHING_ENGINE.md), but company verification is not needed for B.
 - **Seat model: owner-only.** Premium attaches to the company via its claimed
   owner. No multi-seat until real companies ask for it.
 - **Founder members**: invite-only badge granting C-equivalent privileges,
@@ -58,8 +60,15 @@ they can message each other. Without this the hiring loop dead-ends.
 **Contact-detail reveal:** the candidate's phone/email on the Blueprint is
 revealed to the company **only when the candidate accepts the match (or admin
 confirms)** — not on application. This keeps the platform in the transaction
-and prevents instant off-platform disintermediation. *Exact trigger
-(candidate-accept vs admin-confirm) to finalise at Stage 1.*
+and prevents instant off-platform disintermediation. **12 Dec 2026:** when
+names and contacts are revealed depends on the business model adopted later;
+until then companies see no candidate names or contact details.
+
+**Job-posting flow (decided 12 Dec 2026):** on posting, the matching engine
+grades candidates; the company is emailed the grading and the number of
+matched candidates (no names); matched candidates get an email, an in-app
+notification and a message about the opening. Premium companies that post
+jobs manage them from their own company dashboard.
 
 ## 4. Deferred / rejected (with reasons)
 

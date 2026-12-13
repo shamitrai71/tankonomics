@@ -1770,11 +1770,11 @@ const handleEditCompany = async (company: any) => {
                                  <td className="px-6 py-4">
                                     {resume.isLocked ? (
                                        <span className="flex items-center gap-1.5 eyebrow tabular text-text-body/55">
-                                          <Lock className="w-3 h-3" /> Private
+                                          <Lock className="w-3 h-3" /> Not open to matches
                                        </span>
                                     ) : (
                                        <span className="flex items-center gap-1.5 eyebrow tabular text-accent">
-                                          <Unlock className="w-3 h-3" /> Public
+                                          <Unlock className="w-3 h-3" /> Open to matches
                                        </span>
                                     )}
                                  </td>
@@ -1783,6 +1783,8 @@ const handleEditCompany = async (company: any) => {
                                       onClick={async () => {
                                         if (!await confirmDialog("Delete this resume?")) return;
                                         try {
+                                          // The private details document is not deleted with its parent.
+                                          await deleteDoc(doc(db, "resumes", resume.id, "private", "details")).catch(() => {});
                                           await removeDocument("resumes", resume.id);
                                         } catch (err: any) {
                                           toast(`Failed to delete resume: ${err?.message || "Unknown error"}`);
@@ -4041,6 +4043,8 @@ const handleEditCompany = async (company: any) => {
                         const BOOST_BAND = 5;
                         const candidateResumes = resumes
                           .filter((r: any) => !alreadyMatchedUids.includes(r.userUid))
+                          // Members who switched "Open to job matches" off are not suggested.
+                          .filter((r: any) => r.isLocked !== true)
                           .map((r: any) => ({ ...r, _match: scoreMatch(matchingJob, r, matchWeights), _isPro: proByUid[r.userUid] === true }))
                           .sort((a: any, b: any) => {
                             const diff = b._match.total - a._match.total;

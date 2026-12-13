@@ -11,12 +11,12 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Tier B (Member): email-verified AND has a Blueprint. Blueprint doc id is
-    // the user's uid (one Blueprint per user), so presence is checkable here.
+    // Tier B (Member): email-verified (decided 12 Dec 2026). A Blueprint is
+    // not needed for membership; it is needed to be a job candidate, which
+    // isValidSelfApplication checks.
     function isVerifiedMember() {
       return isSignedIn() &&
-             request.auth.token.email_verified == true &&
-             exists(/databases/$(database)/documents/resumes/$(request.auth.uid));
+             request.auth.token.email_verified == true;
     }
 
     function isOwner(userId) {
@@ -114,6 +114,8 @@ service cloud.firestore {
 
     function isValidResume(data) {
       return data.keys().hasAll(['userUid', 'fullName']) &&
+             // Personal details live only in resumes/{uid}/private/details.
+             !data.keys().hasAny(['mobile', 'address', 'dateOfBirth', 'age', 'maritalStatus', 'dependents']) &&
              data.userUid == request.auth.uid &&
              data.fullName is string && data.fullName.size() <= 256 &&
              // Legacy category fields — optional now (taxonomy replaces them).
@@ -135,6 +137,18 @@ service cloud.firestore {
              (!('yearsExperience' in data.keys()) || data.yearsExperience == null || data.yearsExperience is number) &&
              (!('currentCity' in data.keys()) || data.currentCity == null || (data.currentCity is string && data.currentCity.size() <= 128)) &&
              (!('preferredLocations' in data.keys()) || data.preferredLocations == null || data.preferredLocations is list);
+    }
+
+    function isValidResumePrivate(data) {
+      return data.keys().hasOnly(['userUid', 'mobile', 'address', 'dateOfBirth', 'age', 'maritalStatus', 'dependents', 'updatedAt']) &&
+             data.userUid == request.auth.uid &&
+             (!('mobile' in data.keys()) || data.mobile == null || (data.mobile is string && data.mobile.size() <= 32)) &&
+             (!('address' in data.keys()) || data.address == null || (data.address is string && data.address.size() <= 512)) &&
+             (!('dateOfBirth' in data.keys()) || data.dateOfBirth == null || (data.dateOfBirth is string && data.dateOfBirth.size() <= 10)) &&
+             (!('age' in data.keys()) || data.age == null || data.age is number) &&
+             (!('maritalStatus' in data.keys()) || data.maritalStatus == null || (data.maritalStatus is string && data.maritalStatus.size() <= 32)) &&
+             (!('dependents' in data.keys()) || data.dependents == null || (data.dependents is string && data.dependents.size() <= 128)) &&
+             (!('updatedAt' in data.keys()) || data.updatedAt is timestamp);
     }
 
     function isValidNews(data) {
@@ -321,6 +335,8 @@ service cloud.firestore {
     function isValidSelfApplication(data) {
       return isValidJobMatch(data) &&
              data.userUid == request.auth.uid &&
+             // Candidates need a Blueprint (doc id = their uid).
+             exists(/databases/$(database)/documents/resumes/$(request.auth.uid)) &&
              data.status == 'applied' &&
              (!('score' in data.keys()) || data.score == null) &&
              (!('adminUid' in data.keys()) || data.adminUid == null);
@@ -570,11 +586,21 @@ service cloud.firestore {
                       (isOwner(resource.data.userUid) || isGroupAdmin(resource.data.groupId) || isAdmin());
     }
 
+    // Blueprints (USER_TIERS.md): never browsable. Only the owner and admins
+    // read them; the document id is the owner's uid (one per user).
     match /resumes/{resumeId} {
-      allow read: if isSignedIn() && (resource.data.userUid == request.auth.uid || resource.data.isLocked == false || isAdmin());
-      allow create: if isSignedIn() && isValidResume(incoming());
-      allow update: if isOwner(existing().userUid) && isValidResume(incoming());
+      allow read: if isSignedIn() && (resource.data.userUid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && resumeId == request.auth.uid && isValidResume(incoming());
+      allow update: if isOwner(existing().userUid) && resumeId == request.auth.uid && isValidResume(incoming());
       allow delete: if isOwner(existing().userUid) || isAdmin();
+
+      // Personal details of a Blueprint: owner and admins only.
+      match /private/{docId} {
+        allow read: if isSignedIn() && (request.auth.uid == resumeId || isAdmin());
+        allow create, update: if isSignedIn() && request.auth.uid == resumeId && docId == 'details' &&
+                                 isValidResumePrivate(incoming());
+        allow delete: if isSignedIn() && (request.auth.uid == resumeId || isAdmin());
+      }
     }
 
     match /reports/{reportId} {

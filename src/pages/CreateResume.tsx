@@ -7,7 +7,11 @@
  *   - All array helpers (handleAddField / handleRemoveField / handleUpdateListItem)
  *   - Age auto-calc from dateOfBirth
  *   - Custom "other" sector entry path
- *   - Public/Private isLocked toggle
+ *   - "Open to job matches" toggle (isLocked) — only the owner and admins can
+ *     read a Blueprint; isLocked keeps it out of admin job matching
+ *   - Personal details (mobile, address, date of birth, age, marital status,
+ *     dependents) live in resumes/{uid}/private/details, never on the
+ *     Blueprint itself, so they can be revealed separately later
  *
  * Visual changes only — structure is a single editorial spread:
  *   - Hero strip with eyebrow, display headline, save bar
@@ -25,6 +29,7 @@ import { useNavigate } from "react-router-dom";
 import { setDocument,
   createDocument,
   useCollection,
+  useDocument,
   updateDocument,
 } from "../hooks/useFirestore";
 import {
@@ -50,16 +55,20 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { differenceInYears } from "date-fns";
-import { serverTimestamp, where } from "firebase/firestore";
+import { serverTimestamp, where, deleteField } from "firebase/firestore";
 import { LOCATION_SUGGESTIONS, EDUCATION_LEVELS } from "../lib/matchScore";
 import { TaxonomyMultiSelect } from "../components/TaxonomyMultiSelect";
 import { toast } from "../lib/dialogs";
 const SENIORITY = ["Trainee","Junior","Mid-level","Senior","Lead","Manager","Senior Manager","Head / Director"];
 
+/** Personal details kept out of the Blueprint document (resumes/{uid}/private/details). */
+const PRIVATE_KEYS = ["mobile", "address", "dateOfBirth", "age", "maritalStatus", "dependents"] as const;
+
 export default function CreateResume() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const { data: existingResumes, loading: loadingCheck } = useCollection<any>("resumes", [where("userUid", "==", user?.uid || "")]);
+  const { data: privateDetails, loading: loadingPrivate } = useDocument<any>(`resumes/${user?.uid || "_"}/private`, "details", !!user?.uid);
   const { data: taxonomy } = useCollection<any>("taxonomy");
   // Build grouped option lists per type, resolving parent names for group labels.
   const taxByType = (t: string) => {
@@ -110,10 +119,18 @@ export default function CreateResume() {
   const [savedToast, setSavedToast] = useState(false);
 
   useEffect(() => {
-    if (!loadingCheck && existingResumes.length > 0) {
+    if (!loadingCheck && !loadingPrivate && existingResumes.length > 0) {
       const resume = existingResumes[0];
+      // Personal details come from the private document; older Blueprints still
+      // carry them on the main document until their next save moves them.
+      const personal: any = {};
+      PRIVATE_KEYS.forEach((k) => {
+        const v = privateDetails?.[k] ?? resume[k];
+        if (v !== undefined) personal[k] = v;
+      });
       setFormData({
         ...resume,
+        ...personal,
         pastJobs: resume.pastJobs || [],
         qualifications: resume.qualifications || [],
         certifications: resume.certifications || [],
@@ -136,7 +153,7 @@ export default function CreateResume() {
         hobbies: resume.hobbies || [],
       });
     }
-  }, [existingResumes, loadingCheck]);
+  }, [existingResumes, loadingCheck, privateDetails, loadingPrivate]);
 
   useEffect(() => {
     if (formData.dateOfBirth) {
@@ -182,7 +199,17 @@ export default function CreateResume() {
 
     setIsSubmitting(true);
     try {
-      const dataForStorage = formData;
+      // Split the form: personal details go to the private document, the rest
+      // to the Blueprint. Legacy copies on the Blueprint are removed.
+      const { id: _id, ...dataForStorage } = formData;
+      const personal: any = { userUid: user?.uid };
+      PRIVATE_KEYS.forEach((k) => {
+        personal[k] = dataForStorage[k] ?? null;
+        dataForStorage[k] = deleteField();
+      });
+      if (user?.uid) {
+        await setDocument(`resumes/${user.uid}/private`, "details", personal);
+      }
       const payload = {
         ...dataForStorage,
         userUid: user?.uid,
@@ -911,7 +938,7 @@ export default function CreateResume() {
               }`}
             >
               {formData.isLocked ? <Lock className="w-3.5 h-3.5" strokeWidth={1.75} /> : <Unlock className="w-3.5 h-3.5" strokeWidth={1.75} />}
-              {formData.isLocked ? "Private — hidden from search" : "Public — visible to verified employers"}
+              {formData.isLocked ? "Not open to job matches" : "Open to job matches"}
             </button>
           </div>
 
