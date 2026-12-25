@@ -137,7 +137,7 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
-      <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-bg-card border border-border-main rounded-2xl shadow-2xl w-full max-w-lg relative z-10 overflow-hidden flex flex-col max-h-[80vh]">
+      <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-lg relative z-10 overflow-hidden flex flex-col max-h-[80vh]">
         <div className="px-5 py-4 border-b border-border-main flex items-center justify-between sticky top-0 bg-bg-card z-20">
           <div>
             <p className="eyebrow tabular text-text-body/55">Thread</p>
@@ -304,7 +304,7 @@ function RepostModal({ post, onClose }: { post: any; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
-      <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-bg-card border border-border-main rounded-2xl shadow-2xl w-full max-w-md relative z-10 overflow-hidden">
+      <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-md relative z-10 overflow-hidden">
         <div className="px-5 py-4 border-b border-border-main flex items-center justify-between">
           <div>
             <p className="eyebrow tabular text-text-body/55">Distribute</p>
@@ -436,7 +436,7 @@ function ReactionPicker({ post }: { post: any }) {
             initial={{ opacity: 0, y: 8, scale: 0.96 }}
             animate={{ opacity: 1, y: -45, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            className="absolute left-0 bg-bg-card border border-border-main rounded-full py-1.5 px-3 shadow-xl flex items-center gap-2 z-20"
+            className="absolute left-0 bg-bg-card border border-border-main rounded-full py-1.5 px-3 shadow-raised flex items-center gap-2 z-20"
           >
             {[
               { label: "Like", emoji: "👍", type: "like" },
@@ -952,7 +952,7 @@ export default function Home() {
                               initial={{ opacity: 0, scale: 0.96, y: 6 }}
                               animate={{ opacity: 1, scale: 1, y: 0 }}
                               exit={{ opacity: 0, scale: 0.96, y: 6 }}
-                              className="absolute right-0 mt-2 w-44 bg-bg-card border border-border-main rounded-xl shadow-xl z-30 overflow-hidden"
+                              className="absolute right-0 mt-2 w-44 bg-bg-card border border-border-main rounded-xl shadow-raised z-30 overflow-hidden"
                             >
                               <button
                                 onClick={() => {

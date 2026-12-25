@@ -42,7 +42,7 @@ export function EventSeedTool() {
   };
 
   return (
-    <div className="mb-6 p-4 border border-border-main rounded-2xl bg-bg-card shadow-sm">
+    <div className="mb-6 p-4 border border-border-main rounded-2xl bg-bg-card shadow-card">
       <div className="font-bold text-sm text-text-heading mb-1">Import 2027 energy events</div>
       <p className="text-xs text-text-body mb-3">
         Adds {EVENT_SEED_2027.length} oil, gas and energy conferences and exhibitions for 2027. Safe to run again.

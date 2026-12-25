@@ -116,7 +116,7 @@ function ClaimModal({ company, onClose }: { company: any; onClose: () => void })
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-ink/70 backdrop-blur-sm" />
-      <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12 }} className="bg-bg-card border border-border-main rounded-2xl p-7 w-full max-w-lg relative z-10 shadow-2xl">
+      <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12 }} className="bg-bg-card border border-border-main rounded-2xl p-7 w-full max-w-lg relative z-10 shadow-raised">
         <div className="flex justify-between items-start mb-6">
           <div className="w-12 h-12 bg-bg-main border border-border-main rounded-xl flex items-center justify-center text-text-heading">
             <ShieldCheck className="w-5 h-5" strokeWidth={1.75} />
@@ -378,7 +378,7 @@ export default function CompanyProfile() {
           <div className="flex flex-col md:flex-row md:items-end gap-5 md:gap-7">
             {/* Logo */}
             <div className="relative shrink-0 -mt-14 md:-mt-12">
-              <div className="w-24 h-24 md:w-28 md:h-28 bg-bg-main rounded-2xl border border-border-main p-3 flex items-center justify-center overflow-hidden shadow-lg">
+              <div className="w-24 h-24 md:w-28 md:h-28 bg-bg-main rounded-2xl border border-border-main p-3 flex items-center justify-center overflow-hidden shadow-card">
                 <SafeImage
                   src={company.logo}
                   alt=""
@@ -1245,7 +1245,7 @@ export default function CompanyProfile() {
         {selectedProductForEndorsers && (
           <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedProductForEndorsers(null)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
-            <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12 }} className="bg-bg-card border border-border-main rounded-2xl p-6 w-full max-w-md relative z-10 shadow-2xl max-h-[80vh] overflow-hidden flex flex-col">
+            <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12 }} className="bg-bg-card border border-border-main rounded-2xl p-6 w-full max-w-md relative z-10 shadow-raised max-h-[80vh] overflow-hidden flex flex-col">
               <div className="flex justify-between items-start mb-5">
                 <div>
                   <p className="eyebrow tabular text-text-body/55">Endorsements</p>

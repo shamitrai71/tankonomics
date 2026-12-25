@@ -702,7 +702,7 @@ export default function Jobs() {
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="bg-bg-card border border-border-main rounded-2xl shadow-2xl w-full max-w-xl relative z-10 overflow-hidden max-h-[90vh] flex flex-col"
+              className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-xl relative z-10 overflow-hidden max-h-[90vh] flex flex-col"
             >
               <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between shrink-0">
                 <div>
@@ -996,7 +996,7 @@ export default function Jobs() {
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="bg-bg-card border border-border-main rounded-2xl shadow-2xl w-full max-w-2xl relative z-10 overflow-hidden max-h-[88vh] flex flex-col"
+              className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-2xl relative z-10 overflow-hidden max-h-[88vh] flex flex-col"
             >
               <div className="p-6 border-b border-border-main flex items-start justify-between gap-4">
                 <div>
@@ -1098,7 +1098,7 @@ export default function Jobs() {
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="bg-bg-card border border-border-main rounded-2xl shadow-2xl w-full max-w-md relative z-10 overflow-hidden"
+              className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-md relative z-10 overflow-hidden"
             >
               <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
                 <div>

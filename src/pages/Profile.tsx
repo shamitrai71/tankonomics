@@ -1003,7 +1003,7 @@ export default function Profile() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="fixed top-6 left-1/2 -translate-x-1/2 z-[100] bg-text-heading text-bg-card px-5 py-3 rounded-xl shadow-2xl flex items-center gap-2"
+            className="fixed top-6 left-1/2 -translate-x-1/2 z-[100] bg-text-heading text-bg-card px-5 py-3 rounded-xl shadow-raised flex items-center gap-2"
           >
             <Check className="w-4 h-4" strokeWidth={2.5} />
             <span className="text-[14px] font-medium">Profile updated</span>
@@ -1029,14 +1029,14 @@ export default function Profile() {
                   `https://api.dicebear.com/7.x/initials/svg?seed=${profile?.displayName || "T"}`
                 }
                 alt={profile?.displayName}
-                className="w-32 h-32 sm:w-40 sm:h-40 rounded-2xl border border-border-main bg-bg-card object-cover shadow-xl"
+                className="w-32 h-32 sm:w-40 sm:h-40 rounded-2xl border border-border-main bg-bg-card object-cover shadow-card"
               />
               {isOwner && (
                 <button
                   type="button"
                   onClick={() => photoInputRef.current?.click()}
                   disabled={uploadingPhoto}
-                  className="absolute -bottom-2 -right-2 w-11 h-11 bg-text-heading text-bg-card rounded-xl flex items-center justify-center shadow-lg hover:scale-105 transition-transform disabled:opacity-50"
+                  className="absolute -bottom-2 -right-2 w-11 h-11 bg-text-heading text-bg-card rounded-xl flex items-center justify-center shadow-raised hover:scale-105 transition-transform disabled:opacity-50"
                   title="Change photo"
                   aria-label="Change profile photo"
                 >

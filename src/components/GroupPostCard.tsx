@@ -163,7 +163,7 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
                   initial={{ opacity: 0, scale: 0.96, y: 6 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.96, y: 6 }}
-                  className="absolute right-0 mt-2 w-44 bg-bg-card border border-border-main rounded-xl shadow-xl z-30 overflow-hidden"
+                  className="absolute right-0 mt-2 w-44 bg-bg-card border border-border-main rounded-xl shadow-raised z-30 overflow-hidden"
                 >
                   <button className="w-full flex items-center gap-2 px-4 py-2.5 text-[13px] text-text-body hover:bg-bg-main hover:text-rust transition-all">
                     <Flag className="w-3.5 h-3.5" strokeWidth={1.75} /> Report post

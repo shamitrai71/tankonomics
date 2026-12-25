@@ -112,7 +112,7 @@ export function DialogHost() {
           <div className="absolute inset-0 bg-ink/50" onClick={() => close(a, a.kind === "prompt" ? null : false)} />
           <form role="dialog" aria-modal="true" aria-labelledby="dlg-text"
             onSubmit={(e) => { e.preventDefault(); close(a, a.kind === "prompt" ? val : true); }}
-            className="relative bg-bg-card border border-border-main rounded-xl shadow-2xl w-full max-w-md p-5">
+            className="relative bg-bg-card border border-border-main rounded-xl shadow-raised w-full max-w-md p-5">
             <p id="dlg-text" className="text-[15px] text-text-heading whitespace-pre-line leading-relaxed">{a.text}</p>
             {a.kind === "prompt" && (
               <input ref={inRef} value={val} onChange={(e) => setVal(e.target.value)}

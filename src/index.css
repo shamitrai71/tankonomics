@@ -33,6 +33,14 @@
   --color-blueprint: var(--blueprint);
   --color-rust: var(--rust);
   --color-steel: var(--steel);
+
+  /* Shadows (UI list: two layers, black ink, never grey).
+     1. tight contact layer where the surface meets the page
+     2. wide soft lift layer, negative spread, pushed down so light comes from above
+     shadow-card   — cards, tiles, panels
+     shadow-raised — menus, popovers, modals, toasts */
+  --shadow-card: 0 2px 5px rgb(0 0 0 / .10), 0 24px 48px -20px rgb(0 0 0 / .18);
+  --shadow-raised: 0 2px 5px rgb(0 0 0 / .16), 0 36px 72px -28px rgb(0 0 0 / .32);
 }
 
 @layer base {

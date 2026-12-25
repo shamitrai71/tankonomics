@@ -61,7 +61,7 @@ export default function ShareModal({ post, onClose, type = "post", groupId }: Sh
         initial={{ scale: 0.96, opacity: 0, y: 12 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.96, opacity: 0, y: 12 }}
-        className="bg-bg-card border border-border-main rounded-2xl shadow-2xl w-full max-w-md relative z-10 overflow-hidden"
+        className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-md relative z-10 overflow-hidden"
       >
         <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
           <div>

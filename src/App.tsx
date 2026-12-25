@@ -435,7 +435,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
           </div>
 
           {searchOpen && debouncedSearch.length >= 2 && (
-            <div className="absolute top-full left-0 right-0 mt-2 bg-bg-card border border-border-main rounded-xl shadow-xl max-h-[70vh] overflow-y-auto z-[70]">
+            <div className="absolute top-full left-0 right-0 mt-2 bg-bg-card border border-border-main rounded-xl shadow-raised max-h-[70vh] overflow-y-auto z-[70]">
               {searchLoading ? (
                 <div className="p-4 space-y-2">
                   {[1, 2, 3].map(i => <div key={i} className="h-9 bg-bg-main rounded-lg animate-pulse" />)}
@@ -537,7 +537,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.97 }}
                     transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute top-full right-0 mt-3 w-[360px] bg-bg-card rounded-2xl shadow-2xl border border-border-main z-[70] overflow-hidden"
+                    className="absolute top-full right-0 mt-3 w-[360px] bg-bg-card rounded-2xl shadow-raised border border-border-main z-[70] overflow-hidden"
                   >
                     {/* Header */}
                     <div className="px-4 py-3 border-b border-border-main flex items-center justify-between bg-bg-main/40">
@@ -644,7 +644,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
               {showAccount && (
                 <>
                   <div className="fixed inset-0 z-[60]" onClick={() => setShowAccount(false)} />
-                  <div role="menu" className="absolute right-0 top-full mt-2 w-60 bg-bg-card border border-border-main rounded-lg shadow-lg z-[70] py-1.5">
+                  <div role="menu" className="absolute right-0 top-full mt-2 w-60 bg-bg-card border border-border-main rounded-lg shadow-raised z-[70] py-1.5">
                     <div className="px-4 py-2.5 border-b border-border-main mb-1">
                       <p className="text-[14px] font-medium text-text-heading truncate">{profile?.displayName || user.displayName}</p>
                       <p className="text-[12px] text-text-body truncate">{user.email}</p>
@@ -736,7 +736,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
             {showMore && (
               <>
                 <div className="fixed inset-0 z-[60]" onClick={() => setShowMore(false)} />
-                <div role="menu" className="absolute left-0 top-full mt-1 w-44 bg-bg-card border border-border-main rounded-lg shadow-lg z-[70] py-1.5">
+                <div role="menu" className="absolute left-0 top-full mt-1 w-44 bg-bg-card border border-border-main rounded-lg shadow-raised z-[70] py-1.5">
                   {MORE_SECTIONS.map((item) => (
                     <Link
                       key={item.path}
@@ -874,7 +874,7 @@ function Sidebar({ isOpen, onClose, theme }: { isOpen: boolean; onClose: () => v
           opacity: isOpen ? 1 : 0
         }}
         transition={{ type: "spring", damping: 30, stiffness: 300 }}
-        className="w-72 fixed left-0 top-0 bottom-0 bg-bg-card z-[80] shadow-xl border-r border-border-main flex flex-col lg:hidden"
+        className="w-72 fixed left-0 top-0 bottom-0 bg-bg-card z-[80] shadow-raised border-r border-border-main flex flex-col lg:hidden"
       >
         <div className="flex items-center justify-between px-6 pt-6 pb-8">
           <Link to="/" onClick={onClose} className="flex items-center gap-3">
@@ -1034,7 +1034,7 @@ function NewChatModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => voi
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="w-full max-w-md bg-bg-card rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col my-4 sm:my-12 border border-border-main max-h-[90vh]"
+            className="w-full max-w-md bg-bg-card rounded-[2.5rem] shadow-raised overflow-hidden flex flex-col my-4 sm:my-12 border border-border-main max-h-[90vh]"
           >
             <div className="p-8 border-b border-border-main">
                <div className="flex items-center justify-between mb-6">
@@ -1189,7 +1189,7 @@ function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promis
           {/* Primary CTA — Google */}
           <button
             onClick={() => onSignIn("google")}
-            className="w-full flex items-center justify-center gap-3 px-5 py-4 bg-bg-card border border-border-main rounded-xl text-text-heading font-medium hover:border-text-heading hover:shadow-sm transition-all group"
+            className="w-full flex items-center justify-center gap-3 px-5 py-4 bg-bg-card border border-border-main rounded-xl text-text-heading font-medium hover:border-text-heading hover:shadow-raised transition-all group"
           >
             <GoogleGlyph />
             <span>Continue with Google</span>

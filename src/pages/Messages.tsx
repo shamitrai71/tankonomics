@@ -307,7 +307,7 @@ export default function Messages() {
                         initial={{ opacity: 0, y: 6, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 6, scale: 0.96 }}
-                        className="absolute top-full right-0 mt-2 w-48 bg-bg-card border border-border-main rounded-xl shadow-xl z-30 overflow-hidden"
+                        className="absolute top-full right-0 mt-2 w-48 bg-bg-card border border-border-main rounded-xl shadow-raised z-30 overflow-hidden"
                       >
                         <Link
                           to={`/profile/${otherUser?.id}`}
@@ -410,7 +410,7 @@ export default function Messages() {
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="relative w-full max-w-md bg-bg-card border border-border-main rounded-2xl shadow-2xl overflow-hidden"
+              className="relative w-full max-w-md bg-bg-card border border-border-main rounded-2xl shadow-raised overflow-hidden"
             >
               <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
                 <div>

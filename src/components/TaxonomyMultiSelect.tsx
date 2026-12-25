@@ -105,7 +105,7 @@ export function TaxonomyMultiSelect({
           className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
         />
         {open && matches.length > 0 && (
-          <div className="absolute z-20 mt-1 w-full max-h-64 overflow-y-auto bg-bg-card border border-border-main rounded-xl shadow-lg custom-scrollbar">
+          <div className="absolute z-20 mt-1 w-full max-h-64 overflow-y-auto bg-bg-card border border-border-main rounded-xl shadow-raised custom-scrollbar">
             {matches.map((o) => (
               <button
                 key={o.id}
@@ -121,7 +121,7 @@ export function TaxonomyMultiSelect({
           </div>
         )}
         {open && query.trim() && matches.length === 0 && (
-          <div className="absolute z-20 mt-1 w-full bg-bg-card border border-border-main rounded-xl shadow-lg px-3 py-2.5">
+          <div className="absolute z-20 mt-1 w-full bg-bg-card border border-border-main rounded-xl shadow-raised px-3 py-2.5">
             <span className="text-[12px] text-text-body/55">No match for "{query}"</span>
           </div>
         )}

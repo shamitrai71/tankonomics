@@ -184,7 +184,7 @@ export default function EventDetail() {
         <div className="absolute bottom-8 left-0 right-0">
           <div className="page-frame">
             {event.logoUrl && (
-              <div className="w-20 h-20 md:w-24 md:h-24 mb-4 bg-white rounded-2xl shadow-lg flex items-center justify-center overflow-hidden">
+              <div className="w-20 h-20 md:w-24 md:h-24 mb-4 bg-white rounded-2xl shadow-card flex items-center justify-center overflow-hidden">
                 <img src={cloudinaryUrl(event.logoUrl, 240)} className="w-full h-full object-contain p-2" alt={`${event.title} logo`} />
               </div>
             )}
@@ -202,19 +202,19 @@ export default function EventDetail() {
       <div className="page-frame -mt-6 relative z-10">
         {/* Stat row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-          <div className="p-4 bg-bg-card border border-border-main rounded-2xl shadow-sm">
+          <div className="p-4 bg-bg-card border border-border-main rounded-2xl shadow-card">
             <p className="eyebrow tabular text-text-body/55 mb-1">{range.isMultiDay ? "Dates" : "Date"}</p>
             <p className="text-[15px] font-medium text-text-heading">{range.longLabel}</p>
             {range.isMultiDay && <p className="eyebrow tabular text-accent mt-1">{range.dayCount} days</p>}
           </div>
-          <div className="p-4 bg-bg-card border border-border-main rounded-2xl shadow-sm">
+          <div className="p-4 bg-bg-card border border-border-main rounded-2xl shadow-card">
             <p className="eyebrow tabular text-text-body/55 mb-1">Time</p>
             <p className="text-[15px] font-medium text-text-heading">
               {event.time || format(new Date(event.date), "HH:mm")}
               {event.endTime && <span className="text-text-body/55"> – {event.endTime}</span>}
             </p>
           </div>
-          <div className="p-4 bg-bg-card border border-border-main rounded-2xl shadow-sm">
+          <div className="p-4 bg-bg-card border border-border-main rounded-2xl shadow-card">
             <p className="eyebrow tabular text-text-body/55 mb-1">Attending</p>
             <p className="text-[15px] font-medium text-text-heading">
               <span className="font-display tabular text-2xl">{eventAttendees.length}</span> registered

@@ -33,7 +33,7 @@ export function ApprovalGate({
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-bg-main px-4 py-10">
-      <div className="max-w-lg w-full bg-bg-card border border-border-main rounded-xl p-8 shadow-sm">
+      <div className="max-w-lg w-full bg-bg-card border border-border-main rounded-xl p-8 shadow-card">
         <div className="w-11 h-11 rounded-lg bg-bg-main border border-border-main flex items-center justify-center mb-4 text-accent">
           {isPending ? <Clock className="w-5 h-5" strokeWidth={1.75} /> : <ShieldAlert className="w-5 h-5" strokeWidth={1.75} />}
         </div>

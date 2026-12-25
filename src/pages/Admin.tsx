@@ -1523,7 +1523,7 @@ const handleEditCompany = async (company: any) => {
                    initial={{ opacity: 0, scale: 0.9 }}
                    animate={{ opacity: 1, scale: 1 }}
                    transition={{ delay: i * 0.1 }}
-                   className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-sm hover:shadow-md transition-all group"
+                   className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-card hover:shadow-raised transition-all group"
                  >
                     <div className="flex items-center justify-between mb-4">
                        <div className={`p-3 rounded-2xl ${stat.bg} ${stat.color} group-hover:scale-110 transition-transform`}>
@@ -1539,7 +1539,7 @@ const handleEditCompany = async (company: any) => {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                {/* Growth Chart */}
-               <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-sm overflow-hidden">
+               <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-card overflow-hidden">
                   <div className="flex items-center justify-between mb-8">
                      <div>
                         <h3 className="font-display text-xl text-text-heading flex items-center gap-2">
@@ -1586,7 +1586,7 @@ const handleEditCompany = async (company: any) => {
                </div>
 
                {/* Distribution Chart */}
-               <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-sm overflow-hidden">
+               <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-card overflow-hidden">
                   <div className="flex items-center justify-between mb-8">
                      <div>
                         <h3 className="font-display text-xl text-text-heading flex items-center gap-2">
@@ -1665,7 +1665,7 @@ const handleEditCompany = async (company: any) => {
                </div>
 
                {/* Recent Highlights Table */}
-               <div className="md:col-span-2 bg-bg-card p-8 rounded-2xl border border-border-main shadow-sm">
+               <div className="md:col-span-2 bg-bg-card p-8 rounded-2xl border border-border-main shadow-card">
                   <div className="flex items-center justify-between mb-6">
                      <h3 className="font-display text-xl text-text-heading flex items-center gap-2">
                         <Activity className="w-5 h-5 text-accent" /> Platform Velocity
@@ -1680,7 +1680,7 @@ const handleEditCompany = async (company: any) => {
                      ].map((item, i) => (
                        <div key={i} className="flex items-center justify-between p-4 bg-bg-main rounded-2xl group hover:bg-accent/10/50 transition-all">
                           <div className="flex items-center gap-4">
-                             <div className="w-10 h-10 bg-bg-card rounded-xl shadow-sm flex items-center justify-center text-text-body/55 group-hover:text-primary transition-colors">
+                             <div className="w-10 h-10 bg-bg-card rounded-xl shadow-card flex items-center justify-center text-text-body/55 group-hover:text-primary transition-colors">
                                 <item.icon className="w-5 h-5" />
                              </div>
                              <div>
@@ -1701,7 +1701,7 @@ const handleEditCompany = async (company: any) => {
 
         {activeTab === "resumes" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="resumes" className="space-y-8">
-             <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-sm">
+             <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-card">
                 <div className="flex flex-col md:flex-row md:items-end gap-6 mb-8">
                    <div className="flex-1 space-y-4">
                          <h2 className="font-display text-2xl text-text-heading flex items-center gap-2">
@@ -1833,7 +1833,7 @@ const handleEditCompany = async (company: any) => {
             <CompanyDataTools />
             <TwiSeedTool />
             {/* Category Manager */}
-            <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-sm">
+            <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-card">
               <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
                 <h2 className="font-display text-2xl text-text-heading flex items-center gap-2">
                   <Layout className="w-5 h-5 text-accent" /> Global Category Manager
@@ -1923,7 +1923,7 @@ const handleEditCompany = async (company: any) => {
             </div>
 
             {/* Company Creator */}
-            <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-sm">
+            <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-card">
               <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
                 <h2 className="font-display text-2xl text-text-heading flex items-center gap-2">
                   <Building2 className="w-5 h-5 text-accent" /> {editingCompanyId ? "Edit Company" : "Register New Company"}
@@ -2633,7 +2633,7 @@ const handleEditCompany = async (company: any) => {
               </div>
 
             {/* Claims Queue */}
-            <div className="bg-bg-card border border-border-main rounded-2xl overflow-hidden shadow-sm">
+            <div className="bg-bg-card border border-border-main rounded-2xl overflow-hidden shadow-card">
               <div className="p-6 bg-bg-main border-b border-border-main flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-medium text-text-heading flex items-center gap-2">
@@ -2724,7 +2724,7 @@ const handleEditCompany = async (company: any) => {
                     className={`break-inside-avoid mb-6 rounded-2xl border transition-all group overflow-hidden relative ${
                       company.isFeatured 
                         ? "bg-gradient-to-br from-indigo-600 to-violet-700 text-white border-transparent shadow-md shadow-indigo-200" 
-                        : "bg-bg-card border-border-main hover:shadow-sm text-text-heading"
+                        : "bg-bg-card border-border-main hover:shadow-raised text-text-heading"
                     }`}
                   >
                     <div className="p-6">
@@ -2836,7 +2836,7 @@ const handleEditCompany = async (company: any) => {
                           <Link 
                             to={`/business/${company.id}`}
                             className={`p-2 rounded-xl transition-all ${
-                              company.isFeatured ? "bg-bg-card text-accent hover:scale-105 shadow-sm shadow-indigo-900/40" : "bg-primary text-white hover:bg-indigo-600"
+                              company.isFeatured ? "bg-bg-card text-accent hover:scale-105 shadow-card shadow-indigo-900/40" : "bg-primary text-white hover:bg-indigo-600"
                             }`}
                           >
                              <ChevronRight className="w-4 h-4" />
@@ -2860,7 +2860,7 @@ const handleEditCompany = async (company: any) => {
 
         {activeTab === "moderation" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="moderation" className="space-y-6">
-            <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-sm flex items-center justify-between">
+            <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-card flex items-center justify-between">
               <div>
                 <h2 className="font-display text-2xl text-text-heading flex items-center gap-2">
                   <Shield className="w-5 h-5 text-rust" /> Moderation Queue
@@ -2873,7 +2873,7 @@ const handleEditCompany = async (company: any) => {
               </div>
             </div>
 
-            <div className="bg-bg-card border border-border-main rounded-2xl overflow-hidden shadow-sm overflow-x-auto">
+            <div className="bg-bg-card border border-border-main rounded-2xl overflow-hidden shadow-card overflow-x-auto">
               <table className="w-full text-left text-sm whitespace-nowrap">
                 <thead className="bg-bg-main eyebrow tabular text-text-body/55">
                   <tr>
@@ -2998,7 +2998,7 @@ const handleEditCompany = async (company: any) => {
 
         {activeTab === "theme" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="theme" className="max-w-4xl mx-auto">
-            <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-sm overflow-hidden relative">
+            <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-card overflow-hidden relative">
               <h2 className="text-2xl font-medium text-text-heading mb-8 flex items-center gap-3">
                 <Palette className="w-6 h-6 text-accent" /> Visual Identity
               </h2>
@@ -3012,7 +3012,7 @@ const handleEditCompany = async (company: any) => {
                     </div>
                     
                     <div className="flex items-center gap-6 p-6 bg-bg-main border border-border-main rounded-2xl mb-4 group transition-all hover:bg-bg-main/50 relative overflow-hidden">
-                       <div className="w-16 h-16 bg-bg-card border border-border-main rounded-2xl flex items-center justify-center p-2 shadow-sm overflow-hidden relative z-10 group/logo">
+                       <div className="w-16 h-16 bg-bg-card border border-border-main rounded-2xl flex items-center justify-center p-2 shadow-card overflow-hidden relative z-10 group/logo">
                          {isLogoUploading ? (
                            <Loader2 className="w-6 h-6 animate-spin text-primary" />
                          ) : themeData.logoUrl ? (
@@ -3146,7 +3146,7 @@ const handleEditCompany = async (company: any) => {
 
                   <div className="p-6 bg-bg-main rounded-2xl border border-border-main">
                     <p className="eyebrow tabular text-text-body/55 mb-4 text-center">Identity Signature Preview</p>
-                    <div className="bg-bg-card border border-border-main rounded-2xl p-6 flex items-center justify-center gap-4 shadow-sm mb-6">
+                    <div className="bg-bg-card border border-border-main rounded-2xl p-6 flex items-center justify-center gap-4 shadow-card mb-6">
                        {themeData.displayMode !== 'text_only' && (
                          <div className={`rounded-2xl flex items-center justify-center transition-all shrink-0 overflow-hidden ${themeData.logoUrl ? "h-12 min-w-[48px] px-1 shadow-sm border border-slate-50" : "w-10 h-10 bg-primary shadow-lg"}`}>
                             {themeData.logoUrl ? (
@@ -3219,7 +3219,7 @@ const handleEditCompany = async (company: any) => {
         {activeTab === "news" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="news" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-1 space-y-6">
-              <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-sm">
+              <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-card">
                 <h2 className="font-bold text-text-heading mb-4 flex items-center gap-2">Curate News</h2>
                 <div className="space-y-4">
                   <div className="relative">
@@ -3253,7 +3253,7 @@ const handleEditCompany = async (company: any) => {
                 </div>
               </div>
             </div>
-            <div className="lg:col-span-2 bg-bg-card border border-border-main rounded-2xl overflow-hidden shadow-sm">
+            <div className="lg:col-span-2 bg-bg-card border border-border-main rounded-2xl overflow-hidden shadow-card">
                <div className="p-4 bg-bg-main border-b border-border-main text-xs text-text-body/55">Curated Stream</div>
                <div className="divide-y divide-border-main">
                   {recentNews.map(item => (
@@ -3293,7 +3293,7 @@ const handleEditCompany = async (company: any) => {
         {activeTab === "forums" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="forums" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-1">
-              <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-sm space-y-4">
+              <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-card space-y-4">
                 <h2 className="font-bold text-text-heading mb-4">Start Forum Topic</h2>
                 <input placeholder="Topic Title" value={forumTitle} onChange={(e) => setForumTitle(e.target.value)} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm" />
                 <label className="eyebrow tabular text-text-body/55 block mb-1">Categories</label>
@@ -3309,7 +3309,7 @@ const handleEditCompany = async (company: any) => {
                 <button onClick={handleCreateForum} className="w-full bg-primary text-white py-3 rounded-xl hover:brightness-110 shadow-lg">Activate Topic</button>
               </div>
             </div>
-            <div className="lg:col-span-2 bg-bg-card border border-border-main rounded-2xl overflow-hidden shadow-sm divide-y divide-border-main">
+            <div className="lg:col-span-2 bg-bg-card border border-border-main rounded-2xl overflow-hidden shadow-card divide-y divide-border-main">
               {forumTopics.map(topic => (
                 <div key={topic.id} className="p-4 flex items-center justify-between">
                   <div>
@@ -3338,7 +3338,7 @@ const handleEditCompany = async (company: any) => {
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="events" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-1">
               <EventSeedTool />
-              <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-sm space-y-4">
+              <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-card space-y-4">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="font-bold text-text-heading">{editingEventId ? "Edit Event" : "Post Official Event"}</h2>
                   {editingEventId && (
@@ -3391,7 +3391,7 @@ const handleEditCompany = async (company: any) => {
                     <input placeholder="Location (City, Country or Virtual)" value={eventData.location} onChange={(e) => setEventData({...eventData, location: e.target.value})} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm" />
                     
                     <div className="flex items-center gap-4 p-4 bg-bg-main border border-border-main rounded-xl group transition-all hover:bg-bg-main/50 relative overflow-hidden">
-                       <div className="w-16 h-12 bg-bg-card border border-border-main rounded-lg flex items-center justify-center shadow-sm overflow-hidden relative z-10 group/img">
+                       <div className="w-16 h-12 bg-bg-card border border-border-main rounded-lg flex items-center justify-center shadow-card overflow-hidden relative z-10 group/img">
                          {isEventUploading ? (
                            <Loader2 className="w-5 h-5 animate-spin text-primary" />
                          ) : eventData.imageUrl ? (
@@ -3424,7 +3424,7 @@ const handleEditCompany = async (company: any) => {
                     </div>
 
                     <div className="flex items-center gap-4 p-4 bg-bg-main border border-border-main rounded-xl relative overflow-hidden">
-                       <div className="w-16 h-16 bg-white border border-border-main rounded-lg flex items-center justify-center shadow-sm overflow-hidden relative group/logo shrink-0">
+                       <div className="w-16 h-16 bg-white border border-border-main rounded-lg flex items-center justify-center shadow-card overflow-hidden relative group/logo shrink-0">
                          {isEventLogoUploading ? (
                            <Loader2 className="w-5 h-5 animate-spin text-primary" />
                          ) : eventData.logoUrl ? (
@@ -3486,7 +3486,7 @@ const handleEditCompany = async (company: any) => {
               </div>
             </div>
             <div className="lg:col-span-2 space-y-4">
-              <div className="bg-bg-card border border-border-main rounded-2xl overflow-hidden shadow-sm divide-y divide-border-main">
+              <div className="bg-bg-card border border-border-main rounded-2xl overflow-hidden shadow-card divide-y divide-border-main">
                 {events.map(event => (
                   <div key={event.id} className="p-4 flex items-center justify-between hover:bg-bg-main transition-colors">
                     <div className="flex items-center gap-4">
@@ -3540,7 +3540,7 @@ const handleEditCompany = async (company: any) => {
         {activeTab === "surveys" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="surveys" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-1">
-              <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-sm space-y-4">
+              <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-card space-y-4">
                 <h2 className="font-bold text-text-heading mb-4">Create Pulse Check</h2>
                 <input placeholder="Pulse Question" value={surveyQuestion} onChange={(e) => setSurveyQuestion(e.target.value)} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm" />
                 <div className="space-y-2">
@@ -3566,7 +3566,7 @@ const handleEditCompany = async (company: any) => {
                 <button onClick={handleCreateSurvey} className="w-full bg-primary text-white py-3 rounded-xl hover:brightness-110 shadow-lg">Initiate Survey</button>
               </div>
             </div>
-            <div className="lg:col-span-2 bg-bg-card border border-border-main rounded-2xl overflow-hidden shadow-sm divide-y divide-border-main">
+            <div className="lg:col-span-2 bg-bg-card border border-border-main rounded-2xl overflow-hidden shadow-card divide-y divide-border-main">
                {surveys.map(survey => (
                  <div key={survey.id} className="p-6 transition-all hover:bg-bg-main/50">
                    <div className="flex items-start justify-between mb-4">
@@ -3623,7 +3623,7 @@ const handleEditCompany = async (company: any) => {
 
         {activeTab === "members" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="members" className="space-y-6">
-            <div className="bg-bg-card p-4 rounded-2xl border border-border-main shadow-sm flex items-center gap-4">
+            <div className="bg-bg-card p-4 rounded-2xl border border-border-main shadow-card flex items-center gap-4">
                <div className="relative flex-1">
                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/55" />
                  <input 
@@ -3648,7 +3648,7 @@ const handleEditCompany = async (company: any) => {
                </div>
             </div>
 
-            <div className="bg-bg-card border border-border-main rounded-2xl overflow-hidden shadow-sm divide-y divide-border-main overflow-x-auto">
+            <div className="bg-bg-card border border-border-main rounded-2xl overflow-hidden shadow-card divide-y divide-border-main overflow-x-auto">
                <table className="w-full text-left text-sm whitespace-nowrap">
                   <thead className="bg-bg-main eyebrow tabular text-text-body/55">
                     <tr>
@@ -3840,7 +3840,7 @@ const handleEditCompany = async (company: any) => {
         )}
         {activeTab === "groups" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="groups" className="space-y-8">
-            <div className="bg-bg-card rounded-2xl border border-border-main shadow-sm overflow-hidden">
+            <div className="bg-bg-card rounded-2xl border border-border-main shadow-card overflow-hidden">
                <div className="p-8 border-b border-border-main flex items-center justify-between">
                   <div>
                     <h2 className="text-2xl font-medium text-text-heading uppercase">Community Moderator</h2>
@@ -4200,7 +4200,7 @@ const handleEditCompany = async (company: any) => {
                     initial={{ opacity: 0, scale: 0.96, y: 12 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96, y: 12 }}
-                    className="bg-bg-card border border-border-main rounded-2xl shadow-2xl w-full max-w-md relative z-10 overflow-hidden"
+                    className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-md relative z-10 overflow-hidden"
                   >
                     <div className="p-6 border-b border-border-main">
                       <p className="eyebrow tabular text-accent mb-1">CONFIRM MATCH</p>
@@ -4440,7 +4440,7 @@ const handleEditCompany = async (company: any) => {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-md bg-bg-card rounded-2xl shadow-md overflow-hidden border border-border-main"
+              className="relative w-full max-w-md bg-bg-card rounded-2xl shadow-card overflow-hidden border border-border-main"
             >
                <div className="p-8 pb-4 text-center">
                   <div className="w-16 h-16 bg-rust/5 text-rust rounded-2xl flex items-center justify-center mx-auto mb-6">

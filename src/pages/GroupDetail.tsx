@@ -502,11 +502,11 @@ export default function GroupDetail() {
 
       {/* IDENTITY CARD — overlaps hero */}
       <div className="page-frame -mt-16 md:-mt-20 relative z-10">
-        <div className="bg-bg-card border border-border-main rounded-2xl p-5 md:p-7 shadow-xl">
+        <div className="bg-bg-card border border-border-main rounded-2xl p-5 md:p-7 shadow-card">
           <div className="flex flex-col md:flex-row md:items-end gap-5 md:gap-7">
             {/* Icon */}
             <div className="relative shrink-0 -mt-14 md:-mt-12">
-              <div className="w-24 h-24 md:w-28 md:h-28 bg-bg-main rounded-2xl border border-border-main p-3 flex items-center justify-center overflow-hidden shadow-lg">
+              <div className="w-24 h-24 md:w-28 md:h-28 bg-bg-main rounded-2xl border border-border-main p-3 flex items-center justify-center overflow-hidden shadow-card">
                 {group.iconUrl ? (
                   <img src={group.iconUrl} className="max-w-full max-h-full object-contain" alt={group.name} />
                 ) : (
@@ -517,7 +517,7 @@ export default function GroupDetail() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("settings")}
-                  className="absolute -bottom-2 -right-2 w-9 h-9 bg-text-heading text-bg-card rounded-xl flex items-center justify-center shadow-lg hover:scale-105 transition-transform"
+                  className="absolute -bottom-2 -right-2 w-9 h-9 bg-text-heading text-bg-card rounded-xl flex items-center justify-center shadow-raised hover:scale-105 transition-transform"
                   title="Edit icon"
                 >
                   <Camera className="w-4 h-4" strokeWidth={1.75} />
@@ -971,7 +971,7 @@ export default function GroupDetail() {
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="bg-bg-card border border-border-main rounded-2xl shadow-2xl w-full max-w-md relative z-10 overflow-hidden"
+              className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-md relative z-10 overflow-hidden"
             >
               <form onSubmit={handleReport}>
                 <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
@@ -1022,7 +1022,7 @@ export default function GroupDetail() {
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="bg-bg-card border border-border-main rounded-2xl shadow-2xl w-full max-w-md relative z-10 overflow-hidden"
+              className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-md relative z-10 overflow-hidden"
             >
               <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
                 <div>
@@ -1229,7 +1229,7 @@ function MemberCard({ uid, role, groupId, isCurrentUserAdmin }: { uid: string; r
           className="w-20 h-20 rounded-xl border border-border-main object-cover shadow-md transition-transform group-hover:scale-105"
           alt=""
         />
-        <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-bg-card border-2 border-bg-card flex items-center justify-center shadow-md">
+        <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-bg-card border-2 border-bg-card flex items-center justify-center shadow-card">
           {role === "creator" ? (
             <ShieldCheck className="w-4 h-4 text-accent" strokeWidth={2} />
           ) : role === "admin" ? (
