@@ -12,6 +12,7 @@
 import { PageHeader } from "../components/PageHeader";
 import { cloudinaryUrl } from "../lib/cloudinary";
 import { useCollection, createDocument, removeDocument } from "../hooks/useFirestore";
+import { useCategories } from "../hooks/useCachedCollection";
 import { useAuth } from "../App";
 import { usePageCopy } from "../lib/pageCopy";
 import { orderBy, where, serverTimestamp } from "firebase/firestore";
@@ -99,6 +100,7 @@ export default function Events() {
 
   const handleCreateEvent = async () => {
     if (!newEvent.title.trim() || !newEvent.date) return;
+    if (!isAdmin && !newEvent.companyId) { toast("Choose the company this event is from."); return; }
 
     if (newEvent.endDate && newEvent.endDate < newEvent.date) {
       toast("End date cannot be earlier than the start date.");
@@ -157,7 +159,7 @@ export default function Events() {
 
   const { data: events, loading } = useCollection<any>("events", [orderBy("date", "asc")]);
   const { data: userReminders } = useCollection<any>("event_reminders", [where("userUid", "==", user?.uid || "")]);
-  const { data: categories } = useCollection<any>("company_categories");
+  const { data: categories } = useCategories();
   const { data: allAttendees } = useCollection<any>("event_attendees");
 
   const isAttending = (eventId: string) => {

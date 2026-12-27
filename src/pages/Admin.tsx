@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { SafeImage } from "../components/SafeImage";
 import { CompanyDataTools } from "../components/CompanyDataTools";
 import { TwiSeedTool } from "../components/TwiSeedTool";
@@ -42,10 +42,11 @@ import {
   LayoutDashboard,
   ImagePlus,
 } from "lucide-react";
-import axios from "axios";
+import { notify, previewLink } from "../lib/actions";
+import { SecurityUpgradeTool } from "../components/SecurityUpgradeTool";
 import { createDocument, useCollection, removeDocument, updateDocument, setDocument } from "../hooks/useFirestore";
 import { useAuth } from "../App";
-import { orderBy, serverTimestamp, doc, getDoc, getDocs, collection, setDoc, deleteDoc, deleteField } from "firebase/firestore";
+import { orderBy, serverTimestamp, doc, getDoc, getDocFromServer, getDocs, collection, setDoc, deleteDoc, deleteField } from "firebase/firestore";
 import { db, auth } from "../firebase";
 import { format, subDays, isWithinInterval, startOfDay, endOfDay } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
@@ -75,15 +76,15 @@ import { uploadImage } from "../lib/uploadImage";
 import { scoreMatch, DEFAULT_WEIGHTS, MatchWeights } from "../lib/matchScore";
 import { TAXONOMY_SEED } from "../lib/taxonomySeed";
 import { CATEGORY_SEED } from "../lib/categorySeed";
-import { COMPANY_SEED } from "../lib/companySeed";
-import { LOCATION_SEED } from "../lib/locationSeed";
-import { stableLocationDocId, tbIdFromUrl, resolveTbId, tbUrl } from "../lib/tbLocationId";
+import { stableLocationDocId } from "../lib/tbLocationId";
 import { COMPANY_TYPES, RELATIONSHIPS, LOCATION_TYPES, LOCATION_ROLES, locationTypeLabel, normaliseLocationType, companyCountry, companyDescription, companyLinkedin, listToText, textToList, slugify as slugifyName, SLUG_RE } from "../lib/companyFields";
 import { Layers } from "lucide-react";
 import { FeatureToggle } from "../components/FeatureToggle";
 import { toast, confirmDialog, noticeDialog } from "../lib/dialogs";
 import { byRecentlyUpdated, timeOf } from "../lib/companyIndex";
 import { CompanyExport } from "../components/CompanyExport";
+import { SearchIndexTool } from "../components/SearchIndexTool";
+import { syncSearch } from "../lib/search";
 
 // The Active Directory shows this many companies until the filter is used.
 const DIRECTORY_PREVIEW = 50;
@@ -253,9 +254,6 @@ export default function Admin() {
   const [isSeedingTax, setIsSeedingTax] = useState(false);
   const [isSeedingCats, setIsSeedingCats] = useState(false);
   const [seedCatsProgress, setSeedCatsProgress] = useState("");
-  const [isSeedingCompanies, setIsSeedingCompanies] = useState(false);
-  const [isSeedingLocations, setIsSeedingLocations] = useState(false);
-  const [isMigratingLocations, setIsMigratingLocations] = useState(false);
   const [eventData, setEventData] = useState({ 
     title:"", 
     date:"", 
@@ -281,7 +279,13 @@ export default function Admin() {
   const { data: surveys, loading: loadingSurveys } = useCollection<any>("surveys", [orderBy("createdAt", "desc")], activeTab === "analytics" || activeTab === "surveys");
 
   // Members State
-  const { data: members, loading: loadingMembers } = useCollection<any>("users", [orderBy("createdAt", "desc")], activeTab === "analytics" || activeTab === "members" || activeTab === "jobs");
+  const { data: memberProfiles, loading: loadingMembers } = useCollection<any>("users", [orderBy("createdAt", "desc")], activeTab === "analytics" || activeTab === "members" || activeTab === "jobs");
+  // Emails are in the admin-only part of each account.
+  const { data: memberPrivate } = useCollection<any>("user_private", [], activeTab === "members");
+  const members = useMemo(() => {
+    const email = new Map(memberPrivate.map((p: any) => [p.id, p.email]));
+    return memberProfiles.map((m: any) => ({ ...m, email: email.get(m.id) || m.email || "" }));
+  }, [memberProfiles, memberPrivate]);
   const [searchMember, setSearchMember] = useState("");
   const [roleFilter, setRoleFilter] = useState<"all" | Role>("all");
 
@@ -360,11 +364,10 @@ export default function Admin() {
     setError("");
     setPreview(null);
     try {
-      const response = await axios.post("/api/metadata", { url });
-      setPreview(response.data);
+      setPreview(await previewLink(url));
     } catch (err: any) {
-      setError(err.response?.data?.error ||"Failed. Please enter manually.");
-      setPreview({ url, title:"", description:"", image:"", source: new URL(url).hostname });
+      setError(err?.message || "Could not read that page. Enter the details yourself.");
+      setPreview({ url, title:"", description:"", image:"", source: URL.canParse(url) ? new URL(url).hostname : "" });
     } finally {
       setExtracting(false);
     }
@@ -546,275 +549,6 @@ export default function Admin() {
     m.email?.toLowerCase().includes(searchMember.toLowerCase()) ||
     m.jobTitle?.toLowerCase().includes(searchMember.toLowerCase()))
   );
-
-  const handleSeedLocations = async () => {
-    const slugs = Object.keys(LOCATION_SEED);
-    const total = Object.values(LOCATION_SEED).reduce((n, a) => n + a.length, 0);
-    if (!await confirmDialog(
-      `Seed locations for ${slugs.length} compan${slugs.length === 1 ? "y" : "ies"} (${total} locations)?\n\n` +
-      `Locations now live as their own documents under companies/{slug}/locations/{id} ` +
-      `(see docs/LOCATION_CLAIMING_DRAFT.md), not as an array field. This writes/updates the ` +
-      `descriptive fields (name, city, googlePlaceId, etc.) for each listed location. Ownership ` +
-      `fields (ownerUid/ownerSource/assignedBy/assignedAt) are set to null only on first creation — ` +
-      `re-running never touches them on locations that already exist, so delegated or claimed ` +
-      `locations are safe to reseed. Companies not listed here are untouched. Run the company seed first.`
-    )) return;
-    setIsSeedingLocations(true);
-    try {
-      let done = 0;
-      let created = 0;
-      let updated = 0;
-      const failures: { slug: string; location: string; reason: string }[] = [];
-      // Same slugify used elsewhere in this file, for deterministic per-location
-      // doc ids: stable across re-runs (so reseeding updates in place rather
-      // than creating duplicates), but scoped to this one company's own
-      // subcollection so it only needs to be unique among that company's
-      // locations, not globally.
-      const slugify = (s: string) => s.normalize("NFKD").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase();
-
-      for (const slug of slugs) {
-        const companyRef = doc(db, "companies", slug);
-        const companySnap = await getDoc(companyRef);
-        if (!companySnap.exists()) {
-          failures.push({ slug, location: "(all)", reason: "company not found — run the company seed first" });
-          continue;
-        }
-        const seedLocations = LOCATION_SEED[slug];
-        const seenIds = new Set<string>();
-        const stableIds = new Set<string>();
-        for (let i = 0; i < seedLocations.length; i++) {
-          const loc = seedLocations[i];
-          // Legacy id, computed exactly as before for EVERY entry (so locations
-          // without a TankBazaar id keep their existing ids unchanged).
-          let legacyId = slugify(loc.type || loc.name || `location-${i}`);
-          if (seenIds.has(legacyId)) legacyId = `${legacyId}-${i}`; // disambiguate same-type siblings, e.g. two "plant" entries
-          seenIds.add(legacyId);
-          // TankBazaar-sourced locations get a stable id (tb-<TB facility id>),
-          // independent of array position and type.
-          const stableId = stableLocationDocId(loc.externalUrl);
-          if (stableId && stableIds.has(stableId)) console.warn("Duplicate TankBazaar id in seed for", slug, loc.name, stableId);
-          if (stableId) stableIds.add(stableId);
-          const locId = stableId || legacyId;
-          const locRef = doc(db, "companies", slug, "locations", locId);
-          try {
-            const locSnap = await getDoc(locRef);
-            const descriptiveFields = {
-              name: loc.name, type: loc.type, city: loc.city, country: loc.country,
-              externalUrl: loc.externalUrl, facilityClass: loc.facilityClass,
-              processType: loc.processType, primaryClass: loc.primaryClass,
-              googlePlaceId: loc.googlePlaceId,
-            };
-            if (!locSnap.exists()) {
-              await setDoc(locRef, {
-                ...descriptiveFields,
-                ownerUid: null, ownerSource: null, assignedBy: null, assignedAt: null,
-                createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-              });
-              created++;
-            } else {
-              // Merge only the descriptive fields — never touch ownership
-              // state on an already-existing location (see confirm() text).
-              await setDoc(locRef, { ...descriptiveFields, updatedAt: serverTimestamp() }, { merge: true });
-              updated++;
-            }
-            done++;
-          } catch (err: any) {
-            failures.push({ slug, location: loc.name || locId, reason: err?.code ? `${err.code}: ${err.message}` : (err?.message || String(err)) });
-          }
-        }
-      }
-      if (failures.length > 0) {
-        console.error("Location seed failures:", failures);
-      }
-      toast(
-        `Seeded locations: ${done} of ${total} (${created} created, ${updated} updated).` +
-        (failures.length > 0
-          ? `\n\n${failures.length} failed:\n` + failures.slice(0, 10).map(f => `${f.slug} / ${f.location}: ${f.reason}`).join("\n") +
-            (failures.length > 10 ? `\n…and ${failures.length - 10} more (see console)` : "")
-          : "")
-      );
-    } catch (err: any) {
-      console.error("Location seed failed:", err);
-      toast(`Location seeding failed: ${err?.message || "Unknown error"}`);
-    } finally {
-      setIsSeedingLocations(false);
-    }
-  };
-
-  // One-off: move existing location documents from the legacy type-based ids
-  // to the stable `tb-<TB facility id>` ids, BEFORE running "Seed locations"
-  // with the new id rule. Safe to re-run (idempotent). Dry run writes nothing.
-  //  - A document is matched by its externalUrl (#terminal-N); N is first run
-  //    through TB_ID_REDIRECTS so merged TankBazaar records land on the survivor.
-  //  - Several documents that resolve to one id (duplicates) are merged into one:
-  //    ownership fields are carried over from whichever document has them; if two
-  //    documents carry DIFFERENT owners the group is skipped and reported.
-  //  - Documents with no TankBazaar id are left exactly as they are.
-  //  - Documents whose TankBazaar id is not in the seed are reported, never deleted.
-  //  - Apply mode first downloads a JSON backup of every location document.
-  const handleMigrateLocationIds = async (dryRun: boolean) => {
-    if (!await confirmDialog(
-      (dryRun ? "DRY RUN: " : "APPLY: ") +
-      "migrate location document ids to tb-<TankBazaar id> for every company?\n\n" +
-      (dryRun ? "Nothing is written; a report is shown." : "A JSON backup of all location documents downloads first, then documents are rewritten and the old ids deleted.")
-    )) return;
-    setIsMigratingLocations(true);
-    try {
-      const ownerKeys = ["ownerUid", "ownerSource", "assignedBy", "assignedAt"];
-      const toJson = (_k: string, v: any) => (v && typeof v.toDate === "function" ? v.toDate().toISOString() : v);
-      const companies = await getDocs(collection(db, "companies"));
-      const plan: { slug: string; target: string; from: string[]; action: string }[] = [];
-      const conflicts: string[] = [];
-      const orphans: string[] = [];
-      const backup: Record<string, any[]> = {};
-      let moved = 0, merged = 0, untouched = 0, noTb = 0, deletes = 0;
-      const work: (() => Promise<void>)[] = [];
-
-      for (const c of companies.docs) {
-        const slug = c.id;
-        const snap = await getDocs(collection(db, "companies", slug, "locations"));
-        if (snap.empty) continue;
-        backup[slug] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const expected = new Set<string>(
-          (LOCATION_SEED[slug] || []).map(l => stableLocationDocId(l.externalUrl)).filter(Boolean) as string[]
-        );
-        const groups = new Map<string, any[]>();
-        for (const d of snap.docs) {
-          const data: any = d.data();
-          const n = tbIdFromUrl(data.externalUrl);
-          if (n === null) { noTb++; continue; }
-          const target = `tb-${resolveTbId(n)}`;
-          if (!groups.has(target)) groups.set(target, []);
-          groups.get(target)!.push({ id: d.id, data });
-        }
-        for (const [target, docs] of groups) {
-          if (LOCATION_SEED[slug] && !expected.has(target)) orphans.push(`${slug} / ${target} (${docs.map(x => x.data.name).join(" | ")})`);
-          const owners = new Set(docs.map(x => x.data.ownerUid).filter(Boolean));
-          if (owners.size > 1) { conflicts.push(`${slug} / ${target}: different owners ${[...owners].join(", ")}`); continue; }
-          if (docs.length === 1 && docs[0].id === target) { untouched++; continue; }
-          const winner = docs.find(x => x.id === target) || docs.find(x => x.data.ownerUid) || docs[0];
-          const out: any = { ...winner.data };
-          for (const k of ownerKeys) {
-            if (out[k] == null) { const src = docs.find(x => x.data[k] != null); if (src) out[k] = src.data[k]; }
-          }
-          out.externalUrl = tbUrl(resolveTbId(tbIdFromUrl(winner.data.externalUrl)!));
-          const stale = docs.filter(x => x.id !== target);
-          plan.push({ slug, target, from: docs.map(x => x.id), action: docs.length > 1 ? "merge" : "move" });
-          if (docs.length > 1) merged++; else moved++;
-          deletes += stale.length;
-          work.push(async () => {
-            await setDoc(doc(db, "companies", slug, "locations", target), out);
-            for (const x of stale) await deleteDoc(doc(db, "companies", slug, "locations", x.id));
-          });
-        }
-      }
-
-      const report =
-        `${dryRun ? "Dry run" : "Migration"}: ${moved} moved, ${merged} merged duplicates, ${untouched} already on a stable id, ` +
-        `${noTb} without a TankBazaar id (left alone), ${deletes} old documents to delete.` +
-        (conflicts.length ? `\n\nSKIPPED, different owners (${conflicts.length}):\n` + conflicts.slice(0, 10).join("\n") : "") +
-        (orphans.length ? `\n\nNot in the current seed (${orphans.length}, not deleted):\n` + orphans.slice(0, 10).join("\n") : "");
-      console.log("Location id migration plan", plan, { conflicts, orphans });
-
-      if (dryRun) { toast(report + "\n\n(Full plan in the browser console.)"); return; }
-
-      const blob = new Blob([JSON.stringify(backup, toJson, 1)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `tankonomics-locations-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      let done = 0;
-      const failures: string[] = [];
-      for (const w of work) {
-        try { await w(); done++; } catch (err: any) { failures.push(err?.message || String(err)); }
-      }
-      toast(report + `\n\nApplied ${done} of ${work.length} groups.` + (failures.length ? `\n${failures.length} failed: ${failures.slice(0, 5).join("; ")}` : "") + "\n\nNow run Seed locations.");
-    } catch (err: any) {
-      console.error("Location id migration failed:", err);
-      toast(`Migration failed: ${err?.message || "Unknown error"}`);
-    } finally {
-      setIsMigratingLocations(false);
-    }
-  };
-
-  const handleSeedCompanies = async () => {
-    if (!await confirmDialog(
-      `Seed the ${COMPANY_SEED.length} launch companies?\n\n` +
-      `Each is written with its slug as the document id (the shared cross-app identity key). ` +
-      `Safe to re-run — existing companies are updated in place, and their locations, ` +
-      `products, and claim status are preserved.`
-    )) return;
-    setIsSeedingCompanies(true);
-    try {
-      let created = 0, updated = 0;
-      const failures: { id: string; reason: string }[] = [];
-      for (const c of COMPANY_SEED) {
-        try {
-          const ref = doc(db, "companies", c.id);
-          // Content fields only. locations/products are intentionally omitted so a
-          // re-run never clobbers sites added later; categoryId mirrors categoryIds[0]
-          // for legacy list/profile readers.
-          //
-          // logo/heroImage get the SAME treatment as locations, for the same reason:
-          // both can now be set independently of this seed — via the single-company
-          // edit form's upload, or the batch logo uploader — and most seed entries
-          // have logo/heroImage as an empty string rather than a real URL. Including
-          // an empty string here unconditionally would merge-overwrite a real,
-          // separately-uploaded logo back to blank on every re-run. Only include the
-          // field when the seed source actually has something to say about it.
-          const content: any = {
-            name: c.name, slug: c.slug, description: c.description, aboutUs: c.aboutUs,
-            address: c.address, website: c.website,
-            ...(c.logo ? { logo: c.logo } : {}),
-            ...(c.heroImage ? { heroImage: c.heroImage } : {}),
-            // LinkedIn is the only company social link.
-            socialLinks: { linkedin: c.linkedin },
-            categoryIds: c.categoryIds, categoryId: c.categoryIds[0] ?? "",
-            allCategoryIds: getAncestorAndSelfIds(c.categoryIds),
-            externalDirectoryUrl: c.externalDirectoryUrl || "",
-            externalDirectoryName: c.externalDirectoryName || "",
-            subCategoryId: "", tier3CategoryId: "", isFeatured: c.isFeatured,
-            updatedAt: serverTimestamp(),
-          };
-          const snap = await getDoc(ref);
-          if (snap.exists()) {
-            // Existing company: merge (preserves locations/products/claim) and clear the
-            // retired Twitter/Facebook/Instagram keys. deleteField() is only allowed in a
-            // merge, never when creating a new document.
-            await setDoc(ref, {
-              ...content,
-              socialLinks: { ...content.socialLinks, twitter: deleteField(), facebook: deleteField(), instagram: deleteField() },
-            }, { merge: true });
-            updated++;
-          } else {
-            await setDoc(ref, { ...content, isClaimed: false, ownerUid: "", createdAt: serverTimestamp() });
-            created++;
-          }
-        } catch (err: any) {
-          // Record and CONTINUE — stopping after a handful of failures (the
-          // previous behavior) silently truncates the run and hides which
-          // records never got processed. Same fix already applied to
-          // TankWorldIndia's seeder for the identical reason.
-          failures.push({ id: c.id, reason: err?.code ? `${err.code}: ${err.message}` : (err?.message || String(err)) });
-        }
-      }
-      if (failures.length > 0) {
-        console.error("Company seed failures:", failures);
-      }
-      toast(
-        `Seeded companies — ${created} created, ${updated} updated (of ${COMPANY_SEED.length}).` +
-        (failures.length > 0
-          ? `\n\n${failures.length} failed:\n` + failures.slice(0, 10).map(f => `${f.id}: ${f.reason}`).join("\n") +
-            (failures.length > 10 ? `\n…and ${failures.length - 10} more (see console)` : "")
-          : "")
-      );
-    } catch (err: any) {
-      console.error("Company seed failed:", err);
-      toast(`Company seeding failed: ${err?.message || "Unknown error"}`);
-    } finally {
-      setIsSeedingCompanies(false);
-    }
-  };
 
   const handleSeedCategories = async () => {
     if (!await confirmDialog(
@@ -1034,6 +768,7 @@ export default function Admin() {
         }
         await setDoc(ref, { ...payload, isClaimed: false, ownerUid: "", createdAt: serverTimestamp() });
         companyDocId = slug;
+        syncSearch("companies", slug);
       }
 
       // Admin-only store.
@@ -1045,7 +780,7 @@ export default function Admin() {
       // doc. Entries carried forward from handleEditCompany already have a
       // real `id` (update in place, descriptive fields only — never touch
       // ownership fields here); entries added fresh in this session don't,
-      // and get a deterministic id the same way handleSeedLocations does.
+      // and get a deterministic id from the TankBazaar link or the location type.
       // KNOWN GAP: removing a location from the form's mini-list (trash icon)
       // only removes it from local state — it does not delete the
       // corresponding Firestore doc. A real "delete location" action isn't
@@ -1088,19 +823,21 @@ const handleEditCompany = async (company: any) => {
   // Locations no longer live on the company doc — fetch them from their own
   // subcollection. Each fetched location carries its real doc `id` forward
   // so a later save updates it in place instead of creating a duplicate.
+  // If either read fails the form stays closed: saving blank fields would erase
+  // the stored details (26 Dec 2026).
   let existingLocations: any[] = [];
-  try {
-    const locsSnap = await getDocs(collection(db, "companies", company.id, "locations"));
-    existingLocations = locsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-  } catch (err) {
-    console.error("Failed to load locations for edit:", err);
-  }
   let priv: any = {};
   try {
-    const ps = await getDoc(doc(db, "companies", company.id, "private", "admin"));
+    const [locsSnap, ps] = await Promise.all([
+      getDocs(collection(db, "companies", company.id, "locations")),
+      getDoc(doc(db, "companies", company.id, "private", "admin")),
+    ]);
+    existingLocations = locsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
     if (ps.exists()) priv = ps.data();
   } catch (err) {
-    console.error("Failed to load the admin-only record:", err);
+    console.error("Failed to load the company's private details or locations:", err);
+    toast(`${company.name || "This company"} could not be opened: its private details did not load. Nothing was changed. Try again.`, "error");
+    return;
   }
   setCompanyPrivate({
     ...EMPTY_PRIVATE,
@@ -1141,7 +878,47 @@ const handleEditCompany = async (company: any) => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
+  /** Deletes exactly what was reported, and closes the report only once it has gone. */
+  const removeReported = async (report: any): Promise<"removed" | "gone"> => {
+    const parts = String(report.targetPath || "").split("/");
+    if (parts.length < 2 || parts.length % 2 || parts.some((p) => !p) || parts[parts.length - 1] !== report.targetId || parts[0] === "users")
+      throw new Error("This report does not say where the content is. Open the page and delete it there.");
+    const ref = doc(db, parts.join("/"));
+    const existed = (await getDocFromServer(ref)).exists();
+    if (existed) {
+      await removeDocument(parts.slice(0, -1).join("/"), report.targetId);
+      if ((await getDocFromServer(ref)).exists()) throw new Error("It is still there after the delete.");
+    }
+    await updateDocument("reports", report.id, { status: "resolved", updatedAt: serverTimestamp() });
+    return existed ? "removed" : "gone";
+  };
+  const reportLink = (report: any): string => {
+    const p = String(report.targetPath || "").split("/");
+    return p[0] === "users" ? `/profile/${p[1]}` : p[0] === "groups" && p[3] ? `/groups/${p[1]}/posts/${p[3]}`
+      : p[0] === "posts" ? `/post/${p[1]}` : p[0] === "news" ? `/news/${p[1]}` : p[0] === "forum_topics" ? `/forums/${p[1]}` : "";
+  };
+
   const handleResolveClaim = async (claim: any, approve: boolean) => {
+    const company = (companies as any[]).find((c) => c.id === claim.companyId);
+    const companyName = company?.name || claim.companyId;
+    if (approve) {
+      try {
+        // Read again, so the owner shown is the current one.
+        const now: any = (await getDoc(doc(db, "companies", claim.companyId))).data();
+        if (!now) { toast("That company no longer exists."); return; }
+        let warning = "";
+        if (now.ownerUid && now.ownerUid !== claim.userUid) {
+          const owner: any = (await getDoc(doc(db, "users", now.ownerUid))).data();
+          warning = `\n\n${companyName} already has an owner: ${owner?.displayName || now.ownerUid}. Approving removes their access.`;
+        }
+        const check = claim.checkedByServer !== true ? "\n\nThis claim is from before the server checked emails. Confirm the person another way."
+          : claim.emailDomainMatches === true ? "" : "\n\nTheir email does not match the company's website. Confirm the person another way.";
+        if (!await confirmDialog(`Make ${claim.userName} (${claim.userEmail}) the owner of ${companyName}?${warning}${check}`)) return;
+      } catch (err: any) {
+        toast(`The company could not be checked, so nothing was changed: ${err?.message || "Unknown error"}`, "error");
+        return;
+      }
+    } else if (!await confirmDialog(`Reject the claim by ${claim.userName} for ${companyName}?`)) return;
     try {
       if (approve) {
         // The claimant becomes the company owner (role "owner"). One owner per
@@ -1158,10 +935,13 @@ const handleEditCompany = async (company: any) => {
         await updateDocument("company_claims", claim.id, { status:"approved", resolvedBy: user?.uid || null, resolvedAt: serverTimestamp() });
         for (const other of claims.filter((c: any) => c.id !== claim.id && c.companyId === claim.companyId && c.status === "pending")) {
           await updateDocument("company_claims", other.id, { status: "rejected", resolvedBy: user?.uid || null, resolvedAt: serverTimestamp(), note: "Another claim for this company was approved." });
+          notify({ event: "claim", claimId: other.id });
         }
+        notify({ event: "claim", claimId: claim.id });
         toast("Claim approved. The claimant is now the company owner.", "success");
       } else {
         await updateDocument("company_claims", claim.id, { status:"rejected", resolvedBy: user?.uid || null, resolvedAt: serverTimestamp() });
+        notify({ event: "claim", claimId: claim.id });
       }
     } catch (err: any) {
       console.error("Claim resolution failed:", err);
@@ -1195,7 +975,7 @@ const handleEditCompany = async (company: any) => {
     if (!matchingJob || !confirmMatchResume || isCreatingMatch) return;
     setIsCreatingMatch(true);
     try {
-      await createDocument("job_matches", {
+      const match = await createDocument("job_matches", {
         jobId: matchingJob.id,
         jobTitle: matchingJob.title,
         companyId: matchingJob.companyId || "",
@@ -1210,21 +990,8 @@ const handleEditCompany = async (company: any) => {
         score: scoreMatch(matchingJob, confirmMatchResume, matchWeights).total,
         createdAt: serverTimestamp(),
       });
-      // Early match alert (Premium Individual): premium candidates get an
-      // immediate, richer notification when a match is suggested for them.
-      // Non-premium candidates discover matches passively when browsing.
-      const candidateIsPro = members.find((m: any) => m.id === confirmMatchResume.userUid)?.isPro === true;
-      if (candidateIsPro && confirmMatchResume.userUid) {
-        await createDocument("notifications", {
-          recipientUid: confirmMatchResume.userUid,
-          title: "★ New job match for you",
-          message: `You've been matched with "${matchingJob.title}" at ${matchingJob.companyName}. Premium early alert — review it now.`,
-          type: "match_alert",
-          link: "/jobs",
-          read: false,
-          createdAt: serverTimestamp(),
-        });
-      }
+      // Every matched candidate is told (decided 12 Dec 2026).
+      if (match) notify({ event: "match", matchId: match.id });
       setConfirmMatchResume(null);
       setMatchNote("");
     } catch (err: any) {
@@ -1830,6 +1597,7 @@ const handleEditCompany = async (company: any) => {
 
         {activeTab === "companies" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="companies" className="space-y-10">
+            <SearchIndexTool />
             <CompanyDataTools />
             <TwiSeedTool />
             {/* Category Manager */}
@@ -1928,41 +1696,6 @@ const handleEditCompany = async (company: any) => {
                 <h2 className="font-display text-2xl text-text-heading flex items-center gap-2">
                   <Building2 className="w-5 h-5 text-accent" /> {editingCompanyId ? "Edit Company" : "Register New Company"}
                 </h2>
-                {!editingCompanyId && (
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <button
-                      onClick={handleSeedCompanies}
-                      disabled={isSeedingCompanies}
-                      className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-4 py-2.5 rounded-xl text-[13px] font-medium hover:opacity-90 disabled:opacity-50 transition-all"
-                    >
-                      {isSeedingCompanies ? <Loader2 className="w-4 h-4 animate-spin" /> : <Building2 className="w-4 h-4" />}
-                      Seed {COMPANY_SEED.length} companies
-                    </button>
-                    <button
-                      onClick={handleSeedLocations}
-                      disabled={isSeedingLocations}
-                      className="inline-flex items-center gap-2 border border-border-main text-text-heading px-4 py-2.5 rounded-xl text-[13px] font-medium hover:bg-bg-main disabled:opacity-50 transition-all"
-                    >
-                      {isSeedingLocations ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
-                      Seed locations
-                    </button>
-                    <button
-                      onClick={() => handleMigrateLocationIds(true)}
-                      disabled={isMigratingLocations}
-                      className="inline-flex items-center gap-2 border border-border-main text-text-heading px-4 py-2.5 rounded-xl text-[13px] font-medium hover:bg-bg-main disabled:opacity-50 transition-all"
-                    >
-                      {isMigratingLocations ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
-                      Migrate location ids (dry run)
-                    </button>
-                    <button
-                      onClick={() => handleMigrateLocationIds(false)}
-                      disabled={isMigratingLocations}
-                      className="inline-flex items-center gap-2 border border-border-main text-text-heading px-4 py-2.5 rounded-xl text-[13px] font-medium hover:bg-bg-main disabled:opacity-50 transition-all"
-                    >
-                      Migrate location ids (apply)
-                    </button>
-                  </div>
-                )}
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
@@ -2654,8 +2387,11 @@ const handleEditCompany = async (company: any) => {
                       <div>
                         <p className="font-bold text-text-heading">{(companies as any[]).find((c) => c.id === claim.companyId)?.name || claim.companyId}</p>
                         <p className="text-xs text-text-body font-medium">Requested by: {claim.userName} ({claim.userEmail})</p>
-                        {claim.emailDomainMatches === false && (
-                          <p className="text-xs text-rust font-medium mt-1">Email is not on the company’s website domain. Check the claimant another way (phone, documents) before approving.</p>
+                        {claim.checkedByServer && claim.emailDomainMatches === true && (
+                          <p className="text-xs text-accent font-medium mt-1">Confirmed email on the company’s website domain.</p>
+                        )}
+                        {!(claim.checkedByServer && claim.emailDomainMatches === true) && (
+                          <p className="text-xs text-rust font-medium mt-1">The email is not confirmed on the company’s website domain. Check the claimant another way (phone, documents) before approving.</p>
                         )}
                         <p className="text-[10px] italic text-text-body/55 mt-1 max-w-md">"{claim.justification}"</p>
                       </div>
@@ -2941,27 +2677,25 @@ const handleEditCompany = async (company: any) => {
                              >
                                 <X className="w-4 h-4" />
                              </button>
-                             <button 
+                             {reportLink(report) && (
+                               <a href={reportLink(report)} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 border border-border-main rounded-lg text-[12px] font-medium text-text-heading hover:border-text-heading">Open</a>
+                             )}
+                             {report.targetType !== "profile" && <button 
                                onClick={async () => {
-                                 if (await confirmDialog("Are you sure you want to delete this content? ")) {
+                                 if (await confirmDialog("Delete this content? This can't be undone.")) {
                                    try {
-                                     await removeDocument(report.targetPath.split('/')[0], report.targetId);
-                                     await updateDocument("reports", report.id, { status:"resolved", updatedAt: serverTimestamp() });
-                                   } catch (err) {
+                                     const r = await removeReported(report);
+                                     toast(r === "gone" ? "That content had already been removed. Report closed." : "Content removed.", "success");
+                                   } catch (err: any) {
                                      console.error("Moderation action failed:", err);
-                                     // Fallback for subcollections or complex paths
-                                     const pathParts = report.targetPath.split('/');
-                                     if (pathParts.length > 2) {
-                                        await removeDocument(report.targetPath.replace(`/${report.targetId}`, ''), report.targetId);
-                                        await updateDocument("reports", report.id, { status:"resolved", updatedAt: serverTimestamp() });
-                                     }
+                                     toast(`The content was not removed, so the report stays open. ${err?.message || ""}`, "error");
                                    }
                                  }
                                }}
                                className="px-3 py-1.5 bg-red-600 text-white eyebrow tabular rounded-lg hover:bg-red-700 transition-all flex items-center gap-1.5 shadow-lg shadow-red-100"
                              >
                                 <Trash2 className="w-3.5 h-3.5" /> Remove Content
-                             </button>
+                             </button>}
                           </div>
                         )}
                         {report.status !== 'pending' && (
@@ -3245,7 +2979,7 @@ const handleEditCompany = async (company: any) => {
                        </label>
                        <label className="flex items-start gap-2 text-[13px] text-text-body">
                          <input type="checkbox" className="mt-0.5" checked={!!preview.isFeatured} onChange={(e) => setPreview({ ...preview, isFeatured: e.target.checked })} />
-                         <span>Featured: the story shows a soft pulsing glow border on the News page and the home feed.</span>
+                         <span>Featured: the story shows a soft pulsing glow border in the feed.</span>
                        </label>
                        <button onClick={handleCreateNews} className="w-full bg-indigo-600 text-white py-3 rounded-xl hover:bg-indigo-700 shadow-lg shadow-indigo-100 italic">Publish News</button>
                     </div>
@@ -3623,6 +3357,7 @@ const handleEditCompany = async (company: any) => {
 
         {activeTab === "members" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="members" className="space-y-6">
+            <SecurityUpgradeTool />
             <div className="bg-bg-card p-4 rounded-2xl border border-border-main shadow-card flex items-center gap-4">
                <div className="relative flex-1">
                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/55" />

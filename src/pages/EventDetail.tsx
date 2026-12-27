@@ -14,6 +14,7 @@ import { doc, getDoc, orderBy, where, serverTimestamp } from "firebase/firestore
 import { db } from "../firebase";
 import { useAuth } from "../App";
 import { useCollection, createDocument, removeDocument } from "../hooks/useFirestore";
+import { useCategories } from "../hooks/useCachedCollection";
 import {
   MapPin,
   ExternalLink,
@@ -46,7 +47,7 @@ export default function EventDetail() {
     "event_reminders",
     [where("userUid", "==", user?.uid || "")]
   );
-  const { data: categories } = useCollection<any>("company_categories");
+  const { data: categories } = useCategories();
   const { data: allAttendees } = useCollection<any>("event_attendees");
 
   useEffect(() => {

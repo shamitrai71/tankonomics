@@ -7,11 +7,12 @@
 import { motion } from "framer-motion";
 import { X as CloseIcon, Copy, Twitter, Linkedin, Facebook, Share2, Check, Link2 } from "lucide-react";
 import { useState } from "react";
+import { webLink } from "../lib/news";
 
 interface ShareModalProps {
   post: any;
   onClose: () => void;
-  type?: "post" | "forum" | "group";
+  type?: "post" | "forum" | "group" | "news";
   groupId?: string;
 }
 
@@ -20,12 +21,15 @@ export default function ShareModal({ post, onClose, type = "post", groupId }: Sh
 
   const getShareUrl = () => {
     const origin = window.location.origin;
+    if (type === "news") return `${origin}/news/${post.id}`;
     if (type === "forum") return `${origin}/forums/${post.id}`;
     if (type === "group" && groupId) return `${origin}/groups/${groupId}?post=${post.id}`;
     return `${origin}/post/${post.id}`;
   };
 
   const shareUrl = getShareUrl();
+  // People outside Tankonomics can't open a members-only page, so a story is shared as the article itself.
+  const socialUrl = (type === "news" && webLink(post.url)) || shareUrl;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(shareUrl);
@@ -38,19 +42,19 @@ export default function ShareModal({ post, onClose, type = "post", groupId }: Sh
       name: "LinkedIn",
       icon: Linkedin,
       iconColor: "text-[#0077b5]",
-      url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`,
+      url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(socialUrl)}`,
     },
     {
       name: "Twitter",
       icon: Twitter,
       iconColor: "text-text-heading",
-      url: `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(post.content.substring(0, 100))}`,
+      url: `https://twitter.com/intent/tweet?url=${encodeURIComponent(socialUrl)}&text=${encodeURIComponent((post.content || post.title || "").substring(0, 100))}`,
     },
     {
       name: "Facebook",
       icon: Facebook,
       iconColor: "text-[#1877f2]",
-      url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
+      url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(socialUrl)}`,
     },
   ];
 
@@ -69,7 +73,7 @@ export default function ShareModal({ post, onClose, type = "post", groupId }: Sh
               <Share2 className="w-3 h-3" strokeWidth={1.75} />
               Distribute
             </p>
-            <h2 className="font-display text-xl text-text-heading mt-1">Share this post</h2>
+            <h2 className="font-display text-xl text-text-heading mt-1">{type === "news" ? "Share this story" : "Share this post"}</h2>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
             <CloseIcon className="w-4 h-4" />

@@ -13,8 +13,9 @@ import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../App";
 import { usePageCopy } from "../lib/pageCopy";
-import { useCollection, createDocument, updateDocument } from "../hooks/useFirestore";
-import { orderBy, serverTimestamp, doc, getDoc, setDoc } from "firebase/firestore";
+import { voteInSurvey } from "../lib/actions";
+import { useCollection, createDocument } from "../hooks/useFirestore";
+import { orderBy, serverTimestamp, doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase";
 import {
   Users,
@@ -96,6 +97,7 @@ export default function Surveys() {
   }, [isCreating, ownedCompanies]);
 
   const handleCreateSurvey = async () => {
+    if (!isAdmin && !newSurvey.companyId) { toast("Choose the company this survey is from."); return; }
     if (!newSurvey.question.trim() || newSurvey.options.some((o) => !o.text.trim()) || isSubmitting) return;
     setIsSubmitting(true);
     try {
@@ -118,6 +120,7 @@ export default function Surveys() {
       setIsCreating(false);
     } catch (err) {
       console.error("Survey create failed:", err);
+      toast("The survey could not be published. Your company page must be approved first.", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -127,29 +130,10 @@ export default function Surveys() {
     if (!user || votingOnId) return;
     setVotingOnId(surveyId);
     try {
-      const voteDoc = await getDoc(doc(db, `surveys/${surveyId}/votes`, user.uid));
-      if (voteDoc.exists()) {
-        setMyVotes((prev) => ({ ...prev, [surveyId]: (voteDoc.data() as any).optionIndex }));
-        toast("You have already answered this survey.");
-        return;
-      }
-      await setDoc(doc(db, `surveys/${surveyId}/votes`, user.uid), {
-        optionIndex,
-        voterUid: user.uid,
-        createdAt: serverTimestamp(),
-      });
-      const surveyRef = doc(db, "surveys", surveyId);
-      const surveySnap = await getDoc(surveyRef);
-      if (surveySnap.exists()) {
-        const data = surveySnap.data();
-        const updatedOptions = [...data.options];
-        updatedOptions[optionIndex].votes = (updatedOptions[optionIndex].votes || 0) + 1;
-        await updateDocument("surveys", surveyId, {
-          options: updatedOptions,
-          totalVotes: (data.totalVotes || 0) + 1,
-        });
-      }
-      setMyVotes((prev) => ({ ...prev, [surveyId]: optionIndex }));
+      // The server records the answer and counts it, once per member.
+      const r = await voteInSurvey(surveyId, optionIndex);
+      setMyVotes((prev) => ({ ...prev, [surveyId]: r.optionIndex }));
+      if (r.already) toast("You have already answered this survey.");
     } catch (err) {
       console.error("Vote failed:", err);
       toast("Your answer could not be saved. Please try again.", "error");

@@ -42,11 +42,6 @@ export const PAGE_COPY_DEFAULTS: Record<string, PageCopy> = {
     title: "Companies",
     subtitle: "Storage operators, EPC contractors, equipment makers, inspectors and service providers in the tank and terminal sector.",
   },
-  news: {
-    eyebrow: "",
-    title: "Industry news",
-    subtitle: "Headlines on tank storage, terminals, refineries and energy logistics, linked to their publishers.",
-  },
 };
 
 /**

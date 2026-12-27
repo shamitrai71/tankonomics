@@ -61,14 +61,15 @@ import {
   increment,
 } from "firebase/firestore";
 import { formatDistanceToNow } from "date-fns";
-import { GoogleGenAI } from "@google/genai";
+import { technicalTip } from "../lib/actions";
+import { joinGroup } from "../lib/groupJoin";
 import GroupPostCard from "../components/GroupPostCard";
 import { uploadImage, isInlineImage, migrateDataUrlToStorage } from "../lib/uploadImage";
 import { toast } from "../lib/dialogs";
 
 export default function GroupDetail() {
   const { groupId } = useParams<{ groupId: string }>();
-  const { user, profile, isAdmin: isPlatformAdmin } = useAuth();
+  const { user, profile, isAdmin: isPlatformAdmin, ownedCompanies: myCompanies } = useAuth();
   const navigate = useNavigate();
   const [group, setGroup] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -93,22 +94,8 @@ export default function GroupDetail() {
   const { data: posts, loading: loadingPosts } = useCollection<any>(`groups/${groupId}/posts`, [orderBy(postSortOrder, "desc")]);
   const { data: members, loading: loadingMembers } = useCollection<any>(`group_members`, [where("groupId", "==", groupId || "")]);
 
-  const ownedCompanies = useMemo(() => {
-    if (!profile?.companyId) return [];
-    return [
-      {
-        id: profile.companyId,
-        name: profile.company || "My Company",
-        logo: profile.companyLogo || "",
-      },
-    ];
-  }, [profile]);
-
-  useEffect(() => {
-    if (ownedCompanies.length === 1 && !postAsCompanyId) {
-      setPostAsCompanyId(ownedCompanies[0].id);
-    }
-  }, [ownedCompanies, postAsCompanyId]);
+  // Only companies this member has claimed: choosing an employer in a profile doesn't count.
+  const ownedCompanies = myCompanies.filter((c: any) => c.status === "approved");
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -207,25 +194,8 @@ export default function GroupDetail() {
     }
     setJoining(true);
     try {
-      const isPrivate = group.isPrivate;
-      // Admins are auto-approved even on private groups.
-      const autoApprove = isPlatformAdmin || !isPrivate;
-      await setDoc(doc(db, "group_members", `${groupId}_${user.uid}`), {
-        groupId,
-        userUid: user.uid,
-        userName: profile?.displayName || user.displayName,
-        userPhoto: profile?.photoURL || user.photoURL,
-        userJobTitle: profile?.jobTitle || "",
-        userCompany: profile?.company || "",
-        role: autoApprove ? "member" : "pending",
-        status: autoApprove ? "approved" : "pending",
-        joinedAt: serverTimestamp(),
-      });
-      if (autoApprove) {
-        await updateDoc(doc(db, "groups", groupId), { memberCount: increment(1) });
-      } else {
-        toast("Your request to join this private group has been sent to the administrators.");
-      }
+      const result = await joinGroup(group, user, profile, isPlatformAdmin);
+      if (result === "requested") toast("Your request to join this private group has been sent to the administrators.");
     } catch (err) {
       console.error("Error joining group:", err);
     } finally {
@@ -328,17 +298,10 @@ export default function GroupDetail() {
     if (!newPost.trim() || isGeneratingTip) return;
     setIsGeneratingTip(true);
     try {
-      const ggenAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-      const response = await ggenAI.models.generateContent({
-        model: "gemini-3-flash-preview",
-        contents: `You are a technical editor for an industrial networking platform. Enhance this draft for a group discussion with a professional technical insight.
-
-        Draft: "${newPost}"`,
-      });
-      const generated = response.text;
-      if (generated) setNewPost(generated.trim());
+      const generated = await technicalTip(newPost);
+      if (generated) setNewPost(generated);
     } catch (err) {
-      console.error(err);
+      toast(err instanceof Error ? err.message : "The insight could not be written.", "error");
     } finally {
       setIsGeneratingTip(false);
     }
@@ -369,6 +332,8 @@ export default function GroupDetail() {
       await addDoc(collection(db, "reports"), {
         targetId: reportPostId,
         targetType: "post",
+        targetPath: `groups/${groupId}/posts/${reportPostId}`,
+        reporterName: profile?.displayName || user.displayName || "",
         reason: reportReason,
         reporterUid: user.uid,
         status: "pending",

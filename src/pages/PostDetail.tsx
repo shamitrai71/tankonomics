@@ -22,7 +22,9 @@ import { db } from "../firebase";
 import { useAuth } from "../App";
 import { useCollection } from "../hooks/useFirestore";
 import {
+  ExternalLink,
   Heart,
+  Newspaper,
   MessageCircle,
   Share2,
   ChevronLeft,
@@ -34,11 +36,14 @@ import {
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
+import { SafeImage } from "../components/SafeImage";
+import { SharedNewsCard } from "../components/SharedNewsCard";
+import { publisherName, webLink } from "../lib/news";
 import ShareModal from "../components/ShareModal";
 import ReportModal from "../components/ReportModal";
 
 export default function PostDetail() {
-  const { postId, topicId, groupId } = useParams<{ postId?: string; topicId?: string; groupId?: string }>();
+  const { postId, topicId, groupId, newsId } = useParams<{ postId?: string; topicId?: string; groupId?: string; newsId?: string }>();
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const [content, setContent] = useState<any>(null);
@@ -48,12 +53,13 @@ export default function PostDetail() {
   const [newComment, setNewComment] = useState("");
   const [postingComment, setPostingComment] = useState(false);
 
-  const contentType = topicId ? "forum" : groupId ? "group" : "post";
+  const isNews = !!newsId;
+  const contentType = isNews ? "news" : topicId ? "forum" : groupId ? "group" : "post";
   const isForumTopic = !!topicId;
   const isGroupPost = !!groupId && !!postId;
 
-  const basePath = isForumTopic ? "forum_topics" : isGroupPost ? `groups/${groupId}/posts` : "posts";
-  const actualId = topicId || postId;
+  const basePath = isNews ? "news" : isForumTopic ? "forum_topics" : isGroupPost ? `groups/${groupId}/posts` : "posts";
+  const actualId = topicId || postId || newsId;
   const threadSubcollection = isForumTopic ? "posts" : "comments";
 
   useEffect(() => {
@@ -97,13 +103,14 @@ export default function PostDetail() {
         createdAt: serverTimestamp(),
       });
 
+      // The comment is already saved, so a failed count must not look like a failed comment.
       const contentRef = doc(db, basePath, content.id);
-      await updateDoc(
+      updateDoc(
         contentRef,
         isForumTopic
           ? { replyCount: increment(1), updatedAt: serverTimestamp() }
           : { commentsCount: increment(1) },
-      );
+      ).catch((err) => console.error("Comment count failed:", err));
 
       setNewComment("");
     } catch (err) {
@@ -161,6 +168,15 @@ export default function PostDetail() {
         >
           <div className="p-7">
             {/* Author header */}
+            {isNews ? (
+            <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-text-body mb-4">
+              <Newspaper className="w-4 h-4" strokeWidth={1.75} />
+              <span className="font-medium text-text-heading">Industry news</span>
+              {publisherName(content.source) && <span>· {publisherName(content.source)}</span>}
+              {content.createdAt?.seconds && <span>· Added {formatDistanceToNow(content.createdAt.seconds * 1000)} ago</span>}
+              {content.isOfficial && <span className="inline-flex px-1.5 py-0.5 rounded bg-accent/10 text-accent text-[12px] font-medium">Official update</span>}
+            </p>
+            ) : (
             <div className="flex items-start justify-between mb-6">
               <div className="flex items-center gap-3 min-w-0">
                 <img
@@ -190,6 +206,7 @@ export default function PostDetail() {
                 <Flag className="w-4 h-4" strokeWidth={1.75} />
               </button>
             </div>
+            )}
 
             {/* Title (if present — forum topics have title) */}
             {content.title && (
@@ -198,12 +215,25 @@ export default function PostDetail() {
 
             {/* Body */}
             <div className="mb-8">
-              <p className="text-[15px] text-text-body leading-relaxed whitespace-pre-wrap">{content.content}</p>
+              <p className="text-[15px] text-text-body leading-relaxed whitespace-pre-wrap">{isNews ? content.description : content.content}</p>
+              {content.sharedNews && <SharedNewsCard news={content.sharedNews} />}
+              {isNews && webLink(content.url) && (
+                <a
+                  href={webLink(content.url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 mt-3 text-[14px] font-medium text-primary hover:underline"
+                >
+                  Read article{publisherName(content.source) ? ` at ${publisherName(content.source)}` : ""}
+                  <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span className="sr-only">(opens the publisher's site in a new tab)</span>
+                </a>
+              )}
             </div>
 
             {content.image && (
               <div className="rounded-xl overflow-hidden border border-border-main bg-bg-main mb-8">
-                <img src={content.image} className="w-full object-cover max-h-[600px]" alt="" />
+                <SafeImage src={content.image} className="w-full min-h-40 object-cover max-h-[600px]" />
               </div>
             )}
 

@@ -1,0 +1,37 @@
+/**
+ * Admin → Members: moves private details out of public records (26 Dec 2026).
+ * Run it once after the new database rules are live. Running it again is safe.
+ */
+import { useState } from "react";
+import { upgradePrivateData } from "../lib/actions";
+import { confirmDialog } from "../lib/dialogs";
+
+export function SecurityUpgradeTool() {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState("");
+
+  const run = async () => {
+    if (!await confirmDialog("Move members' emails and saved jobs to their private records, and remove emails from posts and jobs?")) return;
+    setBusy(true); setResult("");
+    try {
+      const r = await upgradePrivateData();
+      setResult(r.profiles + r.posts + r.jobs + r.connections === 0 ? "Nothing left to move. All records are up to date."
+        : `Done. Updated ${r.profiles} profiles, ${r.posts} posts, ${r.jobs} jobs and ${r.connections} connections.`);
+    } catch (e: any) {
+      setResult(`Not finished. ${e?.message || ""} If this keeps happening, check that the Cloud Run service account can use Firestore (docs/SECURITY_FIXES.md).`);
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="bg-bg-card p-6 rounded-xl border border-border-main flex items-start justify-between gap-4 flex-wrap">
+      <div className="max-w-2xl">
+        <h2 className="text-[18px] font-semibold text-text-heading">Private member details</h2>
+        <p className="text-[13px] text-text-body mt-1">Run once after deploying the 26 December database rules. It moves emails and saved jobs out of public profiles, posts and jobs.</p>
+        {result && <p role="status" className="text-[13px] text-text-heading mt-2">{result}</p>}
+      </div>
+      <button onClick={run} disabled={busy} className="px-3 py-2 rounded-lg bg-primary text-white text-[13px] font-medium disabled:opacity-50">
+        {busy ? "Moving…" : "Move private details"}
+      </button>
+    </div>
+  );
+}

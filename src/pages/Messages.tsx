@@ -28,7 +28,11 @@ import {
   ShieldCheck,
   X,
   MessageSquare,
+  Flag,
 } from "lucide-react";
+import { blockPerson, unblockPerson, useBlocked, usePeople } from "../lib/people";
+import { confirmDialog, toast } from "../lib/dialogs";
+import ReportModal from "../components/ReportModal";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 
@@ -55,15 +59,9 @@ export default function Messages() {
     where("userIds", "array-contains", user?.uid || ""),
   ]);
 
-  const { data: chatUsers } = useCollection<any>("users", [
-    where(
-      "uid",
-      "in",
-      myChats.length > 0
-        ? myChats.map((c) => c.participants.find((p: string) => p !== user?.uid)).slice(0, 10).filter(Boolean)
-        : ["none"],
-    ),
-  ]);
+  const { people: chatUsers } = usePeople(myChats.map((c) => c.participants.find((p: string) => p !== user?.uid)));
+  const blocked = useBlocked(user?.uid);
+  const [reporting, setReporting] = useState(false);
 
   useEffect(() => {
     if (chatId) {
@@ -121,10 +119,23 @@ export default function Messages() {
       setNewMessage("");
     } catch (err) {
       console.error("Error sending message:", err);
+      toast("Your message was not sent. You may no longer be able to message this person.", "error");
     }
   };
 
   const otherUser = participants[0];
+  const isBlockedByMe = !!otherUser && blocked.has(otherUser.id);
+  const toggleBlock = async () => {
+    setShowChatOptions(false);
+    if (!user || !otherUser) return;
+    if (!isBlockedByMe && !await confirmDialog(`Block ${otherUser.displayName}? Neither of you will be able to message or connect with the other.`)) return;
+    try {
+      await (isBlockedByMe ? unblockPerson(user.uid, otherUser.id) : blockPerson(user.uid, otherUser.id));
+    } catch (err) {
+      console.error("Block failed:", err);
+      toast("That could not be saved. Try again in a moment.", "error");
+    }
+  };
   const filteredChats = searchTerm
     ? myChats.filter((chat) => {
         const otherUid = chat.participants.find((p: string) => p !== user?.uid);
@@ -316,8 +327,11 @@ export default function Messages() {
                         >
                           <UserIcon className="w-3.5 h-3.5 text-text-body/55" strokeWidth={1.75} /> View profile
                         </Link>
-                        <button className="w-full text-left px-4 py-2.5 text-[13px] text-rust hover:bg-rust/5 flex items-center gap-2 transition-all border-t border-border-main">
-                          <X className="w-3.5 h-3.5" strokeWidth={1.75} /> Block user
+                        <button onClick={toggleBlock} className="w-full text-left px-4 py-2.5 text-[13px] text-rust hover:bg-rust/5 flex items-center gap-2 transition-all border-t border-border-main">
+                          <X className="w-3.5 h-3.5" strokeWidth={1.75} /> {isBlockedByMe ? "Unblock" : "Block"}
+                        </button>
+                        <button onClick={() => { setShowChatOptions(false); setReporting(true); }} className="w-full text-left px-4 py-2.5 text-[13px] text-rust hover:bg-rust/5 flex items-center gap-2 transition-all border-t border-border-main">
+                          <Flag className="w-3.5 h-3.5" strokeWidth={1.75} /> Report
                         </button>
                       </motion.div>
                     </>
@@ -365,6 +379,12 @@ export default function Messages() {
 
             {/* Message composer */}
             <div className="px-6 py-4 bg-bg-card border-t border-border-main">
+              {isBlockedByMe ? (
+                <div className="flex items-center justify-between gap-3 text-[13px] text-text-body">
+                  <span>You blocked {otherUser?.displayName}.</span>
+                  <button type="button" onClick={toggleBlock} className="font-medium text-text-heading hover:underline">Unblock</button>
+                </div>
+              ) : (
               <form onSubmit={handleSendMessage} className="flex items-center gap-2">
                 <button type="button" className="w-10 h-10 text-text-body/40 hover:text-text-heading hover:bg-bg-main rounded-xl flex items-center justify-center transition-all">
                   <Paperclip className="w-4 h-4" strokeWidth={1.75} />
@@ -390,10 +410,13 @@ export default function Messages() {
                   <Send className="w-4 h-4" strokeWidth={1.75} />
                 </button>
               </form>
+              )}
             </div>
           </>
         )}
       </main>
+
+      {reporting && otherUser && <ReportModal item={{ id: otherUser.id }} type="profile" path={`users/${otherUser.id}`} onClose={() => setReporting(false)} />}
 
       {/* Settings modal */}
       <AnimatePresence>

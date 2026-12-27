@@ -29,7 +29,10 @@ import { SafeImage } from "../components/SafeImage";
 import { useState, useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../App";
-import { setDocument, useCollection, useCollectionGroup, updateDocument, createDocument } from "../hooks/useFirestore";
+import { notify } from "../lib/actions";
+import { blockPerson, pairId, pairOf, startChat, unblockPerson, useBlocked } from "../lib/people";
+import ReportModal from "../components/ReportModal";
+import { setDocument, useCollection, updateDocument, createDocument } from "../hooks/useFirestore";
 import {
   orderBy, where, doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
@@ -79,9 +82,8 @@ import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
-import { collection, query, getDocs, addDoc } from "firebase/firestore";
-import { useNotifications } from "../hooks/useNotifications";
-import { toast } from "../lib/dialogs";
+import { collection, deleteField, query, getDocs } from "firebase/firestore";
+import { toast, confirmDialog } from "../lib/dialogs";
 
 /* ============================================================
    Small shared building blocks — reused across both view & edit
@@ -444,11 +446,17 @@ function SavedJobs({ profile, isOwner }: { profile: any; isOwner: boolean }) {
    Profile page
    ============================================================ */
 
+/** Removes a company's confirmation from a profile. */
+const CLEAR_CONFIRMATION = () => ({
+  isVerifiedByCompany: false, verifiedByCompanyId: deleteField(), verifiedByCompanyName: deleteField(), verifiedAt: deleteField(), verifiedByUid: deleteField(),
+});
+
 export default function Profile() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, profile: currentUserProfile, tier } = useAuth();
-  const { createNotification } = useNotifications();
+  const { user, profile: currentUserProfile, tier, isAdmin } = useAuth();
+  const blocked = useBlocked(user?.uid);
+  const [reporting, setReporting] = useState(false);
   const [viewedProfile, setViewedProfile] = useState<any>(null);
   const [profileLoading, setProfileLoading] = useState(true);
 
@@ -479,11 +487,10 @@ export default function Profile() {
   const isPending = connection?.status === "pending";
   // Match-unlocked messaging: a job_match linking viewer↔target (either as the
   // candidate or as the company owner on the match) opens the channel.
-  const { data: matchLinks } = useCollection<any>("job_matches", [where("userUid", "in", [user?.uid || "__x", targetId || "__y"])]);
-  const hasMatchWith = matchLinks.some((m: any) =>
-    (m.userUid === user?.uid && m.companyOwnerUid === targetId) ||
-    (m.userUid === targetId && m.companyOwnerUid === user?.uid)
-  );
+  // Two queries, each about the viewer only: the rules refuse a wider one.
+  const { data: asCandidate } = useCollection<any>("job_matches", [where("userUid", "==", user?.uid || "__x")], !!user);
+  const { data: asOwner } = useCollection<any>("job_matches", [where("companyOwnerUid", "==", user?.uid || "__x")], !!user);
+  const matchWith = [...asCandidate.filter((m: any) => m.companyOwnerUid === targetId), ...asOwner.filter((m: any) => m.userUid === targetId)][0];
   const isRequester = connection?.requesterId === user?.uid;
 
   const [mutualConnections, setMutualConnections] = useState<string[]>([]);
@@ -573,8 +580,6 @@ export default function Profile() {
     isPublic: false,
     skills: [] as string[],
     badges: [] as { title: string; subtitle: string }[],
-    savedJobs: [] as string[],
-    aiUsage: undefined as any,
     profileLabels: {
       summaryHeading: "Professional Summary",
       experienceHeading: "Update Experience",
@@ -626,8 +631,6 @@ export default function Profile() {
               isPublic: profileData.isPublic || false,
               skills: profileData.skills || [],
               badges: profileData.badges || [],
-              savedJobs: profileData.savedJobs || [],
-              aiUsage: profileData.aiUsage,
               profileLabels: {
                 summaryHeading: profileData.profileLabels?.summaryHeading || "Professional Summary",
                 experienceHeading: profileData.profileLabels?.experienceHeading || "Update Experience",
@@ -732,7 +735,6 @@ export default function Profile() {
       }
       const allowedProfileUpdate: any = {
         uid: user.uid,
-        email: user.email || "",
         displayName: (formData.displayName || "").trim(),
         photoURL: safePhotoURL,
         bio: formData.bio || "",
@@ -743,7 +745,6 @@ export default function Profile() {
         isPublic: !!formData.isPublic,
         skills: Array.isArray(formData.skills) ? formData.skills : [],
         badges: Array.isArray(formData.badges) ? formData.badges.filter((b: any) => b.title?.trim()) : [],
-        savedJobs: Array.isArray(formData.savedJobs) ? formData.savedJobs : [],
         profileLabels: formData.profileLabels || {},
         socialLinks: {
           linkedin: linkedinUrl,
@@ -754,9 +755,8 @@ export default function Profile() {
         },
         updatedAt: serverTimestamp(),
       };
-      if (formData.aiUsage && typeof formData.aiUsage === "object") {
-        allowedProfileUpdate.aiUsage = formData.aiUsage;
-      }
+      // A company confirms its own people, so moving company clears the mark.
+      if ((currentUserProfile?.companyId || "") !== allowedProfileUpdate.companyId) Object.assign(allowedProfileUpdate, CLEAR_CONFIRMATION());
       const ref = doc(db, "users", user.uid);
       await setDoc(ref, allowedProfileUpdate, { merge: true });
       setEditing(false);
@@ -818,36 +818,38 @@ export default function Profile() {
     setConnecting(true);
     try {
       if (!connection) {
-        const newConn = await createDocument("connections", {
-          userIds: [user.uid, targetId].sort(),
+        // One record per pair, always starting as a request.
+        const connectionId = pairId(user.uid, targetId);
+        await setDoc(doc(db, "connections", connectionId), {
+          userIds: pairOf(user.uid, targetId),
           status: "pending",
           requesterId: user.uid,
           createdAt: serverTimestamp(),
         });
-        if (newConn) {
-          await createNotification(
-            targetId,
-            "New connection request",
-            `${user.displayName} wants to connect.`,
-            "connection",
-            `/profile/${user.uid}`,
-            { connectionId: newConn.id },
-          );
-        }
-      } else if (isPending && !isRequester) {
+        notify({ event: "connection", connectionId });
+      } else if (!isConnected && !isRequester) {
         await updateDocument("connections", connection.id, { status: "accepted" });
-        await createNotification(
-          targetId,
-          "Connection accepted",
-          `${user.displayName} accepted your request.`,
-          "connection",
-          `/profile/${user.uid}`,
-        );
+        notify({ event: "connection", connectionId: connection.id });
       }
     } catch (err) {
       console.error("Error connecting:", err);
+      toast("The request could not be sent.", "error");
     } finally {
       setConnecting(false);
+    }
+  };
+
+  const isBlockedByMe = !!targetId && blocked.has(targetId);
+  const handleBlock = async () => {
+    if (!user || !targetId) return;
+    const name = profile?.displayName || "this member";
+    if (!isBlockedByMe && !await confirmDialog(`Block ${name}? Neither of you will be able to message or connect with the other.`)) return;
+    try {
+      await (isBlockedByMe ? unblockPerson(user.uid, targetId) : blockPerson(user.uid, targetId));
+      toast(isBlockedByMe ? `${name} is unblocked.` : `${name} is blocked.`, "success");
+    } catch (err) {
+      console.error("Block failed:", err);
+      toast("That could not be saved. Try again in a moment.", "error");
     }
   };
 
@@ -855,7 +857,7 @@ export default function Profile() {
     if (!user || !targetId || isOwner || messageloading) return;
     // Messaging is open to connections OR a matched company↔candidate pair
     // (a job_match/application linking the two users unlocks the channel).
-    if (!isConnected && !hasMatchWith) {
+    if (!isConnected && !matchWith && !isAdmin) {
       toast("You can message your connections. Messaging also opens once you're matched with a candidate or company through a job.");
       return;
     }
@@ -868,15 +870,11 @@ export default function Profile() {
       if (existingChat) {
         navigate(`/messages/${existingChat.id}`);
       } else {
-        const newChat = await addDoc(chatsRef, {
-          participants: [user.uid, targetId].sort(),
-          createdAt: serverTimestamp(),
-          lastMessageAt: serverTimestamp(),
-        });
-        navigate(`/messages/${newChat.id}`);
+        navigate(`/messages/${await startChat(user.uid, targetId, isConnected ? undefined : matchWith?.id)}`);
       }
     } catch (err) {
       console.error("Error starting chat:", err);
+      toast("The chat could not be opened.", "error");
     } finally {
       setMessageLoading(false);
     }
@@ -908,7 +906,7 @@ export default function Profile() {
       { Field: "Company", Value: profile?.company || "" },
       { Field: "Industry Segment", Value: profile?.industrySegment || "" },
       { Field: "Bio", Value: profile?.bio || "" },
-      { Field: "Email", Value: profile?.email || "" },
+      ...(isOwner ? [{ Field: "Email", Value: user?.email || "" }] : []),
     ];
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
@@ -1188,6 +1186,13 @@ export default function Profile() {
                       {isLiked ? "Liked" : "Like"}
                     </button>
                   </div>
+                  <div className="flex gap-2 justify-center">
+                    <button onClick={handleBlock} className="px-3 py-1.5 text-[12px] text-text-body hover:text-rust transition-colors">
+                      {isBlockedByMe ? "Unblock" : "Block"}
+                    </button>
+                    <button onClick={() => setReporting(true)} className="px-3 py-1.5 text-[12px] text-text-body hover:text-rust transition-colors">Report</button>
+                  </div>
+                  {reporting && <ReportModal item={{ id: targetId }} type="profile" path={`users/${targetId}`} onClose={() => setReporting(false)} />}
                 </>
               )}
               {!isOwner && degree && (
@@ -1602,7 +1607,6 @@ export default function Profile() {
 
 function NetworkActivityPanel({ targetUid }: { targetUid: string }) {
   const { data: userPosts } = useCollection<any>("posts", [where("authorUid", "==", targetUid || "")]);
-  const { data: userComments } = useCollectionGroup<any>("comments", [where("authorUid", "==", targetUid || "")]);
   const { data: connections } = useCollection<any>("connections", [where("userIds", "array-contains", targetUid || "")]);
   const acceptedConnections = connections.filter((c) => c.status === "accepted");
   const totalLikes = userPosts.reduce((acc, current) => acc + (current.likesCount || 0), 0);

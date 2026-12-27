@@ -1,13 +1,15 @@
 import express from "express";
 import { createServer as createViteServer } from "vite";
-import cors from "cors";
 import helmet from "helmet";
-import axios from "axios";
-import * as cheerio from "cheerio";
+import { GoogleGenAI } from "@google/genai";
 import path from "path";
 import { fileURLToPath } from "url";
 
 import { Resend } from "resend";
+import { configFromEnv, createSearchRouter } from "./src/server/searchApi";
+import { createActionsRouter } from "./src/server/actionsApi";
+import { linkPreview } from "./src/server/linkPreview";
+import { firestoreDeps } from "./src/server/firestoreDeps";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,8 +25,8 @@ async function startServer() {
   // reflect the original https URL the client used (needed for OAuth redirect URIs).
   app.set("trust proxy", true);
 
-  app.use(cors());
-  app.use(express.json());
+  // No cross-site access: only our own pages call this API.
+  app.use(express.json({ limit: "50kb" }));
 
   // Use a more relaxed helmet config for dev/iframe compatibility
   app.use(
@@ -37,107 +39,39 @@ async function startServer() {
     })
   );
 
-  // Helper: build the public-facing base URL of this service.
-  // In production prefer the explicit APP_URL env var (set on Cloud Run), and
-  // fall back to inferring from the request. In dev, use the request host.
-  const getBaseUrl = (req: express.Request): string => {
-    if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");
-    const proto = (req.headers["x-forwarded-proto"] as string) || req.protocol || "https";
-    return `${proto}://${req.get("host")}`;
-  };
-
   // API Routes
   app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
   });
 
-  // Notification Endpoint
-  app.post("/api/notify", async (req, res) => {
-    const { to, type, fromUser, postContent } = req.body;
+  // Search. Off until the three TYPESENSE_ settings exist (docs/SEARCH_SETUP.md).
+  const searchConfig = configFromEnv();
+  const projectId = process.env.VITE_FIREBASE_TARGET === "staging" ? "tankonomics-staging" : "tankonomics";
+  const deps = firestoreDeps(projectId);
+  app.use("/api/search", createSearchRouter(searchConfig, deps));
+  console.log(`Search: ${searchConfig ? "Typesense" : "not set up, using the old search"}`);
 
-    if (!resend) {
-      console.log("Resend API key missing. Notification log:", { to, type, fromUser });
-      return res.status(200).json({ success: true, message: "Logged (No API Key)" });
-    }
+  // Alerts, survey votes, claims, AI help and link previews. Every call needs
+  // a signed-in, approved member (docs/SECURITY_FIXES.md).
+  const from = process.env.MAIL_FROM || "Tankonomics <onboarding@resend.dev>";
+  const gemini = process.env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
+  app.use("/api/actions", createActionsRouter({
+    ...deps,
+    preview: linkPreview,
+    sendEmail: resend && (async (to, subject, text) => {
+      const { error } = await resend.emails.send({ from, to: [to], subject, text });
+      if (error) throw new Error(error.message);
+    }),
+    writeTip: gemini && (async (draft) => (await gemini.models.generateContent({
+      model: "gemini-3-flash-preview",
+      contents: `You are a technical editor for an industrial networking platform focused on tank storage and logistics.
+        Take the following draft post and enhance it by adding a concise, professional technical "industry insight" or "tip" that makes the content more valuable to industry peers.
+        Ensure the output is one cohesive professional post.
 
-    try {
-      const subject = type === "comment" ? `New comment on your post from ${fromUser}` : `New reaction on your post from ${fromUser}`;
-      const text = type === "comment"
-        ? `${fromUser} commented on your post: "${postContent}"`
-        : `${fromUser} reacted to your post: "${postContent}"`;
-
-      await resend.emails.send({
-        from: "Terminal Connect <notifications@resend.dev>",
-        to: [to],
-        subject: subject,
-        text: text,
-      });
-
-      res.json({ success: true });
-    } catch (error) {
-      console.error("Error sending email:", error);
-      res.status(500).json({ error: "Failed to send notification" });
-    }
-  });
-
-  // Extract metadata from URL
-  app.post("/api/metadata", async (req, res) => {
-    const { url } = req.body;
-    if (!url) {
-      return res.status(400).json({ error: "URL is required" });
-    }
-
-    try {
-      const response = await axios.get(url, {
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
-        },
-        timeout: 5000,
-      });
-
-      const $ = cheerio.load(response.data);
-
-      const metadata = {
-        title: $('meta[property="og:title"]').attr('content') || $('title').text() || url,
-        description: $('meta[property="og:description"]').attr('content') || $('meta[name="description"]').attr('content') || '',
-        image: $('meta[property="og:image"]').attr('content') || '',
-        source: new URL(url).hostname,
-        url: url
-      };
-
-      res.json(metadata);
-    } catch (error) {
-      console.error("Error extracting metadata:", error);
-      res.status(500).json({ error: "Failed to extract metadata from URL" });
-    }
-  });
-
-  // Job Application Endpoint
-  app.post("/api/job-apply", async (req, res) => {
-    const { jobTitle, companyName, applicantName, applicantEmail, creatorEmail, message } = req.body;
-
-    if (!resend) {
-      console.log("Resend API key missing. Application log:", { jobTitle, companyName, applicantName, applicantEmail, creatorEmail, message });
-      return res.status(200).json({ success: true, message: "Logged (No API Key)" });
-    }
-
-    try {
-      await resend.emails.send({
-         from: "Tankonomics Jobs <jobs@resend.dev>",
-         to: [creatorEmail],
-         subject: `New Application for ${jobTitle} at ${companyName}`,
-         text: `${applicantName} (${applicantEmail}) has applied for the ${jobTitle} position at ${companyName}.
-
-${message ? `Applicant Message:\n"${message}"\n` : ""}
-Please reach out to them directly via their email: ${applicantEmail}`,
-      });
-
-      res.json({ success: true });
-    } catch (error) {
-      console.error("Error sending application email:", error);
-      res.status(500).json({ error: "Failed to send application" });
-    }
-  });
+        Draft: "${draft}"`,
+    })).text || ""),
+  }));
+  app.all("/api/*", (_req, res) => { res.status(404).json({ error: "Not found." }); });
 
   // Vite middleware for development; static-serve the built bundle in production.
   if (process.env.NODE_ENV !== "production") {

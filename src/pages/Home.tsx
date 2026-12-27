@@ -8,27 +8,31 @@
  *     and the "Share insight" submit button (replacing the heavy purple pill)
  *
  * What's preserved verbatim from the previous version:
- *   - Every data hook (useCollection for posts, news)
  *   - The image upload pipeline (uploadImage helper, blob preview, base64 migration)
  *   - handlePost, handleImageUpload, clearPostImage, handleTechnicalTip
  *   - CommentsModal, RepostModal, ReactionPicker subcomponents (restyled)
- *   - The combined posts + news feed, video detection, repost flow,
+ *   - Video detection, repost flow,
  *     reaction picker, comment threading, report flow
+ *
+ * News lives here since December 2026 (there is no separate News page):
+ * /?show=news and /?show=posts filter the feed, and /news redirects here.
+ * Items carry type "post" or "news"; both take reactions, comments and shares.
  */
 
 import { PageHeader } from "../components/PageHeader";
 import { SafeImage } from "../components/SafeImage";
 import { FeedSidebar } from "../components/FeedSidebar";
-import { publisherName } from "./News";
+import { SharedNewsCard } from "../components/SharedNewsCard";
+import { mergeFeed, publisherName, webLink } from "../lib/news";
+import { useFeedPage } from "../hooks/useFeedPage";
 import { useState, ChangeEvent, useMemo, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../App";
 import { TierGate } from "../components/TierGate";
 import { useCollection, createDocument, updateDocument, removeDocument } from "../hooks/useFirestore";
-import { orderBy, serverTimestamp } from "firebase/firestore";
+import { increment, orderBy, serverTimestamp } from "firebase/firestore";
 import { uploadImage, isInlineImage, migrateDataUrlToStorage } from "../lib/uploadImage";
 import ReportModal from "../components/ReportModal";
-import { GoogleGenAI } from "@google/genai";
 import {
   Heart,
   MessageCircle,
@@ -55,7 +59,7 @@ import {
 } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
-import axios from "axios";
+import { notify, technicalTip } from "../lib/actions";
 import { toast, confirmDialog } from "../lib/dialogs";
 
 const getVideoInfo = (content: string) => {
@@ -75,37 +79,15 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
   const { user, profile } = useAuth();
   const [commentText, setCommentText] = useState("");
   const [quotingComment, setQuotingComment] = useState<any>(null);
-  const { data: comments, loading } = useCollection<any>(`posts/${post.id}/comments`, [orderBy("createdAt", "asc")]);
+  const isNews = post.type === "news";
+  const basePath = isNews ? "news" : "posts";
+  const { data: comments, loading } = useCollection<any>(`${basePath}/${post.id}/comments`, [orderBy("createdAt", "asc")]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const sendNotification = async (type: string) => {
-    if (user?.uid === post.authorUid) return;
-    let targetEmail = post.authorEmail;
-    if (targetEmail) {
-      try {
-        await axios.post("/api/notify", {
-          to: targetEmail,
-          type,
-          fromUser: user?.displayName,
-          postContent: post.content.substring(0, 50) + "...",
-        });
-      } catch (err) {
-        console.error("Notification API failed:", err);
-      }
-    }
-    try {
-      await createDocument("notifications", {
-        recipientUid: post.authorUid,
-        title: type === "comment" ? "New Comment" : "New Reaction",
-        message: `${user?.displayName} ${type === "comment" ? "commented on" : "reacted to"} your post: "${post.content.substring(0, 30)}..."`,
-        type,
-        link: "/",
-        read: false,
-        createdAt: serverTimestamp(),
-      });
-    } catch (err) {
-      console.error("Firestore Notification failed:", err);
-    }
+  const sendNotification = (commentId: string) => {
+    // A story has no author to notify: its authorUid is the admin who added it.
+    if (isNews || user?.uid === post.authorUid) return;
+    notify({ event: "comment", postId: post.id, commentId });
   };
 
   const handleAddComment = async () => {
@@ -122,13 +104,15 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
       if (quotingComment) {
         commentData.quote = { authorName: quotingComment.authorName, content: quotingComment.content };
       }
-      await createDocument(`posts/${post.id}/comments`, commentData);
-      await updateDocument("posts", post.id, { commentsCount: (post.commentsCount || 0) + 1 });
-      sendNotification("comment");
+      const saved = await createDocument(`${basePath}/${post.id}/comments`, commentData);
+      // The comment is already saved, so a failed count must not look like a failed comment.
+      updateDocument(basePath, post.id, { commentsCount: increment(1) }).catch((err) => console.error("Comment count failed:", err));
+      if (saved) sendNotification(saved.id);
       setCommentText("");
       setQuotingComment(null);
     } catch (err) {
       console.error("Comment error:", err);
+      toast("Your comment wasn't saved. Check that your email is verified, then try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -150,6 +134,13 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
 
         <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
           {/* Original post */}
+          {isNews ? (
+          <div className="pb-5 border-b border-border-main">
+            <p className="text-[13px] text-text-body">{publisherName(post.source) || "Industry news"}</p>
+            <p className="text-[15px] font-medium text-text-heading leading-snug mt-1">{post.title}</p>
+            {post.description && <p className="text-[14px] text-text-body leading-relaxed line-clamp-3 mt-1.5">{post.description}</p>}
+          </div>
+          ) : (
           <div className="flex gap-3 pb-5 border-b border-border-main">
             <img src={post.authorPhoto || `https://api.dicebear.com/7.x/initials/svg?seed=${post.authorName}`} className="w-9 h-9 rounded-lg border border-border-main shrink-0" alt="" />
             <div className="min-w-0">
@@ -158,6 +149,7 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
               <p className="text-[14px] text-text-body leading-relaxed mt-2">{post.content}</p>
             </div>
           </div>
+          )}
 
           {/* Comments */}
           {loading ? (
@@ -197,7 +189,7 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
                     <button onClick={() => setQuotingComment(comment)} className="eyebrow tabular text-text-body/40 hover:text-text-heading transition-colors flex items-center gap-1">
                       <Quote className="w-2.5 h-2.5" /> Quote
                     </button>
-                    <button onClick={() => setReportingItem({ item: comment, type: "comment", path: `posts/${post.id}/comments/${comment.id}` })} className="eyebrow tabular text-text-body/30 hover:text-rust transition-colors flex items-center gap-1">
+                    <button onClick={() => setReportingItem({ item: comment, type: "comment", path: `${basePath}/${post.id}/comments/${comment.id}` })} className="eyebrow tabular text-text-body/30 hover:text-rust transition-colors flex items-center gap-1">
                       <Flag className="w-2.5 h-2.5" /> Report
                     </button>
                   </div>
@@ -255,22 +247,31 @@ function RepostModal({ post, onClose }: { post: any; onClose: () => void }) {
   const [repostText, setRepostText] = useState("");
   const [copied, setCopied] = useState(false);
   const [isReposting, setIsReposting] = useState(false);
+  const isNews = post.type === "news";
+  const summary: string = isNews ? post.title || "" : post.content || "";
 
   const handleRepost = async () => {
     if (isReposting) return;
     setIsReposting(true);
     try {
       const repostData: any = {
-        content: repostText.trim() ? `${repostText}\n\n--- Reposted ---\n${post.content}` : post.content,
+        content: isNews
+          ? repostText.trim() || summary
+          : repostText.trim() ? `${repostText}\n\n--- Reposted ---\n${post.content}` : post.content,
         authorUid: user?.uid,
         authorName: user?.displayName || "Anonymous",
         authorJobTitle: profile?.jobTitle || "",
         likesCount: 0,
         commentsCount: 0,
         isRepost: true,
-        originalAuthor: post.authorName,
+        originalAuthor: isNews ? publisherName(post.source) || "industry news" : post.authorName || "a member",
       };
       if (user?.photoURL) repostData.authorPhoto = user.photoURL;
+      if (isNews && webLink(post.url)) {
+        repostData.sharedNews = { id: post.id, title: post.title, url: post.url, source: post.source || "", image: post.image || "" };
+      } else if (post.sharedNews) {
+        repostData.sharedNews = post.sharedNews;
+      }
       await createDocument("posts", repostData);
       onClose();
     } catch (err: any) {
@@ -281,8 +282,10 @@ function RepostModal({ post, onClose }: { post: any; onClose: () => void }) {
     }
   };
 
+  const pageLink = `${window.location.origin}/${isNews ? "news" : "post"}/${post.id || "id"}`;
+
   const copyLink = () => {
-    const link = `${window.location.origin}/post/${post.id || "id"}`;
+    const link = pageLink;
     navigator.clipboard.writeText(link).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -290,8 +293,9 @@ function RepostModal({ post, onClose }: { post: any; onClose: () => void }) {
   };
 
   const shareOnSocial = (platform: string) => {
-    const link = `${window.location.origin}/post/${post.id || "id"}`;
-    const text = encodeURIComponent(post.content.substring(0, 100) + "...");
+    // People outside Tankonomics can't open a members-only page, so a story is shared as the article itself.
+    const link = encodeURIComponent((isNews && webLink(post.url)) || pageLink);
+    const text = encodeURIComponent(summary.length > 100 ? summary.substring(0, 100) + "..." : summary);
     let url = "";
     switch (platform) {
       case "twitter": url = `https://twitter.com/intent/tweet?url=${link}&text=${text}`; break;
@@ -308,7 +312,7 @@ function RepostModal({ post, onClose }: { post: any; onClose: () => void }) {
         <div className="px-5 py-4 border-b border-border-main flex items-center justify-between">
           <div>
             <p className="eyebrow tabular text-text-body/55">Distribute</p>
-            <h2 className="font-display text-xl text-text-heading">Share this post</h2>
+            <h2 className="font-display text-xl text-text-heading">{isNews ? "Share this story" : "Share this post"}</h2>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
             <CloseIcon className="w-4 h-4" />
@@ -328,7 +332,7 @@ function RepostModal({ post, onClose }: { post: any; onClose: () => void }) {
               className="w-full bg-bg-main border border-border-main rounded-xl p-3 text-[14px] focus:border-text-heading outline-none h-20 resize-none transition-colors text-text-body placeholder:text-text-body/40"
             />
             <div className="mt-2 p-3 bg-bg-main border border-border-main rounded-lg italic text-[12px] text-text-body/65 line-clamp-2">
-              "{post.content}"
+              "{summary}"
             </div>
             <button onClick={handleRepost} disabled={isReposting} className="mt-3 w-full inline-flex items-center justify-center gap-2 bg-text-heading text-bg-card py-3 rounded-xl text-[14px] font-medium hover:brightness-110 disabled:opacity-50 transition-all">
               {isReposting ? <><Loader2 className="w-4 h-4 animate-spin" /> Sharing…</> : <>Repost <Send className="w-4 h-4" strokeWidth={1.75} /></>}
@@ -386,34 +390,21 @@ function ReactionPicker({ post }: { post: any }) {
   const { user } = useAuth();
   const [showPicker, setShowPicker] = useState(false);
   const reactions = post.reactions || { like: 0, celebrate: 0, insightful: 0 };
-  const totalReactions = (post.likesCount || 0) + Object.values(reactions).reduce((a: any, b: any) => a + b, 0);
+  const isNews = post.type === "news";
+  // Each reaction raises both likesCount and its own counter, so they must not be added together.
+  const totalReactions = Math.max(post.likesCount || 0, Object.values(reactions).reduce((a: number, b: any) => a + (Number(b) || 0), 0) as number);
 
   const handleReact = async (type: string) => {
     try {
-      const newReactions = { ...reactions };
-      newReactions[type] = (newReactions[type] || 0) + 1;
-      await updateDocument("posts", post.id, {
-        reactions: newReactions,
-        likesCount: (post.likesCount || 0) + 1,
+      await updateDocument(isNews ? "news" : "posts", post.id, {
+        [`reactions.${type}`]: increment(1),
+        likesCount: increment(1),
       });
       setShowPicker(false);
-      if (user?.uid !== post.authorUid) {
-        try {
-          await createDocument("notifications", {
-            recipientUid: post.authorUid,
-            title: "Post Engagement",
-            message: `${user?.displayName} reacted to your post.`,
-            type: "reaction",
-            link: "/",
-            read: false,
-            createdAt: serverTimestamp(),
-          });
-        } catch (err) {
-          console.error("Reaction notification failed:", err);
-        }
-      }
+      if (!isNews && user?.uid !== post.authorUid) notify({ event: "reaction", postId: post.id });
     } catch (err) {
       console.error("Reaction error:", err);
+      toast("Your reaction wasn't saved. Try again in a moment.");
     }
   };
 
@@ -463,6 +454,13 @@ function ReactionPicker({ post }: { post: any }) {
 /* ============================================================
    Home — the feed page
    ============================================================ */
+type FeedFilter = "all" | "posts" | "news";
+const FEED_FILTERS: { key: FeedFilter; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "posts", label: "Posts" },
+  { key: "news", label: "News" },
+];
+
 export default function Home() {
   const MAX_POST_CHARS = 2500;
   const { user, profile, isAdmin, ownedCompanies, tier } = useAuth();
@@ -483,8 +481,11 @@ export default function Home() {
   const [reportingItem, setReportingItem] = useState<{ item: any; type: string; path: string } | null>(null);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [isGeneratingTip, setIsGeneratingTip] = useState(false);
-  const postConstraints = useMemo(() => [orderBy("createdAt", "desc")], []);
-  const newsConstraints = useMemo(() => [orderBy("createdAt", "desc")], []);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const showParam = searchParams.get("show");
+  const show: FeedFilter = showParam === "news" || showParam === "posts" ? showParam : "all";
+  const [postLimit, setPostLimit] = useState(20);
+  const [newsLimit, setNewsLimit] = useState(20);
 
   useEffect(() => {
     if (ownedCompanies.length === 1 && !postAsCompanyId) {
@@ -492,26 +493,30 @@ export default function Home() {
     }
   }, [ownedCompanies]);
 
-  const { data: posts, loading: loadingPosts } = useCollection<any>("posts", postConstraints);
-  const { data: news, loading: loadingNews } = useCollection<any>("news", newsConstraints);
+  const postsPage = useFeedPage("posts", postLimit, show !== "news");
+  const newsPage = useFeedPage("news", newsLimit, show !== "posts");
 
-  const loading = loadingPosts || loadingNews;
+  const loading = postsPage.loading || newsPage.loading;
+  const loadingMore = postsPage.loadingMore || newsPage.loadingMore;
+  const loadFailed = postsPage.failed || newsPage.failed;
+  const hasMore = (show !== "news" && postsPage.hasMore) || (show !== "posts" && newsPage.hasMore);
 
-  const combinedFeed = useMemo(() => {
-    const all = [
-      ...(posts || []).map((p) => ({ ...p, type: "post" })),
-      ...(news || []).map((n) => ({ ...n, type: "news" })),
-    ];
-    return all.sort((a, b) => {
-      const getTimestamp = (item: any) => {
-        if (item.createdAt?.seconds) return item.createdAt.seconds;
-        if (item.createdAt instanceof Date) return item.createdAt.getTime() / 1000;
-        if (typeof item.createdAt === "string") return new Date(item.createdAt).getTime() / 1000;
-        return Date.now() / 1000;
-      };
-      return getTimestamp(b) - getTimestamp(a);
-    });
-  }, [posts, news]);
+  const loadMore = () => {
+    // In "All", older posts come first; older news follows once every post is loaded.
+    if (show !== "news" && postsPage.hasMore) {
+      const next = postLimit + 20;
+      setPostLimit(next);
+      // Always hold enough stories to fill the gaps between the posts.
+      if (show === "all") setNewsLimit((n) => Math.max(n, Math.ceil(next / 3) + 1));
+    } else {
+      setNewsLimit((n) => n + 20);
+    }
+  };
+
+  const combinedFeed = useMemo(
+    () => mergeFeed(show === "news" ? [] : postsPage.items, show === "posts" ? [] : newsPage.items, show === "news" || !postsPage.hasMore),
+    [show, postsPage.items, newsPage.items, postsPage.hasMore],
+  );
 
   const videoPreview = useMemo(() => getVideoInfo(newPost), [newPost]);
 
@@ -580,7 +585,6 @@ export default function Home() {
         content: newPost,
         authorUid: user.uid,
         authorName: selectedCompany ? selectedCompany.name : (profile?.displayName || user.displayName || "Anonymous"),
-        authorEmail: user.email || null,
         authorPhoto: authorPhotoSafe,
         authorJobTitle: selectedCompany ? `${selectedCompany.name} Admin` : (profile?.jobTitle || "Professional"),
         likesCount: 0,
@@ -628,31 +632,12 @@ export default function Home() {
       setPostError("Technical Insight is a premium feature for Pro members and companies managed on Tankonomics.");
       return;
     }
-    const currentMonth = format(new Date(), "yyyy-MM");
-    const usage = profile?.aiUsage?.month === currentMonth ? profile?.aiUsage?.count : 0;
-    const MAX_FREE_TIPS = isAdmin ? 9999 : 10;
-    if (usage >= MAX_FREE_TIPS) {
-      setPostError(`Monthly limit reached (${MAX_FREE_TIPS} insights). Pro limits reset at the start of next month.`);
-      return;
-    }
     setIsGeneratingTip(true);
     try {
-      const ggenAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-      const response = await ggenAI.models.generateContent({
-        model: "gemini-3-flash-preview",
-        contents: `You are a technical editor for an industrial networking platform focused on tank storage and logistics.
-        Take the following draft post and enhance it by adding a concise, professional technical "industry insight" or "tip" that makes the content more valuable to industry peers.
-        Ensure the output is one cohesive professional post.
-
-        Draft: "${newPost}"`,
-      });
-      const generated = response.text;
-      if (generated) {
-        setNewPost(generated.trim());
-        await updateDocument("users", user!.uid, { aiUsage: { month: currentMonth, count: usage + 1 } });
-      }
+      const generated = await technicalTip(newPost);
+      if (generated) setNewPost(generated);
     } catch (err) {
-      console.error("Gemini error:", err);
+      setPostError(err instanceof Error ? err.message : "The insight could not be written.");
     } finally {
       setIsGeneratingTip(false);
     }
@@ -668,12 +653,38 @@ export default function Home() {
 
   const identityAvatar = currentIdentityLogo || `https://api.dicebear.com/7.x/initials/svg?seed=${currentIdentityName}`;
 
+  // Like, comment and share: the same row for posts and news.
+  const actions = (item: any) => (
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-6">
+          <ReactionPicker post={item} />
+          <button
+            type="button"
+            onClick={() => setViewingCommentsPost(item)}
+            className="flex items-center gap-2 text-[14px] text-text-body hover:text-text-heading py-1"
+          >
+            <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
+            <span>Comment</span>
+            {(item.commentsCount || 0) > 0 && <span className="tabular">{item.commentsCount}</span>}
+          </button>
+        </div>
+        <button
+          onClick={() => setSharingPost(item)}
+          type="button"
+          className="flex items-center gap-2 text-[14px] text-text-body hover:text-text-heading py-1"
+        >
+          <Share2 className="w-4 h-4" strokeWidth={1.75} />
+          <span>Share</span>
+        </button>
+      </div>
+  );
+
   return (
     <div className="page-frame py-6 md:py-8">
     <div>
       <PageHeader
         title="Feed"
-        description="Updates and discussion from members and companies in the tank and terminal industry."
+        description="Updates, discussion and industry news for the tank and terminal industry."
       >
         {tier !== "A" && (
           <button
@@ -829,8 +840,28 @@ export default function Home() {
       </div>
       )}
 
+      {/* Filter — kept in the address, so a filtered feed can be linked to */}
+      <div role="group" aria-label="Show in the feed" className="mb-4 inline-flex gap-1 p-1 bg-bg-card border border-border-main rounded-lg">
+        {FEED_FILTERS.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            aria-pressed={show === f.key}
+            onClick={() => setSearchParams(f.key === "all" ? {} : { show: f.key })}
+            className={`px-4 py-1.5 rounded-md text-[14px] font-medium ${show === f.key ? "bg-primary text-white" : "text-text-body hover:bg-bg-main hover:text-text-heading"}`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
       {/* Feed */}
       <div className="space-y-6">
+        {loadFailed && (
+          <p role="alert" className="text-[14px] text-rust bg-rust/5 border border-rust/20 rounded-md px-3 py-2">
+            Part of the feed couldn't be loaded. Reload the page to try again.
+          </p>
+        )}
         {loading
           ? [1, 2, 3].map((i) => (
               <div key={i} className="bg-bg-card border border-border-main rounded-2xl animate-pulse p-6 space-y-4">
@@ -885,6 +916,9 @@ export default function Home() {
                           <span className="sr-only">(opens the publisher's site in a new tab)</span>
                         </a>
                       </div>
+                    </div>
+                    <div className="px-5 py-2.5 border-t border-border-main">
+                      {actions(item)}
                     </div>
                   </article>
                 );
@@ -990,6 +1024,7 @@ export default function Home() {
                   {/* Body */}
                   <div className="px-5 pb-4">
                     <p className="text-[15px] text-text-heading whitespace-pre-wrap leading-relaxed">{item.content}</p>
+                    {item.sharedNews && <SharedNewsCard news={item.sharedNews} />}
 
                     {item.video && (
                       <div className="mt-4 rounded-xl overflow-hidden aspect-video bg-bg-main border border-border-main">
@@ -1028,38 +1063,30 @@ export default function Home() {
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-6">
-                        <ReactionPicker post={item} />
-                        <button
-                          type="button"
-                          onClick={() => setViewingCommentsPost(item)}
-                          className="flex items-center gap-2 text-[14px] text-text-body hover:text-text-heading py-1"
-                        >
-                          <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
-                          <span>Comment</span>
-                          {(item.commentsCount || 0) > 0 && <span className="tabular">{item.commentsCount}</span>}
-                        </button>
-                      </div>
-                      <button
-                        onClick={() => setSharingPost(item)}
-                        type="button"
-                        className="flex items-center gap-2 text-[14px] text-text-body hover:text-text-heading py-1"
-                      >
-                        <Share2 className="w-4 h-4" strokeWidth={1.75} />
-                        <span>Share</span>
-                      </button>
-                    </div>
+                    {actions(item)}
                   </div>
                 </motion.div>
               );
             })}
 
-        {!loading && combinedFeed.length === 0 && (
+        {!loading && !loadFailed && combinedFeed.length === 0 && (
           <div className="bg-bg-card border border-border-main rounded-lg px-5 py-6">
-            <p className="text-[15px] font-medium text-text-heading">No posts yet</p>
-            <p className="text-[14px] text-text-body mt-0.5">Posts from members and companies will appear here.</p>
+            <p className="text-[15px] font-medium text-text-heading">{show === "news" ? "No news yet" : "No posts yet"}</p>
+            <p className="text-[14px] text-text-body mt-0.5">
+              {show === "news" ? "Industry stories will appear here." : "Posts from members and companies will appear here."}
+            </p>
           </div>
+        )}
+
+        {!loading && hasMore && (
+          <button
+            type="button"
+            onClick={loadMore}
+            disabled={loadingMore}
+            className="w-full inline-flex items-center justify-center gap-2 bg-bg-card border border-border-main rounded-lg px-4 py-3 text-[14px] font-medium text-primary hover:bg-bg-main disabled:opacity-60"
+          >
+            {loadingMore ? <><Loader2 className="w-4 h-4 animate-spin" /> Loading…</> : "Load more"}
+          </button>
         )}
       </div>
 

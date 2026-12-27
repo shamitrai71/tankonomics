@@ -1,7 +1,8 @@
-import { useEffect, useState, useRef, createContext, useContext, ReactNode } from "react";
+import { useEffect, useMemo, useState, useRef, createContext, useContext, ReactNode } from "react";
 import { ROLE_LABEL, roleOf, type Role } from "./lib/roles";
 import { companyHqLine } from "./lib/companyFields";
 import { useAllCompanies } from "./lib/companyIndex";
+import { useSiteSearch, type SearchHit } from "./lib/search";
 import { 
   BrowserRouter as Router, 
   Routes, 
@@ -29,7 +30,9 @@ import {
   doc, 
   getDoc, 
   setDoc, 
+  deleteField,
   getDocFromServer,
+  updateDoc,
   onSnapshot,
   orderBy,
   where,
@@ -41,7 +44,6 @@ import {
 } from "firebase/firestore";
 import { 
   LayoutDashboard, 
-  Newspaper, 
   MessageSquare, 
   Calendar, 
   BarChart3, 
@@ -69,11 +71,12 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCollection, updateDocument, removeDocument } from "./hooks/useFirestore";
+import { notify } from "./lib/actions";
+import { startChat as openChat, usePeople } from "./lib/people";
 import { formatDistanceToNow } from "date-fns";
 import { BrandMark } from "./components/BrandMark";
 
 import Home from "./pages/Home";
-import News from "./pages/News";
 import Forums from "./pages/Forums";
 import Events from "./pages/Events";
 import EventDetail from "./pages/EventDetail";
@@ -155,7 +158,6 @@ export const useAuth = () => {
 // unchanged from before the redesign; only the labels are new.
 const MAIN_SECTIONS = [
   { name: "Feed", icon: LayoutDashboard, path: "/" },
-  { name: "News", icon: Newspaper, path: "/news" },
   { name: "Jobs", icon: Briefcase, path: "/jobs" },
   { name: "Surveys", icon: BarChart3, path: "/surveys" },
   { name: "Groups", icon: UserIcon, path: "/groups" },
@@ -167,7 +169,7 @@ const MAIN_SECTIONS = [
 // here shows under a "More" button on desktop and in the phone drawer.
 const MORE_SECTIONS: typeof MAIN_SECTIONS = [];
 function isSectionActive(path: string, pathname: string) {
-  if (path === "/") return pathname === "/" || pathname.startsWith("/post/");
+  if (path === "/") return pathname === "/" || pathname.startsWith("/post/") || pathname.startsWith("/news");
   if (path === "/directory") return pathname.startsWith("/directory") || pathname.startsWith("/business/");
   return pathname === path || pathname.startsWith(path + "/");
 }
@@ -226,16 +228,21 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
   // orderBy makes the 300-doc cap deterministic — "most recent 300" instead of
   // an arbitrary 300, so once a collection grows past that, older docs are the
   // ones that age out of search rather than a silent, unpredictable subset.
-  // Companies are the exception: search covers every company (see
+  // Companies are the exception: the old search covers every company (see
   // lib/companyIndex.ts), read once and shared with the directory page.
-  const { data: searchCompanies } = useAllCompanies(searchEnabled);
-  const { data: searchJobs } = useCollection<any>("jobs", [orderBy("createdAt", "desc"), limit(300)], searchEnabled);
-  const { data: searchGroups } = useCollection<any>("groups", [orderBy("createdAt", "desc"), limit(300)], searchEnabled);
-  const { data: searchTopics } = useCollection<any>("forum_topics", [orderBy("createdAt", "desc"), limit(300)], searchEnabled);
-  const { data: searchEvents } = useCollection<any>("events", [orderBy("createdAt", "desc"), limit(300)], searchEnabled);
-  const { data: searchSurveys } = useCollection<any>("surveys", [orderBy("createdAt", "desc"), limit(300)], searchEnabled);
-  const { data: searchPosts } = useCollection<any>("posts", [orderBy("createdAt", "desc"), limit(300)], searchEnabled);
-  const { data: searchNews } = useCollection<any>("news", [orderBy("createdAt", "desc"), limit(300)], searchEnabled);
+  // These reads are the old search. They run only while Typesense is not set
+  // up or can't be reached (lib/search.ts), because the companies read alone
+  // costs one read per company.
+  const siteSearch = useSiteSearch(debouncedSearch, searchEnabled);
+  const oldSearch = searchEnabled && siteSearch.mode === "old";
+  const { data: searchCompanies } = useAllCompanies(oldSearch);
+  const { data: searchJobs } = useCollection<any>("jobs", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
+  const { data: searchGroups } = useCollection<any>("groups", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
+  const { data: searchTopics } = useCollection<any>("forum_topics", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
+  const { data: searchEvents } = useCollection<any>("events", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
+  const { data: searchSurveys } = useCollection<any>("surveys", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
+  const { data: searchPosts } = useCollection<any>("posts", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
+  const { data: searchNews } = useCollection<any>("news", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
 
   // Tokenized AND matching: split the query into words and require every word
   // to appear SOMEWHERE across the given fields (not necessarily the same one,
@@ -262,7 +269,30 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
   const byRelevance = (primaryOf: (x: any) => any) => (a: any, b: any) => scoreOf(primaryOf(a)) - scoreOf(primaryOf(b));
 
   type SearchResult = { type: string; id: string; title: string; subtitle?: string; go: () => void };
-  const searchResults: SearchResult[] = !searchEnabled ? [] : [
+  const openHit = (h: SearchHit) => {
+    switch (h.collection) {
+      case "companies": return navigate(`/business/${h.id}`);
+      case "jobs": return navigate("/jobs", { state: { openJobId: h.id } });
+      case "groups": return navigate(`/groups/${h.id}`);
+      case "forum_topics": return navigate(`/forums/${h.id}`);
+      case "events": return navigate(`/events/${h.id}`);
+      case "surveys": return navigate("/surveys", { state: { highlightId: h.id } });
+      case "posts": return navigate(`/post/${h.id}`);
+      default: if (/^https?:\/\//.test(h.doc.url || "")) window.open(h.doc.url, "_blank", "noopener,noreferrer");
+    }
+  };
+  const hitSubtitle = ({ collection, doc }: SearchHit) =>
+    collection === "companies" ? [doc.city, doc.state, doc.country].filter(Boolean).join(", ")
+    : collection === "groups" ? doc.description
+    : collection === "forum_topics" ? (doc.authorName ? `by ${doc.authorName}` : undefined)
+    : collection === "events" ? doc.location
+    : collection === "posts" ? doc.authorName
+    : collection === "news" ? doc.source
+    : doc.companyName;
+
+  const searchResults: SearchResult[] = !searchEnabled ? [] : !oldSearch
+    ? siteSearch.hits.map((h) => ({ type: h.type, id: h.id, title: h.doc.title, subtitle: hitSubtitle(h), go: () => openHit(h) }))
+    : [
     ...searchCompanies
       .filter((c: any) => matchesAll(c.name, c.description, companyHqLine(c), ...(c.aliases || []), ...(c.formerNames || []), ...(c.brands || [])))
       .sort(byRelevance((c: any) => c.name))
@@ -305,8 +335,8 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
       .map((n: any) => ({ type: "News", id: n.id, title: n.title, subtitle: n.source, go: () => window.open(n.url, "_blank", "noopener,noreferrer") })),
   ];
 
-  const searchLoading = searchEnabled && searchResults.length === 0 &&
-    [searchCompanies, searchJobs, searchGroups, searchTopics, searchEvents, searchSurveys, searchPosts, searchNews].every(a => a.length === 0);
+  const searchLoading = searchEnabled && searchResults.length === 0 && (!oldSearch ? siteSearch.loading :
+    [searchCompanies, searchJobs, searchGroups, searchTopics, searchEvents, searchSurveys, searchPosts, searchNews].every(a => a.length === 0));
 
   useEffect(() => {
     if (mobileSearchOpen) mobileSearchInputRef.current?.focus();
@@ -342,7 +372,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
   const markAllAsRead = async () => {
     const unread = notifications.filter(n => !n.read);
     const promises = unread.map(n => 
-      setDoc(doc(db, "notifications", n.id), { ...n, read: true })
+      updateDocument("notifications", n.id, { read: true })
     );
     await Promise.all(promises);
   };
@@ -580,6 +610,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
                                       onClick={async (e) => {
                                         e.stopPropagation();
                                         await updateDocument("connections", n.metadata.connectionId, { status: "accepted" });
+                                        notify({ event: "connection", connectionId: n.metadata.connectionId });
                                         await updateDocument("notifications", n.id, { read: true });
                                       }}
                                       className="px-3 py-1.5 bg-text-heading text-bg-card text-[11px] font-medium rounded-lg hover:brightness-110 flex items-center gap-1.5"
@@ -978,52 +1009,31 @@ function Sidebar({ isOpen, onClose, theme }: { isOpen: boolean; onClose: () => v
 
 function NewChatModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
   const { user } = useAuth();
-  const { data: users, loading } = useCollection<any>("users", [where("uid", "!=", user?.uid || "")]);
+  // Only the people this member is connected to (26 Dec 2026).
+  const { data: connections, loading: loadingConnections } = useCollection<any>("connections", [where("userIds", "array-contains", user?.uid || "")], isOpen && !!user);
+  const { people, loading: loadingPeople } = usePeople(
+    connections.filter((c: any) => c.status === "accepted").map((c: any) => c.userIds.find((u: string) => u !== user?.uid)));
+  const loading = loadingConnections || loadingPeople;
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
 
-  const filteredUsers = users.filter(u => 
+  const filteredUsers = people.filter(u => 
     u.displayName?.toLowerCase().includes(search.toLowerCase()) || 
     u.jobTitle?.toLowerCase().includes(search.toLowerCase())
   );
 
   const startChat = async (recipient: any) => {
-    const { addDoc, collection, query, getDocs } = await import("firebase/firestore");
-    
-    // Check if chat already exists
-    const chatsRef = collection(db, "chats");
-    const q = query(chatsRef, where("participants", "array-contains", user?.uid));
-    const snapshot = await getDocs(q);
-    
-    let existingChat = null;
-    snapshot.forEach(doc => {
-      const data = doc.data();
-      if (data.participants.includes(recipient.uid)) {
-        existingChat = { id: doc.id, ...data };
-      }
-    });
-
-    if (existingChat) {
-      navigate(`/messages/${(existingChat as any).id}`);
-    } else {
-      const newChat = await addDoc(chatsRef, {
-        participants: [user?.uid, recipient.uid],
-        participantData: {
-          [user?.uid || ""]: {
-            displayName: user?.displayName,
-            photoURL: user?.photoURL
-          },
-          [recipient.uid]: {
-            displayName: recipient.displayName,
-            photoURL: recipient.photoURL
-          }
-        },
-        lastMessageAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      navigate(`/messages/${newChat.id}`);
+    if (!user) return;
+    try {
+      const { collection, query, getDocs } = await import("firebase/firestore");
+      const mine = await getDocs(query(collection(db, "chats"), where("participants", "array-contains", user.uid)));
+      const existing = mine.docs.find((d) => d.data().participants.includes(recipient.uid));
+      navigate(`/messages/${existing ? existing.id : await openChat(user.uid, recipient.uid)}`);
+      onClose();
+    } catch (err) {
+      console.error("Error starting chat:", err);
+      toast("The chat could not be opened. You can message people you're connected to.", "error");
     }
-    onClose();
   };
 
   return (
@@ -1038,7 +1048,7 @@ function NewChatModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => voi
           >
             <div className="p-8 border-b border-border-main">
                <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-2xl font-black text-text-heading uppercase tracking-tighter">New Transmission</h2>
+                  <h2 className="text-2xl font-black text-text-heading uppercase tracking-tighter">New message</h2>
                   <button onClick={onClose} className="p-2 hover:bg-bg-main rounded-xl transition-colors">
                      <X className="w-5 h-5 text-text-body/40" />
                   </button>
@@ -1058,7 +1068,7 @@ function NewChatModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => voi
                {loading ? (
                  <div className="p-8 text-center"><Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" /></div>
                ) : filteredUsers.length === 0 ? (
-                 <div className="p-8 text-center text-text-body/30 text-xs font-black uppercase tracking-widest">No matching agents found</div>
+                 <div className="p-8 text-center text-text-body/30 text-xs font-black uppercase tracking-widest">No connections found</div>
                ) : (
                  filteredUsers.map(u => (
                    <button 
@@ -1073,7 +1083,7 @@ function NewChatModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => voi
                      />
                      <div className="text-left">
                         <p className="text-sm font-black text-text-heading group-hover:text-primary transition-colors">{u.displayName}</p>
-                        <p className="text-[10px] font-black text-text-body/40 uppercase tracking-widest">{u.jobTitle || "Protocol Member"}</p>
+                        <p className="text-[10px] font-black text-text-body/40 uppercase tracking-widest">{u.jobTitle || "Member"}</p>
                      </div>
                      <Plus className="w-5 h-5 text-text-body/20 ml-auto group-hover:text-primary transition-all group-hover:scale-110" />
                    </button>
@@ -1368,7 +1378,10 @@ function GoogleGlyph() {
 // --- Main App Component ---
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<any | null>(null);
+  const [publicProfile, setProfile] = useState<any | null>(null);
+  const [privateProfile, setPrivateProfile] = useState<any | null>(null);
+  // The signed-in person's own view: the public profile plus their private details.
+  const profile = useMemo(() => (publicProfile ? { ...publicProfile, ...(privateProfile || {}) } : null), [publicProfile, privateProfile]);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   // True once the admin check for the signed-in user has finished, so admin-only
@@ -1429,6 +1442,7 @@ export default function App() {
   useEffect(() => {
     if (!user) {
       setProfile(null);
+      setPrivateProfile(null);
       setHasBlueprint(false);
       setIsAdmin(false);
       setAdminChecked(false);
@@ -1441,6 +1455,7 @@ export default function App() {
     // user signs out. Declared at function scope (not inside try) so the
     // cleanup return below can see them.
     let profileUnsub: (() => void) | undefined;
+    let privateUnsub: (() => void) | undefined;
     let companiesUnsub: (() => void) | undefined;
     let blueprintUnsub: (() => void) | undefined;
 
@@ -1465,7 +1480,6 @@ export default function App() {
           const newProfile = {
             uid: user.uid,
             displayName: user.displayName || "New Member",
-            email: user.email || "",
             photoURL: user.photoURL || "",
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
@@ -1484,8 +1498,6 @@ export default function App() {
             bio: "",
             skills: [],
             badges: [],
-            savedJobs: [],
-            aiUsage: {},
             socialLinks: {
               linkedin: "",
               twitter: "",
@@ -1518,6 +1530,24 @@ export default function App() {
           });
         }
 
+        // Email and saved jobs live in user_private/{uid} (26 Dec 2026). Move
+        // them out of an older profile the first time its owner signs in.
+        try {
+          const privateRef = doc(db, "user_private", user.uid);
+          const privateSnap = await getDoc(privateRef);
+          const old: any = userSnap.data() || {};
+          if (user.email && privateSnap.data()?.email !== user.email) {
+            const saved = privateSnap.data()?.savedJobs ?? old.savedJobs;
+            await setDoc(privateRef, { email: user.email, ...(Array.isArray(saved) ? { savedJobs: saved } : {}), updatedAt: serverTimestamp() }, { merge: true });
+          }
+          if ("email" in old || "savedJobs" in old || "aiUsage" in old) {
+            await updateDoc(userRef, { email: deleteField(), savedJobs: deleteField(), aiUsage: deleteField(), updatedAt: serverTimestamp() });
+          }
+        } catch (e) {
+          console.warn("Private details not moved yet:", e);
+        }
+        privateUnsub = onSnapshot(doc(db, "user_private", user.uid), (d) => setPrivateProfile(d.data() || null), (e) => console.error("Private details:", e));
+
         // Attach the real-time listener AFTER ensuring the doc exists.
         profileUnsub = onSnapshot(
           userRef,
@@ -1538,7 +1568,7 @@ export default function App() {
         const adminRef = doc(db, "admins", user.uid);
         const adminSnap = await getDoc(adminRef);
         const isSuperAdminEmail =
-          user.email != null &&
+          user.email != null && user.emailVerified &&
           SUPER_ADMIN_EMAILS.includes(user.email as any);
 
         // Super-admin emails are admins regardless of whether the backing doc
@@ -1587,6 +1617,7 @@ export default function App() {
 
     return () => {
       profileUnsub?.();
+      privateUnsub?.();
       companiesUnsub?.();
       blueprintUnsub?.();
     };
@@ -1725,7 +1756,8 @@ export default function App() {
                   <AnimatePresence mode="wait">
                     <Routes>
                       <Route path="/" element={<Home />} />
-                      <Route path="/news" element={<News />} />
+                      <Route path="/news" element={<Navigate to="/?show=news" replace />} />
+                      <Route path="/news/:newsId" element={<PostDetail />} />
                       <Route path="/forums" element={<Forums />} />
                       <Route path="/events" element={<Events />} />
                       <Route path="/events/:eventId" element={<EventDetail />} />

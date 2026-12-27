@@ -21,6 +21,7 @@ import { companyInitials, companyStatus, STATUS_LABEL } from "../lib/companyDisp
 import { companyHqLine, companyDescription, companyLinkedin, companyTypeLabels, companyOtherNames, locationTypeLabel, normaliseLocationType, mapsUrl, RELATIONSHIP_LABEL, LOCATION_ROLE_LABEL } from "../lib/companyFields";
 import { useParams, Link } from "react-router-dom";
 import { useCollection, createDocument, updateDocument } from "../hooks/useFirestore";
+import { useCategories } from "../hooks/useCachedCollection";
 import { useAuth } from "../App";
 import {
   Building2,
@@ -46,9 +47,10 @@ import {
   Search,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { serverTimestamp, where, orderBy } from "firebase/firestore";
+import { deleteField, serverTimestamp, where, orderBy } from "firebase/firestore";
 import { db } from "../firebase";
 import { formatDistanceToNow } from "date-fns";
+import { claimCompany } from "../lib/actions";
 import { toast, confirmDialog } from "../lib/dialogs";
 
 // Company-level "all sites on TankBazaar" CTA. TankBazaar currently only
@@ -70,44 +72,16 @@ function ClaimModal({ company, onClose }: { company: any; onClose: () => void })
   const handleSubmit = async () => {
     if (!justification.trim() || isSubmitting) return;
 
-    // Email domain check (27 Nov 2026): many companies, smaller Indian firms
-    // above all, use Gmail or similar, so a mismatch no longer blocks the
-    // claim. It is recorded on the claim and shown to the admin, who checks
-    // the claimant some other way before approving.
-    let emailDomainMatches: boolean | null = null;
-    if (company.website) {
-      try {
-        const url = new URL(company.website.startsWith("http") ? company.website : `https://${company.website}`);
-        const companyDomain = url.hostname.replace("www.", "");
-        const userDomain = user?.email?.split("@")[1];
-
-        emailDomainMatches = !!userDomain && (
-          userDomain.toLowerCase().includes(companyDomain.toLowerCase()) ||
-          companyDomain.toLowerCase().includes(userDomain.toLowerCase())
-        );
-      } catch (err) {
-        console.warn("Could not parse company website for domain validation", err);
-      }
-    }
-
     setError("");
     setIsSubmitting(true);
     try {
-      await createDocument("company_claims", {
-        companyId: company.id,
-        userUid: user?.uid,
-        userName: user?.displayName,
-        userEmail: user?.email,
-        justification,
-        emailDomainMatches,
-        status: "pending",
-        createdAt: serverTimestamp(),
-      });
+      // The server records the claimant's confirmed email and checks it against the website.
+      await claimCompany(company.id, justification);
       setSubmitted(true);
       setTimeout(onClose, 2000);
     } catch (err) {
       console.error(err);
-      setError("The claim could not be submitted. Please try again.");
+      setError(err instanceof Error ? err.message : "The claim could not be submitted. Try again in a moment.");
     } finally {
       setIsSubmitting(false);
     }
@@ -149,7 +123,7 @@ function ClaimModal({ company, onClose }: { company: any; onClose: () => void })
               <li>An administrator reviews the claim.</li>
               <li>Management access is given only after it is approved.</li>
             </ol>
-            <p className="text-[12px] text-text-body/70 -mt-2">Your account email must match the company's website domain.</p>
+            <p className="text-[12px] text-text-body/70 -mt-2">If your account email isn't on the company's website domain, we'll check with you another way.</p>
 
             <label className="block">
               <span className="eyebrow text-text-body mb-2 block">Your role and proof of affiliation</span>
@@ -195,7 +169,7 @@ export default function CompanyProfile() {
   // Locations now live in their own subcollection (companies/{id}/locations),
   // not an array field on the company doc — see docs/LOCATION_CLAIMING_DRAFT.md.
   const { data: locations } = useCollection<any>(id ? `companies/${id}/locations` : "companies", [], !!id);
-  const { data: categories } = useCollection<any>("company_categories");
+  const { data: categories } = useCategories();
   const { data: employees } = useCollection<any>("users", [where("companyId", "==", id)]);
   const { data: companyPosts } = useCollection<any>("posts", [where("companyId", "==", id), orderBy("createdAt", "desc")]);
   const { data: productRecommendations } = useCollection<any>("product_recommendations", [where("companyId", "==", id)]);
@@ -219,6 +193,8 @@ export default function CompanyProfile() {
   const [engagementLoading, setEngagementLoading] = useState(false);
 
   const company = companies[0];
+  // A confirmation counts only on the page of the company that gave it.
+  const isConfirmed = (emp: any) => emp.isVerifiedByCompany === true && emp.verifiedByCompanyId === id;
   // Parent company (T3 §13): shown as "Subsidiary of …" when it has a page here.
   const parentSlug: string = company?.parentSlug || "";
   const { data: parentCompanies } = useCollection<any>("companies", [where("__name__", "==", parentSlug || "__none__")], !!parentSlug);
@@ -1006,14 +982,14 @@ export default function CompanyProfile() {
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
                               <p className="text-[14px] font-medium text-text-heading truncate">{emp.displayName}</p>
-                              {emp.isVerifiedByCompany && (
+                              {isConfirmed(emp) && (
                                 <span className="shrink-0 w-4 h-4 rounded-full bg-accent text-white flex items-center justify-center" title="Confirmed by the company">
                                   <Check className="w-2.5 h-2.5" strokeWidth={2.5} />
                                 </span>
                               )}
                             </div>
                             <p className="eyebrow tabular text-text-body/55 truncate">{emp.jobTitle || "Technical specialist"}</p>
-                            {emp.isVerifiedByCompany ? (
+                            {isConfirmed(emp) ? (
                               <p className="eyebrow tabular text-accent mt-0.5 inline-flex items-center gap-1">
                                 <ShieldCheck className="w-2.5 h-2.5" strokeWidth={2} /> Confirmed by the company
                               </p>
@@ -1025,7 +1001,7 @@ export default function CompanyProfile() {
                           </div>
                         </Link>
 
-                        {isOwner && !emp.isVerifiedByCompany && (
+                        {isOwner && !isConfirmed(emp) && (
                           <button
                             onClick={async () => {
                               if (await confirmDialog(`Confirm that ${emp.displayName} currently works at ${company.name}?`)) {
@@ -1074,6 +1050,7 @@ export default function CompanyProfile() {
                                   }
                                 } catch (err) {
                                   console.error("Verification failed:", err);
+                                  toast("That could not be saved. Try again in a moment.", "error");
                                 }
                               }
                             }}
@@ -1084,15 +1061,14 @@ export default function CompanyProfile() {
                           </button>
                         )}
 
-                        {isOwner && emp.isVerifiedByCompany && emp.id !== user?.uid && (
+                        {isOwner && isConfirmed(emp) && emp.id !== user?.uid && (
                           <button
                             onClick={async () => {
                               if (await confirmDialog(`Remove the confirmation for ${emp.displayName}?`)) {
                                 try {
                                   await updateDocument("users", emp.id, {
-                                    isVerifiedByCompany: false,
-                                    verifiedAt: null,
-                                    verifiedByUid: null,
+                                    isVerifiedByCompany: false, verifiedByCompanyId: deleteField(), verifiedByCompanyName: deleteField(),
+                                    verifiedAt: deleteField(), verifiedByUid: deleteField(),
                                   });
                                 } catch (err) {
                                   console.error("Revocation failed:", err);

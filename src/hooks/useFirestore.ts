@@ -14,6 +14,14 @@ import {
 } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { db, auth } from "../firebase";
+import { syncSearch } from "../lib/search";
+import { clearCachedCollection } from "./useCachedCollection";
+
+/** After a save: keep the search index and the browser's saved lists in step. */
+function afterWrite(path: string, id: string, changed?: any) {
+  if (path === "company_categories" || path === "taxonomy") clearCachedCollection(path);
+  syncSearch(path, id, changed);
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -159,10 +167,12 @@ export function useCollectionGroup<T>(collectionId: string, constraints: QueryCo
 
 export async function createDocument(path: string, data: any) {
   try {
-    return await addDoc(collection(db, path), {
+    const ref = await addDoc(collection(db, path), {
       ...data,
       createdAt: serverTimestamp()
     });
+    afterWrite(path, ref.id);
+    return ref;
   } catch (err) {
     handleFirestoreError(err, OperationType.CREATE, path);
   }
@@ -171,10 +181,11 @@ export async function createDocument(path: string, data: any) {
 export async function updateDocument(path: string, id: string, data: any) {
   try {
     const ref = doc(db, path, id);
-    return await updateDoc(ref, {
+    await updateDoc(ref, {
       ...data,
       updatedAt: serverTimestamp()
     });
+    afterWrite(path, id, data);
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `${path}/${id}`);
   }
@@ -183,10 +194,11 @@ export async function updateDocument(path: string, id: string, data: any) {
 export async function setDocument(path: string, id: string, data: any) {
   try {
     const ref = doc(db, path, id);
-    return await setDoc(ref, {
+    await setDoc(ref, {
       ...data,
       updatedAt: serverTimestamp()
     }, { merge: true });
+    afterWrite(path, id, data);
   } catch (err) {
     handleFirestoreError(err, OperationType.UPDATE, `${path}/${id}`);
   }
@@ -195,7 +207,8 @@ export async function setDocument(path: string, id: string, data: any) {
 export async function removeDocument(path: string, id: string) {
   try {
     const ref = doc(db, path, id);
-    return await deleteDoc(ref);
+    await deleteDoc(ref);
+    afterWrite(path, id);
   } catch (err) {
     handleFirestoreError(err, OperationType.DELETE, `${path}/${id}`);
   }

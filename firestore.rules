@@ -14,9 +14,12 @@ service cloud.firestore {
     // Tier B (Member): email-verified (decided 12 Dec 2026). A Blueprint is
     // not needed for membership; it is needed to be a job candidate, which
     // isValidSelfApplication checks.
+    // The account must also be approved (26 Dec 2026): a pending account with a
+    // confirmed email could post before.
     function isVerifiedMember() {
       return isSignedIn() &&
-             request.auth.token.email_verified == true;
+             request.auth.token.email_verified == true &&
+             isApprovedUser();
     }
 
     function isOwner(userId) {
@@ -26,9 +29,15 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn() && (
         exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
-        request.auth.token.email == "petrodeksystems@gmail.com" ||
-        request.auth.token.email == "esraigroup@gmail.com"
+        isFoundingAdmin()
       );
+    }
+
+    // Recognised by email only when the address is confirmed (26 Dec 2026).
+    function isFoundingAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email in ["petrodeksystems@gmail.com", "esraigroup@gmail.com"];
     }
 
     // Pre-launch access gate (see REQUIRE_APPROVAL_TO_VIEW in src/App.tsx).
@@ -67,9 +76,8 @@ service cloud.firestore {
 
     // --- Validation Helpers ---
     function isValidUser(data) {
-      return data.keys().hasAll(['uid', 'email', 'displayName']) &&
+      return data.keys().hasAll(['uid', 'displayName']) &&
              data.uid is string && data.uid.size() <= 128 &&
-             data.email is string && data.email.size() <= 256 &&
              data.displayName is string && data.displayName.size() <= 128 &&
              (!('photoURL' in data.keys()) || data.photoURL == null || (data.photoURL is string && data.photoURL.size() <= 2097152)) &&
              (!('bio' in data.keys()) || data.bio == null || (data.bio is string && data.bio.size() <= 5000)) &&
@@ -81,19 +89,48 @@ service cloud.firestore {
              (!('isFounder' in data.keys()) || data.isFounder is bool) &&
              (!('founderSince' in data.keys()) || data.founderSince == null || data.founderSince is timestamp) &&
              (!('isPublic' in data.keys()) || data.isPublic is bool) &&
-             (!('aiUsage' in data.keys()) || data.aiUsage is map) &&
              (!('skills' in data.keys()) || data.skills is list) &&
              (!('badges' in data.keys()) || data.badges is list) &&
              (!('profileLabels' in data.keys()) || data.profileLabels is map) &&
              (!('socialLinks' in data.keys()) || data.socialLinks is map) &&
-             (!('savedJobs' in data.keys()) || data.savedJobs is list) &&
+             // Private details live in user_private/{uid}, never here.
+             !data.keys().hasAny(['email', 'savedJobs', 'aiUsage']) &&
              (!('isVerifiedByCompany' in data.keys()) || data.isVerifiedByCompany is bool) &&
              (!('verifiedByCompanyId' in data.keys()) || data.verifiedByCompanyId is string) &&
              (!('verifiedByCompanyName' in data.keys()) || data.verifiedByCompanyName is string) &&
-             (!('verifiedByUid' in data.keys()) || data.verifiedByUid is string) &&
+             (!('verifiedByUid' in data.keys()) || data.verifiedByUid == null || data.verifiedByUid is string) &&
              (!('verifiedAt' in data.keys()) || data.verifiedAt is timestamp || data.verifiedAt == null) &&
              (!('updatedAt' in data.keys()) || data.updatedAt is timestamp || data.updatedAt == null) &&
              data.uid == request.auth.uid; // Identity Integrity
+    }
+
+    function verificationFields() {
+      return ['isVerifiedByCompany', 'verifiedByCompanyId', 'verifiedByCompanyName', 'verifiedAt', 'verifiedByUid'];
+    }
+
+    function hasNoVerification(data) {
+      return data.get('isVerifiedByCompany', false) == false &&
+             !data.keys().hasAny(['verifiedByCompanyId', 'verifiedByCompanyName', 'verifiedAt', 'verifiedByUid']);
+    }
+
+    // What a person may change on their own profile. They can clear their
+    // company confirmation but never set it, and changing company clears it.
+    function isOwnProfileChange(after, before) {
+      return after.diff(before).affectedKeys().hasOnly(['displayName', 'photoURL', 'bio', 'industrySegment', 'company', 'companyId',
+               'jobTitle', 'isPublic', 'skills', 'profileLabels', 'socialLinks', 'updatedAt', 'uid', 'badges',
+               'email', 'savedJobs', 'aiUsage',
+               'isVerifiedByCompany', 'verifiedByCompanyId', 'verifiedByCompanyName', 'verifiedAt', 'verifiedByUid']) &&
+             (after.get('companyId', '') == before.get('companyId', '') || hasNoVerification(after)) &&
+             (!after.diff(before).affectedKeys().hasAny(verificationFields()) || hasNoVerification(after));
+    }
+
+    // The owner of the company a person chose confirms them, or takes it back.
+    function isStaffConfirmation(after, before) {
+      return after.diff(before).affectedKeys().hasOnly(['isVerifiedByCompany', 'verifiedByCompanyId', 'verifiedByCompanyName', 'verifiedAt', 'verifiedByUid', 'updatedAt']) &&
+             (hasNoVerification(after) ||
+              (after.isVerifiedByCompany == true &&
+               after.verifiedByCompanyId == before.companyId &&
+               after.verifiedByUid == request.auth.uid));
     }
 
     function isValidEndorsement(data) {
@@ -166,6 +203,26 @@ service cloud.firestore {
              (!('isFeatured' in data.keys()) || data.isFeatured is bool);
     }
 
+    // A member's reaction to, or comment on, a story: only the counters move,
+    // and by at most one at a time. The story itself stays admin-only.
+    function isNewsEngagement(after, before) {
+      return after.diff(before).affectedKeys().hasOnly(['likesCount', 'commentsCount', 'reactions', 'updatedAt']) &&
+             ((after.get('likesCount', 0) - before.get('likesCount', 0)) in [0, 1]) &&
+             ((after.get('commentsCount', 0) - before.get('commentsCount', 0)) in [0, 1]) &&
+             after.get('reactions', {}).keys().hasOnly(['like', 'celebrate', 'insightful']) &&
+             ((after.get(['reactions', 'like'], 0) - before.get(['reactions', 'like'], 0)) in [0, 1]) &&
+             ((after.get(['reactions', 'celebrate'], 0) - before.get(['reactions', 'celebrate'], 0)) in [0, 1]) &&
+             ((after.get(['reactions', 'insightful'], 0) - before.get(['reactions', 'insightful'], 0)) in [0, 1]);
+    }
+
+    // A news story attached to a member's post when they share it.
+    function isValidSharedNews(n) {
+      return n is map &&
+             n.keys().hasOnly(['id', 'title', 'url', 'source', 'image']) &&
+             n.title is string && n.title.size() <= 512 &&
+             n.url is string && n.url.size() <= 2048 && n.url.matches('^https?://.*');
+    }
+
     function isValidPost(data) {
       return data.keys().hasAll(['content', 'authorUid', 'createdAt']) &&
              data.content is string && data.content.size() <= 10000 &&
@@ -185,6 +242,7 @@ service cloud.firestore {
              (!('companyLogo' in data.keys()) || data.companyLogo == null || (data.companyLogo is string && data.companyLogo.size() <= 2097152)) &&
              (!('video' in data.keys()) || data.video == null || (data.video is map)) &&
              (!('reactions' in data.keys()) || data.reactions is map) &&
+             (!('sharedNews' in data.keys()) || isValidSharedNews(data.sharedNews)) &&
              (!('updatedAt' in data.keys()) || data.updatedAt == request.time);
     }
 
@@ -238,7 +296,7 @@ service cloud.firestore {
     function isValidReport(data) {
       return data.keys().hasAll(['targetId', 'targetType', 'reason', 'reporterUid', 'createdAt']) &&
              data.targetId is string &&
-             data.targetType in ['post', 'comment', 'profile'] &&
+             data.targetType in ['post', 'comment', 'profile', 'topic', 'news'] &&
              data.reason is string && data.reason.size() <= 2000 &&
              data.reporterUid == request.auth.uid &&
              data.createdAt == request.time;
@@ -273,20 +331,12 @@ service cloud.firestore {
              (!('locations' in data.keys()) || data.locations is list);
     }
 
-    function isValidCompanyClaim(data) {
-      return data.keys().hasAll(['companyId', 'userUid', 'justification']) &&
-             data.companyId is string &&
-             data.userUid == request.auth.uid &&
-             data.justification is string && data.justification.size() <= 2000;
-    }
-
     function isValidJob(data) {
-      return data.keys().hasAll(['title', 'description', 'companyName', 'creatorUid', 'creatorEmail']) &&
+      return data.keys().hasAll(['title', 'description', 'companyName', 'creatorUid']) &&
              data.title is string && data.title.size() <= 256 &&
              data.description is string && data.description.size() <= 5000 &&
              data.companyName is string && data.companyName.size() <= 256 &&
              data.creatorUid == request.auth.uid &&
-             data.creatorEmail is string &&
              (!('companyId' in data.keys()) || data.companyId == null || data.companyId is string) &&
              (!('companyLogo' in data.keys()) || data.companyLogo == null || data.companyLogo is string) &&
              (!('location' in data.keys()) || data.location == null || data.location is string) &&
@@ -338,6 +388,8 @@ service cloud.firestore {
              // Candidates need a Blueprint (doc id = their uid).
              exists(/databases/$(database)/documents/resumes/$(request.auth.uid)) &&
              data.status == 'applied' &&
+             // The application goes to whoever posted that job, nobody else.
+             get(/databases/$(database)/documents/jobs/$(data.jobId)).data.creatorUid == data.companyOwnerUid &&
              (!('score' in data.keys()) || data.score == null) &&
              (!('adminUid' in data.keys()) || data.adminUid == null);
     }
@@ -359,17 +411,17 @@ service cloud.firestore {
 
     function isValidConnection(data) {
       return data.keys().hasAll(['userIds', 'status', 'requesterId', 'createdAt']) &&
-             data.userIds is list && data.userIds.size() == 2 &&
+             isPair(data.userIds) &&
              request.auth.uid in data.userIds &&
              data.requesterId == request.auth.uid &&
-             data.status in ['pending', 'accepted', 'rejected'] &&
+             data.status == 'pending' &&
              data.createdAt == request.time;
     }
 
     function isValidGroup(data) {
       return data.keys().hasAll(['name', 'creatorUid', 'createdAt']) &&
              data.name is string && data.name.size() <= 128 &&
-             data.creatorUid == request.auth.uid &&
+             data.creatorUid is string &&
              data.createdAt is timestamp &&
              (!('description' in data.keys()) || data.description is string) &&
              (!('iconUrl' in data.keys()) || data.iconUrl is string) &&
@@ -412,6 +464,13 @@ service cloud.firestore {
              (!('userCompany' in data.keys()) || data.userCompany == null || data.userCompany is string);
     }
 
+    function isOwnJoin(member, group) {
+      return (member.role == 'pending' && member.get('status', '') == 'pending') ||
+             (member.role == 'creator' && group.creatorUid == request.auth.uid) ||
+             (member.role == 'member' && member.get('status', '') == 'approved' &&
+              (isAdmin() || (group.get('isPrivate', false) == false && group.get('status', '') == 'approved')));
+    }
+
     function isValidForumTopic(data) {
       return data.keys().hasAll(['title', 'categoryIds', 'authorUid', 'createdAt']) &&
              data.title is string && data.title.size() <= 512 &&
@@ -450,13 +509,59 @@ service cloud.firestore {
              get(/databases/$(database)/documents/users/$(uid)).data.get('companyId', '') != '';
     }
 
-    function isGroupAdmin(groupId) {
-      let group = get(/databases/$(database)/documents/groups/$(groupId)).data;
-      return request.auth.uid == group.creatorUid || request.auth.uid in group.admins;
+    // Only the approved owner speaks for a company. Choosing a company in your
+    // own profile never counts (26 Dec 2026).
+    function ownsApprovedCompany(companyId) {
+      let company = get(/databases/$(database)/documents/companies/$(companyId)).data;
+      return company.ownerUid == request.auth.uid && company.status == 'approved';
     }
 
+    function namesNoCompany(data) {
+      return data.get('companyId', '') in [null, ''] && data.get('companyName', '') in [null, ''];
+    }
+
+    function mayPublishAs(data) {
+      return namesNoCompany(data) || isAdmin() ||
+             (data.companyId is string && data.companyId.size() > 0 && ownsApprovedCompany(data.companyId));
+    }
+
+    function keepsCompany(after, before) {
+      return !after.diff(before).affectedKeys().hasAny(['companyId', 'companyName', 'companyLogo']);
+    }
+
+    function isGroupAdmin(groupId) {
+      let group = get(/databases/$(database)/documents/groups/$(groupId)).data;
+      return request.auth.uid == group.creatorUid || request.auth.uid in group.get('admins', []);
+    }
+
+    // A join request waiting for approval is not membership (26 Dec 2026).
     function isGroupMember(groupId) {
-      return exists(/databases/$(database)/documents/group_members/$(groupId + "_" + request.auth.uid));
+      let member = get(/databases/$(database)/documents/group_members/$(groupId + "_" + request.auth.uid)).data;
+      return member.get('status', 'approved') == 'approved' && member.role in ['member', 'admin', 'creator'];
+    }
+
+    // Connections and chats use one id per pair: the two uids in order.
+    function isPair(uids) {
+      return uids is list && uids.size() == 2 && uids[0] is string && uids[1] is string && uids[0] < uids[1];
+    }
+
+    function pairId(uids) {
+      return uids[0] + '_' + uids[1];
+    }
+
+    function isBlocked(uids) {
+      return exists(/databases/$(database)/documents/blocks/$(uids[0] + '_' + uids[1])) ||
+             exists(/databases/$(database)/documents/blocks/$(uids[1] + '_' + uids[0]));
+    }
+
+    function areConnected(uids) {
+      return get(/databases/$(database)/documents/connections/$(pairId(uids))).data.status == 'accepted';
+    }
+
+    // A job application or suggested match between the two people.
+    function areMatched(uids, matchId) {
+      let m = get(/databases/$(database)/documents/job_matches/$(matchId)).data;
+      return m.userUid in uids && m.companyOwnerUid in uids && m.userUid != m.companyOwnerUid;
     }
 
     function isValidMessage(data) {
@@ -515,57 +620,78 @@ service cloud.firestore {
     }
 
     match /connections/{connectionId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && isValidId(connectionId) && isValidConnection(incoming());
-      allow update: if isValidId(connectionId) && isSignedIn() && (request.auth.uid in resource.data.userIds) &&
-                    (!incoming().diff(existing()).affectedKeys().hasAny(['userIds', 'requesterId', 'createdAt'])) &&
-                    (incoming().status in ['pending', 'accepted', 'rejected']);
-      allow delete: if isSignedIn() && isValidId(connectionId) && (request.auth.uid in resource.data.userIds);
+      allow read: if isApprovedUser();
+      // A request always starts as pending, and only the other person answers.
+      allow create: if isApprovedUser() && isValidConnection(incoming()) &&
+                    connectionId == pairId(incoming().userIds) &&
+                    !isBlocked(incoming().userIds);
+      allow update: if isSignedIn() && (request.auth.uid in existing().userIds) &&
+                    existing().requesterId != request.auth.uid &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+                    incoming().status in ['accepted', 'rejected'];
+      // A declined request stays, so the same person can't ask again and again.
+      allow delete: if isSignedIn() && (request.auth.uid in existing().userIds) &&
+                    (existing().status != 'rejected' || existing().requesterId != request.auth.uid);
     }
 
     match /chats/{chatId} {
       allow read: if isSignedIn() && (request.auth.uid in resource.data.participants);
-      // Messaging baseline: a verified member (B+) may start a chat they're a
-      // participant in. Connection/match requirements are enforced in the app
-      // (where the "Message" action only appears for connections or matched
-      // company↔candidate pairs); B-tier gating here blocks spam at the rules
-      // level. (Was previously isPro-only, which wrongly limited messaging to
-      // premium users — see USER_TIERS.md.)
+      // A chat needs an accepted connection or a job match, checked here
+      // (26 Dec 2026). Admins may write to anyone. Nobody can write to a
+      // person who blocked them.
       allow create: if isVerifiedMember() &&
-                    (request.auth.uid in incoming().participants);
-      allow update: if isSignedIn() && (request.auth.uid in resource.data.participants);
+                    incoming().keys().hasOnly(['participants', 'matchId', 'createdAt', 'lastMessageAt', 'updatedAt']) &&
+                    isPair(incoming().participants) &&
+                    chatId == pairId(incoming().participants) &&
+                    (request.auth.uid in incoming().participants) &&
+                    !isBlocked(incoming().participants) &&
+                    (isAdmin() ||
+                     ('matchId' in incoming().keys() ? areMatched(incoming().participants, incoming().matchId)
+                                                     : areConnected(incoming().participants)));
+      // The two people never change.
+      allow update: if isSignedIn() && (request.auth.uid in existing().participants) &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'lastMessageAt', 'updatedAt']);
 
       match /messages/{messageId} {
         allow read: if isSignedIn() && (request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants);
-        allow create: if isSignedIn() && 
-                      (request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants) && 
+        allow create: if isSignedIn() &&
+                      (request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants) &&
+                      !isBlocked(get(/databases/$(database)/documents/chats/$(chatId)).data.participants) &&
                       isValidMessage(incoming());
       }
     }
 
     match /groups/{groupId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && (isAdmin() || isConnectedToCompany(request.auth.uid)) && isValidGroup(incoming());
+      allow read: if isApprovedUser();
+      // A member's group waits for an admin; only an admin changes its status.
+      allow create: if isValidGroup(incoming()) && incoming().creatorUid == request.auth.uid && (
+                      isAdmin() ||
+                      (isApprovedUser() && isConnectedToCompany(request.auth.uid) &&
+                       incoming().status == 'pending' &&
+                       incoming().get('admins', []).size() == 0 &&
+                       incoming().get('memberCount', 0) <= 1)
+                    );
       allow update: if isSignedIn() && (
-                    ((isGroupAdmin(groupId) || isAdmin()) &&
-                    isValidGroup(incoming()) &&
-                    (!incoming().diff(existing()).affectedKeys().hasAny(['creatorUid', 'createdAt']))) ||
-                    ((isAdmin() || isConnectedToCompany(request.auth.uid)) &&
+                    (isAdmin() && isValidGroup(incoming()) &&
+                     !incoming().diff(existing()).affectedKeys().hasAny(['creatorUid', 'createdAt'])) ||
+                    (isGroupAdmin(groupId) && isValidGroup(incoming()) &&
+                     incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'iconUrl', 'coverUrl', 'isPrivate', 'admins', 'memberCount', 'updatedAt'])) ||
+                    (isApprovedUser() &&
                      incoming().diff(existing()).affectedKeys().hasOnly(['memberCount']) &&
                      (incoming().memberCount == existing().memberCount + 1 || incoming().memberCount == existing().memberCount - 1))
                   );
       allow delete: if isAdmin() || (isSignedIn() && existing().creatorUid == request.auth.uid);
 
       match /posts/{postId} {
-        allow read: if isSignedIn() && isGroupMember(groupId);
-        allow create: if isSignedIn() && isGroupMember(groupId) && isValidGroupPost(incoming());
-        allow update: if (isOwner(existing().authorUid) && isValidGroupPost(incoming())) || 
+        allow read: if isSignedIn() && (isGroupMember(groupId) || isAdmin());
+        allow create: if isSignedIn() && isGroupMember(groupId) && isValidGroupPost(incoming()) && mayPublishAs(incoming());
+        allow update: if (isOwner(existing().authorUid) && isValidGroupPost(incoming()) && keepsCompany(incoming(), existing())) ||
                         (isSignedIn() && isGroupMember(groupId) && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'commentsCount', 'updatedAt'])) ||
                         isGroupAdmin(groupId) || isAdmin();
         allow delete: if isOwner(existing().authorUid) || isGroupAdmin(groupId) || isAdmin();
 
         match /comments/{commentId} {
-          allow read: if isSignedIn() && isGroupMember(groupId);
+          allow read: if isSignedIn() && (isGroupMember(groupId) || isAdmin());
           allow create: if isSignedIn() && isGroupMember(groupId) && isValidComment(incoming());
           allow delete: if isOwner(existing().authorUid) || isGroupAdmin(groupId) || isAdmin();
         }
@@ -574,15 +700,20 @@ service cloud.firestore {
 
     match /group_members/{memberId} {
       // memberId is groupId + "_" + userUid
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && 
-                      (isAdmin() || isConnectedToCompany(request.auth.uid)) && 
+      allow read: if isApprovedUser();
+      // People add only themselves: straight into a public group, as a request
+      // to a private one, or as the creator of their own group.
+      allow create: if isApprovedUser() &&
+                      (isAdmin() || isConnectedToCompany(request.auth.uid)) &&
                       isValidGroupMember(incoming()) &&
-                      memberId == (incoming().groupId + "_" + incoming().userUid);
-      allow update: if isSignedIn() && 
-                      (isGroupAdmin(incoming().groupId) || isAdmin()) &&
+                      incoming().userUid == request.auth.uid &&
+                      memberId == (incoming().groupId + "_" + incoming().userUid) &&
+                      isOwnJoin(incoming(), get(/databases/$(database)/documents/groups/$(incoming().groupId)).data);
+      allow update: if isSignedIn() &&
+                      (isGroupAdmin(existing().groupId) || isAdmin()) &&
+                      incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'joinedAt', 'updatedAt']) &&
                       isValidGroupMember(incoming());
-      allow delete: if isSignedIn() && 
+      allow delete: if isSignedIn() &&
                       (isOwner(resource.data.userUid) || isGroupAdmin(resource.data.groupId) || isAdmin());
     }
 
@@ -681,7 +812,9 @@ service cloud.firestore {
 
     match /company_claims/{claimId} {
       allow read: if isAdmin() || (isSignedIn() && resource.data.userUid == request.auth.uid);
-      allow create: if isSignedIn() && isValidCompanyClaim(incoming());
+      // The server files claims, so the email and the website check come from
+      // the sign-in record and not from the claimant's browser (26 Dec 2026).
+      allow create: if false;
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }
@@ -692,28 +825,54 @@ service cloud.firestore {
     }
 
     match /admins/{userId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && (
-        request.auth.token.email == "petrodeksystems@gmail.com" ||
-        request.auth.token.email == "esraigroup@gmail.com"
-      );
-      allow write: if false; // Managed via console/backend
+      allow read: if isOwner(userId) || isAdmin();
+      // A founding admin may add only their own record. All others are added
+      // in the Firebase console.
+      allow create: if isOwner(userId) && isFoundingAdmin();
     }
 
     match /users/{userId} {
-      allow read: if isSignedIn();
-      // A new account is always created as pending; approval is an admin update
-      // (17 Nov 2026 — previously a member could create their own doc as approved).
+      // The public profile. Email, saved jobs and AI usage are in
+      // user_private/{uid} (26 Dec 2026). Accounts waiting for approval read
+      // only their own record.
+      allow read: if isOwner(userId) || isApprovedUser();
+      // A new account is always created as pending, with no paid, founder or
+      // company-verified mark; an admin sets those.
       allow create: if isOwner(userId) && isValidId(userId) &&
-                    isValidUser(incoming()) && incoming().status == 'pending';
+                    isValidUser(incoming()) && incoming().status == 'pending' &&
+                    incoming().get('isPro', false) == false &&
+                    incoming().keys().hasOnly(['uid', 'displayName', 'photoURL', 'createdAt', 'updatedAt', 'status', 'isPro', 'isPublic',
+                      'jobTitle', 'company', 'companyId', 'industrySegment', 'bio', 'skills', 'badges', 'socialLinks', 'profileLabels']);
       allow update: if isValidId(userId) && (
-                    (isOwner(userId) && 
-                      isValidUser(incoming()) && 
-                      incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'bio', 'industrySegment', 'company', 'companyId', 'jobTitle', 'aiUsage', 'isPublic', 'skills', 'profileLabels', 'socialLinks', 'updatedAt', 'email', 'uid', 'savedJobs', 'badges'])) ||
-                    (isCompanyOwner(existing().companyId) && 
-                      incoming().diff(existing()).affectedKeys().hasOnly(['isVerifiedByCompany', 'verifiedByCompanyId', 'verifiedByCompanyName', 'verifiedAt', 'verifiedByUid'])) ||
+                    (isOwner(userId) && isValidUser(incoming()) && isOwnProfileChange(incoming(), existing())) ||
+                    (isCompanyOwner(existing().companyId) && isStaffConfirmation(incoming(), existing())) ||
                     isAdmin()
                   );
+    }
+
+    // Private part of an account: only the person and admins. The email must
+    // be the signed-in one. aiUsage is counted by the server.
+    match /user_private/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create, update: if isOwner(userId) &&
+                    incoming().keys().hasOnly(['email', 'savedJobs', 'aiUsage', 'updatedAt']) &&
+                    incoming().get('email', '') == request.auth.token.email &&
+                    (!('savedJobs' in incoming().keys()) || incoming().savedJobs is list) &&
+                    (resource == null ? !('aiUsage' in incoming().keys())
+                                      : incoming().get('aiUsage', null) == existing().get('aiUsage', null));
+      allow delete: if isAdmin();
+    }
+
+    // One person blocking another: the id is blocker_blocked.
+    match /blocks/{blockId} {
+      allow read: if isSignedIn() && resource.data.blockerUid == request.auth.uid;
+      allow create, update: if isSignedIn() &&
+                    incoming().keys().hasOnly(['blockerUid', 'blockedUid', 'updatedAt']) &&
+                    incoming().blockerUid == request.auth.uid &&
+                    incoming().blockedUid is string &&
+                    incoming().blockedUid != request.auth.uid &&
+                    blockId == incoming().blockerUid + '_' + incoming().blockedUid;
+      allow delete: if isSignedIn() && existing().blockerUid == request.auth.uid;
     }
 
     match /endorsements/{endorsementId} {
@@ -739,31 +898,42 @@ service cloud.firestore {
       allow read: if isApprovedUser();
       allow create: if isAdmin() && isValidNews(incoming());
       allow update: if isAdmin() && (isValidNews(incoming()) ||
-                      incoming().diff(existing()).affectedKeys().hasOnly(['isFeatured', 'updatedAt']));
+                      incoming().diff(existing()).affectedKeys().hasOnly(['isFeatured', 'updatedAt'])) ||
+                      (isApprovedUser() && isNewsEngagement(incoming(), existing()));
       allow delete: if isAdmin();
+
+      match /comments/{commentId} {
+        allow read: if isApprovedUser();
+        allow create: if isVerifiedMember() && isValidComment(incoming());
+        allow delete: if isOwner(existing().authorUid) || isAdmin();
+      }
     }
 
     match /posts/{postId} {
       allow read: if isApprovedUser();
-      allow create: if isVerifiedMember() && isValidPost(incoming());
+      allow create: if isVerifiedMember() && isValidPost(incoming()) && mayPublishAs(incoming()) &&
+                    !('authorEmail' in incoming().keys());
       allow update: if (isOwner(existing().authorUid) && 
                         isValidPost(incoming()) && 
                         incoming().diff(existing()).affectedKeys().hasOnly(['content', 'image', 'updatedAt'])) ||
-                      (isSignedIn() && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'commentsCount', 'reactions', 'updatedAt'])) ||
+                      (isApprovedUser() && isNewsEngagement(incoming(), existing())) ||
                       isAdmin();
       allow delete: if isOwner(existing().authorUid) || isAdmin();
-    }
 
-    match /{path=**}/comments/{commentId} {
-      allow read: if isSignedIn();
-      allow create: if isVerifiedMember() && isValidComment(incoming());
-      allow delete: if isOwner(existing().authorUid) || isAdmin();
+      match /comments/{commentId} {
+        allow read: if isApprovedUser();
+        allow create: if isVerifiedMember() && isValidComment(incoming());
+        allow delete: if isOwner(existing().authorUid) || isAdmin();
+      }
     }
 
     match /events/{eventId} {
       allow read: if isApprovedUser();
-      allow create: if (isAdmin() || (isSignedIn() && isConnectedToCompany(request.auth.uid))) && isValidEvent(incoming());
-      allow update: if (isOwner(existing().organizerUid) && isValidEvent(incoming())) || isAdmin();
+      allow create: if isValidEvent(incoming()) && (isAdmin() ||
+                    (isApprovedUser() && !namesNoCompany(incoming()) && mayPublishAs(incoming()) &&
+                     incoming().get('isFeatured', false) in [null, false]));
+      allow update: if (isOwner(existing().organizerUid) && isValidEvent(incoming()) && keepsCompany(incoming(), existing()) &&
+                     !incoming().diff(existing()).affectedKeys().hasAny(['isFeatured'])) || isAdmin();
       allow delete: if (isOwner(existing().organizerUid) || isAdmin());
     }
 
@@ -777,9 +947,11 @@ service cloud.firestore {
 
     match /forum_topics/{topicId} {
       allow read: if isApprovedUser();
-      allow create: if isVerifiedMember() && isValidForumTopic(incoming());
-      allow update: if (isOwner(existing().authorUid) && isValidForumTopic(incoming())) || 
-                      (isSignedIn() && incoming().diff(existing()).affectedKeys().hasOnly(['replyCount', 'updatedAt'])) ||
+      allow create: if isVerifiedMember() && isValidForumTopic(incoming()) && mayPublishAs(incoming()) &&
+                    (isAdmin() || incoming().get('isFeatured', false) == false);
+      allow update: if (isOwner(existing().authorUid) && isValidForumTopic(incoming()) && keepsCompany(incoming(), existing()) &&
+                       !incoming().diff(existing()).affectedKeys().hasAny(['isFeatured'])) ||
+                      (isApprovedUser() && incoming().diff(existing()).affectedKeys().hasOnly(['replyCount', 'updatedAt'])) ||
                       isAdmin();
       
       match /posts/{postId} {
@@ -792,7 +964,7 @@ service cloud.firestore {
       // subcollection. Define rules so those operations succeed.
       match /comments/{commentId} {
         allow read: if isApprovedUser();
-        allow create: if isSignedIn() && incoming().authorUid == request.auth.uid;
+        allow create: if isApprovedUser() && incoming().authorUid == request.auth.uid;
         allow update: if isOwner(existing().authorUid) || isAdmin();
         allow delete: if isOwner(existing().authorUid) || isAdmin();
       }
@@ -812,11 +984,11 @@ service cloud.firestore {
     }
 
     match /jobs/{jobId} {
-      allow read: if isSignedIn();
+      allow read: if isApprovedUser();
       // Create restricted to admins OR owners of an admin-approved company.
       // The UI gate (isCompanyOwner) is not sufficient on its own — the rules
       // enforce it server-side so the API cannot be abused directly.
-      allow create: if isSignedIn() && isValidJob(incoming()) && (
+      allow create: if isSignedIn() && isValidJob(incoming()) && !('creatorEmail' in incoming().keys()) && (
         isAdmin() ||
         (incoming().companyId is string && incoming().companyId.size() > 0 &&
          get(/databases/$(database)/documents/companies/$(incoming().companyId)).data.ownerUid == request.auth.uid &&
@@ -865,23 +1037,43 @@ service cloud.firestore {
 
     match /notifications/{notificationId} {
       allow read: if isSignedIn() && resource.data.recipientUid == request.auth.uid;
-      allow create: if isSignedIn(); // Allow mentions/triggers
-      allow update: if isSignedIn() && resource.data.recipientUid == request.auth.uid && 
-                    incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      // Only the server writes alerts: see src/server/actionsApi.ts.
+      allow create: if false;
+      allow update: if isSignedIn() && resource.data.recipientUid == request.auth.uid &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']);
       allow delete: if isSignedIn() && resource.data.recipientUid == request.auth.uid;
     }
 
     match /surveys/{surveyId} {
       allow read: if isApprovedUser();
-      allow create: if (isAdmin() || (isSignedIn() && isConnectedToCompany(request.auth.uid)));
-      allow update: if (isSignedIn() && incoming().diff(existing()).affectedKeys().hasOnly(['options', 'totalVotes', 'updatedAt'])) || isAdmin();
-      
+      allow create: if isAdmin() ||
+                    (isApprovedUser() && !namesNoCompany(incoming()) && mayPublishAs(incoming()) &&
+                     isNewSurvey(incoming()));
+      // The server counts votes, so nobody else can change the totals.
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+
       match /votes/{voteId} {
         // A vote is private: only the voter and admins can read it. Surveys
         // show totals only (17 Nov 2026; was readable by any approved member).
         allow read: if isAdmin() || (isSignedIn() && isOwner(voteId));
-        allow create: if isSignedIn() && isOwner(voteId); // voteId is userId for uniqueness
+        allow write: if false;
       }
+    }
+
+    function noVotes(options, i) {
+      return options.size() <= i || options[i].get('votes', 0) == 0;
+    }
+
+    function isNewSurvey(data) {
+      return data.authorUid == request.auth.uid &&
+             data.question is string && data.question.size() > 0 && data.question.size() <= 1000 &&
+             data.get('totalVotes', 0) == 0 &&
+             data.get('isFeatured', false) == false &&
+             data.options is list && data.options.size() >= 2 && data.options.size() <= 10 &&
+             noVotes(data.options, 0) && noVotes(data.options, 1) && noVotes(data.options, 2) && noVotes(data.options, 3) &&
+             noVotes(data.options, 4) && noVotes(data.options, 5) && noVotes(data.options, 6) && noVotes(data.options, 7) &&
+             noVotes(data.options, 8) && noVotes(data.options, 9);
     }
   }
 }

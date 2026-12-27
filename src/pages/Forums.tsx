@@ -13,6 +13,7 @@ import { useAuth } from "../App";
 import { usePageCopy } from "../lib/pageCopy";
 import { TierGate } from "../components/TierGate";
 import { useCollection, createDocument } from "../hooks/useFirestore";
+import { useCategories } from "../hooks/useCachedCollection";
 import { orderBy, serverTimestamp } from "firebase/firestore";
 import {
   MessageSquare,
@@ -53,7 +54,7 @@ export default function Forums() {
   const [reportingItem, setReportingItem] = useState<{ item: any; type: string; path: string } | null>(null);
   const [sharingTopic, setSharingTopic] = useState<any>(null);
 
-  const { data: categories } = useCollection<any>("company_categories", [orderBy("level", "asc"), orderBy("order", "asc")]);
+  const { data: categories } = useCategories();
 
   useEffect(() => {
     if (isCreating && ownedCompanies.length === 1 && !newTopic.companyId) {

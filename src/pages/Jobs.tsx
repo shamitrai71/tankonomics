@@ -11,7 +11,9 @@
 import { PageHeader } from "../components/PageHeader";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useCollection, createDocument, updateDocument } from "../hooks/useFirestore";
+import { notify } from "../lib/actions";
+import { useCollection, createDocument, setDocument, updateDocument } from "../hooks/useFirestore";
+import { useCachedCollection, useCategories } from "../hooks/useCachedCollection";
 import { orderBy, serverTimestamp, where } from "firebase/firestore";
 import { TaxonomyMultiSelect } from "../components/TaxonomyMultiSelect";
 import { EDUCATION_LEVELS } from "../lib/matchScore";
@@ -88,8 +90,8 @@ export default function Jobs() {
       navigate(location.pathname, { replace: true, state: {} }); // clear so back-nav / refresh doesn't reopen
     }
   }, [location.state, jobs]);
-  const { data: categories } = useCollection<any>("company_categories", [orderBy("level", "asc"), orderBy("order", "asc")]);
-  const { data: taxonomy } = useCollection<any>("taxonomy");
+  const { data: categories } = useCategories();
+  const { data: taxonomy } = useCachedCollection<any>("taxonomy");
   const { data: myResumes } = useCollection<any>(
     "resumes",
     [where("userUid", "==", user?.uid || "__none__")]
@@ -163,7 +165,7 @@ export default function Jobs() {
     const isSaved = currentSaved.includes(jobId);
     const newSaved = isSaved ? currentSaved.filter((id: string) => id !== jobId) : [...currentSaved, jobId];
     try {
-      await updateDocument("users", user.uid, { savedJobs: newSaved, updatedAt: serverTimestamp() });
+      await setDocument("user_private", user.uid, { savedJobs: newSaved });
     } catch (err) {
       console.error("Error toggling save job:", err);
     }
@@ -177,7 +179,6 @@ export default function Jobs() {
         ...newJob,
         minYearsExperience: newJob.minYearsExperience === "" ? null : Number(newJob.minYearsExperience),
         creatorUid: user?.uid,
-        creatorEmail: user?.email,
         createdAt: serverTimestamp(),
       });
       setShowPostModal(false);
@@ -224,7 +225,7 @@ export default function Jobs() {
       // An application is a job_match with status 'applied', attaching the
       // applicant's Blueprint. Admins and the company owner see it in the
       // unified matches pipeline alongside admin-suggested matches.
-      await createDocument("job_matches", {
+      const application = await createDocument("job_matches", {
         jobId: selectedJob.id,
         jobTitle: selectedJob.title,
         companyId: selectedJob.companyId || "",
@@ -239,17 +240,7 @@ export default function Jobs() {
       });
       setAppliedJobs((prev) => [...prev, selectedJob.id]);
       // Notify the job's owner (best-effort; not required for the application).
-      if (selectedJob.creatorUid) {
-        await createDocument("notifications", {
-          recipientUid: selectedJob.creatorUid,
-          title: "New job applicant",
-          message: `${myResume.fullName || "A candidate"} applied for "${selectedJob.title}"`,
-          type: "job_application",
-          link: "/jobs",
-          read: false,
-          createdAt: serverTimestamp(),
-        });
-      }
+      if (application) notify({ event: "application", matchId: application.id });
       setShowApplyModal(false);
       setApplyForm({
         name: profile?.displayName || user?.displayName || "",

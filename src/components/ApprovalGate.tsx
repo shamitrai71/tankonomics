@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Clock, ShieldAlert, LogOut, Search, Building2 } from "lucide-react";
-import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { deleteField, doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
 import { loadPickerCountries, loadPickerCountry, type PickerCountry, type PickerItem } from "../lib/companyPicker";
 
@@ -112,6 +112,10 @@ function CompanyChooser({ uid, profile, onDone, canCancel, onCancel }: { uid?: s
       await updateDoc(doc(db, "users", uid), {
         company: name.slice(0, 250),
         companyId: notListed ? "" : picked!.id,
+        // A company confirms its own people, so choosing again clears the mark.
+        ...(profile?.isVerifiedByCompany ? {
+          isVerifiedByCompany: false, verifiedByCompanyId: deleteField(), verifiedByCompanyName: deleteField(), verifiedAt: deleteField(), verifiedByUid: deleteField(),
+        } : {}),
         jobTitle: jobTitle.trim().slice(0, 250),
         updatedAt: serverTimestamp(),
       });

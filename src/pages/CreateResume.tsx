@@ -32,6 +32,7 @@ import { setDocument,
   useDocument,
   updateDocument,
 } from "../hooks/useFirestore";
+import { useCachedCollection } from "../hooks/useCachedCollection";
 import {
   ArrowLeft,
   Save,
@@ -69,7 +70,7 @@ export default function CreateResume() {
   const navigate = useNavigate();
   const { data: existingResumes, loading: loadingCheck } = useCollection<any>("resumes", [where("userUid", "==", user?.uid || "")]);
   const { data: privateDetails, loading: loadingPrivate } = useDocument<any>(`resumes/${user?.uid || "_"}/private`, "details", !!user?.uid);
-  const { data: taxonomy } = useCollection<any>("taxonomy");
+  const { data: taxonomy } = useCachedCollection<any>("taxonomy");
   // Build grouped option lists per type, resolving parent names for group labels.
   const taxByType = (t: string) => {
     const nameById: Record<string, string> = {};
