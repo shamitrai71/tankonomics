@@ -1,6 +1,6 @@
 /**
  * PageHeader — the top of every main section, kept to one row: the section
- * name in capitals, a + for people who may add here, and the page's own view
+ * name in a teal pill, a + for people who may add here, and the page's own view
  * switch and search at the right. No description line (27 Dec 2026).
  *
  * The + is left out for everyone else. firestore.rules enforces the same.
@@ -15,16 +15,29 @@ export type AddAction = {
   allowed: boolean;
 };
 
+/**
+ * The section name in a light teal pill. For people who may add here, the
+ * round + is the pill's right end; for everyone else the pill just closes.
+ */
+export function TitlePill({ title, add }: { title: string; add?: AddAction }) {
+  const canAdd = !!add?.allowed;
+  return (
+    <div className={`title-pill ${canAdd ? "has-add" : ""}`}>
+      <h1 className="page-title">{title}</h1>
+      {canAdd && (
+        <button type="button" onClick={add!.onClick} aria-label={add!.label} className="add-btn btn-flat bg-primary text-white shrink-0">
+          <Plus className="w-5 h-5 shrink-0" strokeWidth={2.25} />
+          <span className="add-btn-label" aria-hidden="true"><span>{add!.label}</span></span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function PageHeader({ title, add, children }: { title: string; add?: AddAction; children?: ReactNode }) {
   return (
     <header className="relative mb-3 md:mb-4 min-h-11 flex items-center gap-2 sm:gap-3">
-      <h1 className="page-title">{title}</h1>
-      {add?.allowed && (
-        <button type="button" onClick={add.onClick} aria-label={add.label} className="add-btn bg-primary text-white shrink-0">
-          <Plus className="w-5 h-5 shrink-0" strokeWidth={2.25} />
-          <span className="add-btn-label" aria-hidden="true"><span>{add.label}</span></span>
-        </button>
-      )}
+      <TitlePill title={title} add={add} />
       {children && <div className="ml-auto flex items-center gap-1.5 sm:gap-3 shrink-0">{children}</div>}
     </header>
   );

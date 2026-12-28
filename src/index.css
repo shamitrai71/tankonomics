@@ -355,12 +355,18 @@
   /* ── Page title and its + button (components/PageHeader.tsx) ────
      The title is stored in normal case and shown in capitals. On a pointer
      device the + unrolls its label on hover or keyboard focus. */
-  .page-title { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-heading); }
+  .page-title { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; color: var(--text-heading); }
+  .title-pill { display: inline-flex; align-items: center; height: 44px; padding-inline: 18px; border-radius: 999px; flex-shrink: 0; white-space: nowrap;
+    background: color-mix(in srgb, var(--accent-brand) 14%, white); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-brand) 26%, white); }
+  .title-pill.has-add { padding-right: 0; gap: 12px; }
+  .title-pill .add-btn { transition: background-color .15s ease; }
+  .title-pill .add-btn:hover { background-color: color-mix(in srgb, var(--primary-brand) 86%, white); }
   .add-btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; min-width: 44px; padding-inline: 12px; border-radius: 999px; white-space: nowrap; font-size: 14px; font-weight: 600; }
   .add-btn-label { display: grid; grid-template-columns: 0fr; opacity: 0; transition: grid-template-columns .28s cubic-bezier(.22,1,.36,1), opacity .2s ease; }
   .add-btn-label > span { overflow: hidden; min-width: 0; }
   @media (min-width: 1024px) {
-    .page-title { font-size: 21px; }
+    .page-title { font-size: 20px; }
+    .title-pill { height: 38px; }
     .add-btn { height: 38px; min-width: 38px; padding-inline: 9px; }
   }
   @media (hover: hover) {

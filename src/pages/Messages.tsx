@@ -8,6 +8,7 @@
  *   - Pending connection requests panel
  */
 
+import { TitlePill } from "../components/PageHeader";
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { NewChatModal, useAuth } from "../App";
@@ -15,7 +16,6 @@ import { useCollection, createDocument, updateDocument } from "../hooks/useFires
 import { where, orderBy, doc, getDoc, serverTimestamp, collection, onSnapshot, query, limit } from "firebase/firestore";
 import { db } from "../firebase";
 import {
-  Plus,
   Send,
   Search,
   User as UserIcon,
@@ -158,12 +158,7 @@ export default function Messages() {
       <aside className={`w-full md:w-96 border-r border-border-main flex flex-col bg-bg-card transition-all ${chatId ? "hidden md:flex" : "flex"}`}>
         <div className="px-4 md:px-5 py-4 border-b border-border-main">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <h1 className="page-title">Messages</h1>
-              <button type="button" onClick={() => setShowNewChat(true)} aria-label="New message" title="New message" className="add-btn bg-primary text-white">
-                <Plus className="w-5 h-5" strokeWidth={2.25} />
-              </button>
-            </div>
+            <TitlePill title="Messages" add={{ label: "New message", onClick: () => setShowNewChat(true), allowed: true }} />
             <button
               onClick={() => setShowSettings(true)}
               className="w-11 h-11 bg-bg-main border border-border-main rounded-xl text-text-body hover:text-text-heading hover:border-text-heading transition-all flex items-center justify-center"
