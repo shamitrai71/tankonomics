@@ -8,6 +8,7 @@
  * are shown. Surveys have no closing date yet, so every survey is Open.
  */
 
+import { Field } from "../components/Field";
 import { premiumCompanies } from "../lib/publishing";
 import { PageHeader, PageSearch } from "../components/PageHeader";
 import { useState, useEffect } from "react";
@@ -171,33 +172,27 @@ export default function Surveys() {
                 </div>
 
                 <div className="p-6 space-y-5">
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Survey question</span>
+                  <Field label="Survey question">
                     <input
                       type="text"
                       value={newSurvey.question}
                       onChange={(e) => setNewSurvey({ ...newSurvey, question: e.target.value })}
                       placeholder="What would you like to ask the industry?"
-                      className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[15px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
                     />
-                  </label>
+                  </Field>
 
                   <div>
                     <span className="eyebrow tabular text-text-body/60 mb-2 block">Response options</span>
                     <div className="space-y-2">
                       {newSurvey.options.map((opt, i) => (
-                        <input
-                          key={i}
-                          type="text"
-                          value={opt.text}
+                        <Field key={i} label={`Option ${i + 1}`}>
+                          <input type="text" value={opt.text}
                           onChange={(e) => {
                             const newOpts = [...newSurvey.options];
                             newOpts[i].text = e.target.value;
                             setNewSurvey({ ...newSurvey, options: newOpts });
-                          }}
-                          placeholder={`Option ${i + 1}`}
-                          className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
-                        />
+                          }} />
+                        </Field>
                       ))}
                     </div>
                     {newSurvey.options.length < 5 && (

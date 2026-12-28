@@ -8,6 +8,7 @@
  *   - handleApply POSTs to /api/job-apply + creates notification
  */
 
+import { Field } from "../components/Field";
 import { IconToggle, PageHeader, PageSearch } from "../components/PageHeader";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -385,15 +386,11 @@ export default function Jobs() {
 
             {/* Location */}
             <div className="bg-bg-card border border-border-main rounded-2xl p-5">
-              <label htmlFor="job-location" className="block text-[14px] font-semibold text-text-heading mb-3">Location</label>
-              <input
-                id="job-location"
-                type="text"
-                value={locationFilter}
+              <Field label="Location">
+                <input type="text" value={locationFilter}
                 onChange={(e) => setLocationFilter(e.target.value)}
-                placeholder="City, state or country"
-                className="w-full px-3 py-2.5 bg-bg-main border border-border-main rounded-xl text-[13px] text-text-heading placeholder:text-text-body/50 outline-none focus:border-text-heading transition-all"
-              />
+                placeholder="City, state or country" />
+              </Field>
             </div>
 
             {/* Experience */}
@@ -676,16 +673,14 @@ export default function Jobs() {
               </div>
 
               <div className="p-6 space-y-5 overflow-y-auto">
-                <label className="block">
-                  <span className="eyebrow tabular text-text-body/60 mb-2 block">Job title</span>
+                <Field label="Job title">
                   <input
                     type="text"
                     value={newJob.title}
                     onChange={(e) => setNewJob({ ...newJob, title: e.target.value })}
                     placeholder="e.g. Terminal Operations Manager"
-                    className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[15px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
                   />
-                </label>
+                </Field>
 
                 {ownedCompanies.length > 0 && ownedCompanies.some((c: any) => c.status === "approved") && (
                   <div>
@@ -732,39 +727,33 @@ export default function Jobs() {
 
                 {/* Admins can post on behalf of any company via free text */}
                 {isAdmin && (
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Company name</span>
+                  <Field label="Company name">
                     <input
                       type="text"
                       value={newJob.companyName}
                       onChange={(e) => setNewJob({ ...newJob, companyName: e.target.value })}
                       placeholder="e.g. Esrai Group"
-                      className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
                     />
-                  </label>
+                  </Field>
                 )}
 
-                <div className="grid grid-cols-2 gap-3">
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Location</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Field label="Location">
                     <input
                       type="text"
                       value={newJob.location}
                       onChange={(e) => setNewJob({ ...newJob, location: e.target.value })}
                       placeholder="e.g. Rotterdam"
-                      className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
                     />
-                  </label>
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Salary range</span>
+                  </Field>
+                  <Field label="Salary range">
                     <input
                       type="text"
                       value={newJob.salary}
                       onChange={(e) => setNewJob({ ...newJob, salary: e.target.value })}
                       placeholder="e.g. $80k–$120k"
-                      className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
                     />
-                  </label>
+                  </Field>
                 </div>
 
                 <div>
@@ -797,56 +786,47 @@ export default function Jobs() {
                       hint="Commodities/markets this role serves."
                     />
                   </div>
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Functional domain</span>
+                  <Field label="Functional domain">
                     <select
                       value={newJob.taxDomainId}
                       onChange={(e) => setNewJob({ ...newJob, taxDomainId: e.target.value })}
-                      className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
                     >
                       <option value="">Select department…</option>
                       {taxByType("domain").filter((d: any) => !d.parentName).map((d: any) => (
                         <option key={d.id} value={d.id}>{d.name}</option>
                       ))}
                     </select>
-                  </label>
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Role</span>
+                  </Field>
+                  <Field label="Role">
                     <select
                       value={newJob.taxRole}
                       onChange={(e) => setNewJob({ ...newJob, taxRole: e.target.value })}
-                      className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
                     >
                       <option value="">Select role…</option>
                       {taxByType("role").map((r: any) => (
                         <option key={r.id} value={r.id}>{r.name}{r.parentName ? ` · ${r.parentName}` : ""}</option>
                       ))}
                     </select>
-                  </label>
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Seniority sought</span>
+                  </Field>
+                  <Field label="Seniority sought">
                     <select
                       value={newJob.taxSeniority}
                       onChange={(e) => setNewJob({ ...newJob, taxSeniority: e.target.value })}
-                      className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
                     >
                       <option value="">Any level…</option>
                       {JOB_SENIORITY.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
-                  </label>
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Minimum education</span>
+                  </Field>
+                  <Field label="Minimum education">
                     <select
                       value={newJob.minEducation}
                       onChange={(e) => setNewJob({ ...newJob, minEducation: e.target.value })}
-                      className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
                     >
                       <option value="">No minimum…</option>
                       {EDUCATION_LEVELS.map((e) => <option key={e} value={e}>{e}</option>)}
                     </select>
-                  </label>
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Minimum years of experience</span>
+                  </Field>
+                  <Field label="Minimum years of experience">
                     <input
                       type="number"
                       min="0"
@@ -854,9 +834,8 @@ export default function Jobs() {
                       value={newJob.minYearsExperience}
                       onChange={(e) => setNewJob({ ...newJob, minYearsExperience: e.target.value })}
                       placeholder="e.g. 5"
-                      className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
                     />
-                  </label>
+                  </Field>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
@@ -919,15 +898,13 @@ export default function Jobs() {
                   </div>
                 )}
 
-                <label className="block">
-                  <span className="eyebrow tabular text-text-body/60 mb-2 block">Job description</span>
+                <Field label="Job description">
                   <textarea
                     value={newJob.description}
                     onChange={(e) => setNewJob({ ...newJob, description: e.target.value })}
-                    placeholder="Describe responsibilities, requirements, and what success looks like…"
-                    className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading h-32 resize-none transition-all"
+                    placeholder="Describe responsibilities, requirements, and what success looks like…" className="h-32"
                   />
-                </label>
+                </Field>
               </div>
 
               <div className="px-6 py-4 border-t border-border-main flex items-center justify-end gap-3 bg-bg-card shrink-0">
@@ -1084,15 +1061,13 @@ export default function Jobs() {
                         </p>
                       </div>
                     </div>
-                    <label className="block">
-                      <span className="eyebrow tabular text-text-body/60 mb-2 block">Cover note (optional)</span>
+                    <Field label="Cover note" optional>
                       <textarea
                         value={applyForm.message}
                         onChange={(e) => setApplyForm({ ...applyForm, message: e.target.value })}
-                        placeholder="A short note about why you're a fit…"
-                        className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading h-24 resize-none transition-all"
+                        placeholder="A short note about why you're a fit…" className="h-24"
                       />
-                    </label>
+                    </Field>
                     <div className="px-4 py-3 bg-bg-main border border-border-main rounded-xl flex items-start gap-3">
                       <Info className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={1.75} />
                       <p className="text-[12px] text-text-body leading-relaxed">

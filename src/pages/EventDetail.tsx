@@ -32,7 +32,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
-import { formatEventRange, getGoogleCalendarLink } from "../lib/eventDates";
+import { eventTimes, formatEventRange, getGoogleCalendarLink } from "../lib/eventDates";
 
 export default function EventDetail() {
   const { eventId } = useParams();
@@ -211,8 +211,7 @@ export default function EventDetail() {
           <div className="p-4 bg-bg-card border border-border-main rounded-2xl shadow-card">
             <p className="eyebrow tabular text-text-body/55 mb-1">Time</p>
             <p className="text-[15px] font-medium text-text-heading">
-              {event.time || format(new Date(event.date), "HH:mm")}
-              {event.endTime && <span className="text-text-body/55"> – {event.endTime}</span>}
+              {eventTimes(event) || "Not announced"}
             </p>
           </div>
           <div className="p-4 bg-bg-card border border-border-main rounded-2xl shadow-card">

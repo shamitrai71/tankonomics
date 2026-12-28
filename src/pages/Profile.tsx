@@ -24,6 +24,7 @@
  *     the surface, not the engine.
  */
 
+import { Field, TextField } from "../components/Field";
 import { normaliseLinkedinProfileUrl } from "../lib/linkedinUrl";
 import { SafeImage } from "../components/SafeImage";
 import { useState, useEffect, useRef } from "react";
@@ -79,6 +80,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
+import { parseDay } from "../lib/eventDates";
 import { useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
@@ -153,37 +155,6 @@ function EditSection({
   );
 }
 
-function FieldInput({
-  label,
-  value,
-  onChange,
-  placeholder,
-  type = "text",
-  icon: Icon,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-  type?: string;
-  icon?: any;
-}) {
-  return (
-    <label className="block">
-      <span className="eyebrow tabular text-text-body/60 mb-2 block">{label}</span>
-      <div className="relative">
-        {Icon && <Icon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/35" strokeWidth={1.75} />}
-        <input
-          type={type}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className={`w-full ${Icon ? "pl-11" : "pl-4"} pr-4 py-3 bg-bg-card border border-border-main rounded-xl text-[15px] text-text-heading placeholder:text-text-body/40 focus:border-text-heading focus:ring-4 focus:ring-text-heading/5 outline-none transition-all`}
-        />
-      </div>
-    </label>
-  );
-}
 
 function SkillsEditor({ skills, onChange }: { skills: string[]; onChange: (s: string[]) => void }) {
   const [draft, setDraft] = useState("");
@@ -215,23 +186,20 @@ function SkillsEditor({ skills, onChange }: { skills: string[]; onChange: (s: st
         )}
       </div>
       <div className="flex gap-2">
-        <input
-          type="text"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+        <Field label="Add a skill" className="flex-1">
+          <input type="text" value={draft} onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
               add();
             }
           }}
-          placeholder="e.g. API 653 inspection, Tank cleaning, HAZOP"
-          className="flex-1 px-4 py-3 bg-bg-card border border-border-main rounded-xl text-[15px] text-text-heading placeholder:text-text-body/40 focus:border-text-heading outline-none"
-        />
+          placeholder="e.g. HAZOP" />
+        </Field>
         <button
           onClick={add}
           type="button"
-          className="px-4 py-3 bg-text-heading text-bg-card rounded-xl text-[13px] font-medium hover:brightness-110 transition-all flex items-center gap-1.5"
+          className="h-14 px-4 bg-text-heading text-bg-card rounded-xl text-[13px] font-medium hover:brightness-110 transition-all flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           Add
@@ -260,25 +228,14 @@ function BadgesEditor({
       <div className="space-y-2">
         {badges.map((b, i) => (
           <div key={i} className="flex items-center gap-2 p-2 bg-bg-main rounded-xl border border-border-main">
-            <Award className="w-4 h-4 text-accent ml-2 shrink-0" strokeWidth={1.75} />
-            <input
-              type="text"
-              value={b.title}
-              onChange={(e) => update(i, "title", e.target.value)}
-              placeholder="Badge title (e.g. API 653)"
-              className="flex-1 min-w-0 px-2 py-2 bg-transparent text-[14px] text-text-heading placeholder:text-text-body/40 focus:outline-none"
-            />
-            <input
-              type="text"
-              value={b.subtitle}
-              onChange={(e) => update(i, "subtitle", e.target.value)}
-              placeholder="Subtitle (e.g. Certified 2023)"
-              className="flex-1 min-w-0 px-2 py-2 bg-transparent text-[13px] text-text-body placeholder:text-text-body/40 focus:outline-none"
-            />
+            <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <TextField label="Badge title" value={b.title} onChange={(v) => update(i, "title", v)} placeholder="e.g. API 653" />
+              <TextField label="Detail" value={b.subtitle} onChange={(v) => update(i, "subtitle", v)} placeholder="e.g. Certified 2023" />
+            </div>
             <button
               type="button"
               onClick={() => onChange(badges.filter((_, idx) => idx !== i))}
-              className="w-8 h-8 rounded-lg hover:bg-rust/15 hover:text-rust flex items-center justify-center text-text-body/50 shrink-0"
+              className="w-11 h-11 rounded-lg hover:bg-rust/15 hover:text-rust flex items-center justify-center text-text-body shrink-0"
               aria-label="Remove badge"
             >
               <Trash2 className="w-4 h-4" strokeWidth={1.75} />
@@ -318,9 +275,9 @@ function UpcomingEvents({ profile }: { profile: any }) {
           <div key={rem.id} className="bg-bg-card border border-border-main p-5 rounded-2xl hover:border-text-heading transition-all group">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 bg-bg-main border border-border-main rounded-xl flex flex-col items-center justify-center shrink-0">
-                <span className="eyebrow tabular text-text-body/60">{format(new Date(rem.eventDate), "MMM")}</span>
+                <span className="eyebrow tabular text-text-body/60">{format(parseDay(rem.eventDate), "MMM")}</span>
                 <span className="font-display text-2xl text-text-heading leading-none tabular">
-                  {format(new Date(rem.eventDate), "dd")}
+                  {format(parseDay(rem.eventDate), "dd")}
                 </span>
               </div>
               <div className="flex-1 min-w-0">
@@ -1281,41 +1238,36 @@ export default function Profile() {
                 </div>
 
                 <EditSection title="Identity" description="Name, role, company" icon={Briefcase} defaultOpen>
-                  <FieldInput label="Display name" value={formData.displayName} onChange={(v) => setFormData({ ...formData, displayName: v })} placeholder="Your full name" />
-                  <FieldInput label="Job title" value={formData.jobTitle} onChange={(v) => setFormData({ ...formData, jobTitle: v })} placeholder="e.g. Terminal Operations Manager" icon={Briefcase} />
-                  <FieldInput label="Industry segment" value={formData.industrySegment} onChange={(v) => setFormData({ ...formData, industrySegment: v })} placeholder="e.g. LNG · Crude oil · Chemicals" icon={Globe2} />
-                  <FieldInput label="Company name" value={formData.company} onChange={(v) => setFormData({ ...formData, company: v })} placeholder="Free-text company name" icon={Building2} />
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Company on Tankonomics (optional)</span>
+                  <TextField label="Display name" value={formData.displayName} onChange={(v) => setFormData({ ...formData, displayName: v })} placeholder="Your full name" />
+                  <TextField label="Job title" value={formData.jobTitle} onChange={(v) => setFormData({ ...formData, jobTitle: v })} placeholder="e.g. Terminal Operations Manager" icon={Briefcase} />
+                  <TextField label="Industry segment" value={formData.industrySegment} onChange={(v) => setFormData({ ...formData, industrySegment: v })} placeholder="e.g. LNG · Crude oil · Chemicals" icon={Globe2} />
+                  <TextField label="Company name" value={formData.company} onChange={(v) => setFormData({ ...formData, company: v })} placeholder="Free-text company name" icon={Building2} />
+                  <Field label="Company on Tankonomics" optional>
                     <select
                       value={formData.companyId || ""}
                       onChange={(e) => {
                         const c = companies.find((co: any) => co.id === e.target.value);
                         setFormData({ ...formData, companyId: e.target.value, company: c?.name || formData.company });
                       }}
-                      className="w-full px-4 py-3 bg-bg-card border border-border-main rounded-xl text-[15px] text-text-heading focus:border-text-heading outline-none"
                     >
                       <option value="">— None —</option>
                       {companies.map((c: any) => (
                         <option key={c.id} value={c.id}>{c.name}</option>
                       ))}
                     </select>
-                  </label>
+                  </Field>
                 </EditSection>
 
                 <EditSection title="About" description="Professional summary" icon={FileText}>
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Bio</span>
+                  <Field label="Bio" hint={<>{formData.bio.length} / 5000</>}>
                     <textarea
                       value={formData.bio}
                       onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
                       rows={6}
                       maxLength={5000}
                       placeholder="Brief summary of your work, sector focus, and what you're known for."
-                      className="w-full px-4 py-3 bg-bg-card border border-border-main rounded-xl text-[15px] text-text-heading placeholder:text-text-body/40 focus:border-text-heading outline-none resize-y"
                     />
-                    <p className="eyebrow tabular text-text-body/40 text-right mt-2">{formData.bio.length} / 5000</p>
-                  </label>
+                  </Field>
                 </EditSection>
 
                 <EditSection title="Skills" description="Industry skills others can endorse" icon={Sparkles}>
@@ -1342,23 +1294,23 @@ export default function Profile() {
                 </EditSection>
 
                 <EditSection title="Social profiles" description="External links" icon={LinkIcon}>
-                  <FieldInput label="LinkedIn URL" value={formData.socialLinks.linkedin} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, linkedin: v } })} placeholder="https://www.linkedin.com/in/your-name" icon={Linkedin} />
-                  <FieldInput label="Twitter / X URL" value={formData.socialLinks.twitter} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, twitter: v } })} placeholder="https://x.com/…" icon={Twitter} />
-                  <FieldInput label="Facebook URL" value={formData.socialLinks.facebook} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, facebook: v } })} placeholder="https://facebook.com/…" icon={Facebook} />
-                  <FieldInput label="Instagram URL" value={formData.socialLinks.instagram} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, instagram: v } })} placeholder="https://instagram.com/…" icon={Instagram} />
-                  <FieldInput label="Personal website" value={formData.socialLinks.website} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, website: v } })} placeholder="https://…" icon={Globe} />
+                  <TextField label="LinkedIn URL" value={formData.socialLinks.linkedin} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, linkedin: v } })} placeholder="https://www.linkedin.com/in/your-name" icon={Linkedin} />
+                  <TextField label="Twitter / X URL" value={formData.socialLinks.twitter} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, twitter: v } })} placeholder="https://x.com/…" icon={Twitter} />
+                  <TextField label="Facebook URL" value={formData.socialLinks.facebook} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, facebook: v } })} placeholder="https://facebook.com/…" icon={Facebook} />
+                  <TextField label="Instagram URL" value={formData.socialLinks.instagram} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, instagram: v } })} placeholder="https://instagram.com/…" icon={Instagram} />
+                  <TextField label="Personal website" value={formData.socialLinks.website} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, website: v } })} placeholder="https://…" icon={Globe} />
                 </EditSection>
 
                 <EditSection title="Advanced" description="Rename your profile sections" icon={AtSign}>
                   <p className="text-[12px] text-text-body/70 mb-3">
                     Optional. Change the headings shown on your public profile.
                   </p>
-                  <FieldInput label="Summary heading" value={formData.profileLabels.summaryHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, summaryHeading: v } })} />
-                  <FieldInput label="Skills heading" value={formData.profileLabels.skillsHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, skillsHeading: v } })} />
-                  <FieldInput label="Recommendations heading" value={formData.profileLabels.recommendationsHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, recommendationsHeading: v } })} />
-                  <FieldInput label="Badges heading" value={formData.profileLabels.badgesHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, badgesHeading: v } })} />
-                  <FieldInput label="Activity heading" value={formData.profileLabels.activityHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, activityHeading: v } })} />
-                  <FieldInput label="Technical schedule heading" value={formData.profileLabels.technicalScheduleHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, technicalScheduleHeading: v } })} />
+                  <TextField label="Summary heading" value={formData.profileLabels.summaryHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, summaryHeading: v } })} />
+                  <TextField label="Skills heading" value={formData.profileLabels.skillsHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, skillsHeading: v } })} />
+                  <TextField label="Recommendations heading" value={formData.profileLabels.recommendationsHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, recommendationsHeading: v } })} />
+                  <TextField label="Badges heading" value={formData.profileLabels.badgesHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, badgesHeading: v } })} />
+                  <TextField label="Activity heading" value={formData.profileLabels.activityHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, activityHeading: v } })} />
+                  <TextField label="Technical schedule heading" value={formData.profileLabels.technicalScheduleHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, technicalScheduleHeading: v } })} />
                 </EditSection>
 
                 <div className="sticky bottom-[var(--bottom-h)] -mx-6 px-6 py-4 bg-bg-card border-t border-border-main flex items-center justify-between gap-3">
@@ -1493,13 +1445,10 @@ export default function Profile() {
                           </button>
                         ))}
                       </div>
-                      <textarea
-                        value={recoComment}
-                        onChange={(e) => setRecoComment(e.target.value)}
-                        placeholder="A short note…"
-                        rows={2}
-                        className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] focus:border-text-heading outline-none mb-3"
-                      />
+                      <Field label="Note" optional className="mb-3">
+                        <textarea value={recoComment} onChange={(e) => setRecoComment(e.target.value)}
+                        rows={2} />
+                      </Field>
                       <button
                         onClick={handleAddRecommendation}
                         disabled={isRecommending || recoTraits.length === 0}

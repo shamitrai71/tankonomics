@@ -1,3 +1,4 @@
+import { Field, TextField } from "./Field";
 import { useEffect, useMemo, useState } from "react";
 import { Clock, ShieldAlert, LogOut, Search, Building2 } from "lucide-react";
 import { deleteField, doc, updateDoc, serverTimestamp } from "firebase/firestore";
@@ -130,20 +131,13 @@ function CompanyChooser({ uid, profile, onDone, canCancel, onCancel }: { uid?: s
     <div className="space-y-4">
       {!notListed && (
         <>
-          <label className="block">
-            <span className="block text-[13px] font-medium text-text-heading mb-1">Country</span>
-            <select value={country} onChange={(e) => setCountry(e.target.value)} disabled={!countries}
-              className="w-full px-3 py-2.5 bg-bg-main border border-border-main rounded-lg text-[14px] text-text-heading">
+          <Field label="Country">
+            <select value={country} onChange={(e) => setCountry(e.target.value)} disabled={!countries}>
               {(countries || []).map((c) => <option key={c.key} value={c.key}>{c.country}</option>)}
             </select>
-          </label>
+          </Field>
           <div>
-            <span className="block text-[13px] font-medium text-text-heading mb-1">Company</span>
-            <div className="relative mb-2">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/50" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type to find your company"
-                className="w-full pl-9 pr-3 py-2.5 bg-bg-main border border-border-main rounded-lg text-[14px] text-text-heading" />
-            </div>
+            <TextField label="Find your company" icon={Search} value={q} onChange={setQ} placeholder="Type its name" className="mb-2" />
             <div className="max-h-56 overflow-y-auto border border-border-main rounded-lg divide-y divide-border-main" role="listbox" aria-label="Companies">
               {items === null ? <p className="p-3 text-[13px] text-text-body">Loading…</p>
                 : matches.length === 0 ? <p className="p-3 text-[13px] text-text-body">No company by that name in this country.</p>
@@ -161,12 +155,9 @@ function CompanyChooser({ uid, profile, onDone, canCancel, onCancel }: { uid?: s
       )}
 
       {notListed && (
-        <label className="block">
-          <span className="block text-[13px] font-medium text-text-heading mb-1">Company name</span>
-          <input value={freeName} onChange={(e) => setFreeName(e.target.value)} placeholder="Your company's full name"
-            className="w-full px-3 py-2.5 bg-bg-main border border-border-main rounded-lg text-[14px] text-text-heading" />
-          <span className="block text-[12px] text-text-body mt-1">An administrator will check it and add it to Tankonomics if it belongs here.</span>
-        </label>
+        <Field label="Company name" hint="An administrator will check it and add it to Tankonomics if it belongs here.">
+          <input value={freeName} onChange={(e) => setFreeName(e.target.value)} placeholder="Your company's full name" />
+        </Field>
       )}
       {countries && countries.length > 0 && (
         <button type="button" onClick={() => { setNotListed(!notListed); setError(""); }} className="text-[13px] font-medium text-primary hover:underline">
@@ -174,11 +165,9 @@ function CompanyChooser({ uid, profile, onDone, canCancel, onCancel }: { uid?: s
         </button>
       )}
 
-      <label className="block">
-        <span className="block text-[13px] font-medium text-text-heading mb-1">Job title <span className="font-normal text-text-body">(optional)</span></span>
-        <input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="e.g. Terminal Manager"
-          className="w-full px-3 py-2.5 bg-bg-main border border-border-main rounded-lg text-[14px] text-text-heading" />
-      </label>
+      <Field label="Job title" optional>
+        <input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="e.g. Terminal Manager" />
+      </Field>
 
       {error && <p role="alert" className="text-[13px] text-rust">{error}</p>}
       <div className="flex gap-2">

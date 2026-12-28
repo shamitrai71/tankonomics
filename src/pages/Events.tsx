@@ -1,83 +1,52 @@
 /**
- * Events — technical calendar.
- *
- * Restyled. All data wiring preserved verbatim:
- *   - useCollection events, event_reminders, event_attendees, categories
- *   - handleCreateEvent, handleToggleAttendance, toggleReminder
- *   - getGoogleCalendarLink, list/calendar view toggle
- *   - Date filter pipeline (today / this-week / next-month / range / upcoming)
- *   - Event detail modal preserved (restyled)
+ * Events — list and calendar. One row of date chips sits above the list on
+ * every screen size; the calendar has its own day picker, so it hides them.
  */
 
 import { premiumCompanies } from "../lib/publishing";
 import { PageHeader, PageSearch, Segmented } from "../components/PageHeader";
-import { cloudinaryUrl } from "../lib/cloudinary";
 import { useCollection, createDocument, removeDocument } from "../hooks/useFirestore";
 import { useCategories } from "../hooks/useCachedCollection";
 import { useAuth } from "../App";
 import { usePageCopy } from "../lib/pageCopy";
 import { orderBy, where, serverTimestamp } from "firebase/firestore";
-import {
-  Calendar as CalendarIcon,
-  MapPin,
-  Users,
-  ExternalLink,
-  ChevronRight,
-  Plus,
-  Bell,
-  BellOff,
-  ChevronLeft,
-  Clock,
-  List,
-  Search,
-  CalendarDays,
-  CalendarPlus,
-  X,
-  CheckCircle2,
-  Building2,
-} from "lucide-react";
-import {
-  format,
-  startOfMonth,
-  endOfMonth,
-  startOfWeek,
-  endOfWeek,
-  eachDayOfInterval,
-  isSameMonth,
-  isSameDay,
-  addMonths,
-  subMonths,
-  isWithinInterval,
-  isAfter,
-  startOfDay,
-  endOfDay,
-} from "date-fns";
+import { Bell, Building2, Calendar as CalendarIcon, CalendarDays, ChevronRight, List, X } from "lucide-react";
+import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { CategorySelector } from "../components/CategorySelector";
-import { formatEventRange } from "../lib/eventDates";
+import { DateField, Field, TextField } from "../components/Field";
+import { EventCard } from "../components/EventCard";
+import { EventCalendar } from "../components/EventCalendar";
+import { eventMatches, type EventFilter } from "../lib/eventDates";
 import { toast } from "../lib/dialogs";
 
-/**
- * Events — technical calendar.
- */
+type FilterId = EventFilter | "saved";
+const FILTERS: { id: FilterId; label: string }[] = [
+  { id: "upcoming", label: "Upcoming" },
+  { id: "week", label: "This week" },
+  { id: "month", label: "This month" },
+  { id: "next-month", label: "Next month" },
+  { id: "saved", label: "My reminders" },
+  { id: "range", label: "Choose dates" },
+  { id: "all", label: "All dates" },
+];
 
 export default function Events() {
   const copy = usePageCopy("events");
   const { user, profile, isAdmin, ownedCompanies: allOwned } = useAuth();
   const ownedCompanies = premiumCompanies(allOwned);
   const navigate = useNavigate();
-  const [currentMonth, setCurrentMonth] = useState(new Date());
   const [view, setView] = useState<"list" | "calendar">("list");
-  const [dateFilter, setDateFilter] = useState<string>("all");
+  const [dateFilter, setDateFilter] = useState<FilterId>("upcoming");
   const [searchTerm, setSearchTerm] = useState("");
-  const [customRange, setCustomRange] = useState<{ start: string; end: string }>({ start: "", end: "" });
+  const [range, setRange] = useState<{ start: string; end: string }>({ start: "", end: "" });
   const [isCreating, setIsCreating] = useState(false);
   const [newEvent, setNewEvent] = useState({
     title: "",
     description: "",
-    date: new Date().toISOString().split("T")[0],
+    date: format(new Date(), "yyyy-MM-dd"),
     endDate: "",
     time: "10:00",
     endTime: "",
@@ -137,7 +106,7 @@ export default function Events() {
       setNewEvent({
         title: "",
         description: "",
-        date: new Date().toISOString().split("T")[0],
+        date: format(new Date(), "yyyy-MM-dd"),
         endDate: "",
         time: "10:00",
         endTime: "",
@@ -174,54 +143,6 @@ export default function Events() {
     return allAttendees.filter((a: any) => a.eventId === eventId).length;
   };
 
-  const monthStart = startOfMonth(currentMonth);
-  const monthEnd = endOfMonth(monthStart);
-  const startDateCal = startOfWeek(monthStart);
-  const endDateCal = endOfWeek(monthEnd);
-  const calendarDays = eachDayOfInterval({ start: startDateCal, end: endDateCal });
-
-  const filteredEvents = useMemo(() => {
-    if (!events) return [];
-    const now = new Date();
-    const todayStart = startOfDay(now);
-
-    return events.filter((event: any) => {
-      const matchesSearch =
-        !searchTerm ||
-        event.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        event.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        event.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        event.companyName?.toLowerCase().includes(searchTerm.toLowerCase());
-      if (!matchesSearch) return false;
-
-      const eventDate = new Date(event.date);
-
-      if (dateFilter === "range" && customRange.start && customRange.end) {
-        return isWithinInterval(eventDate, {
-          start: startOfDay(new Date(customRange.start)),
-          end: endOfDay(new Date(customRange.end)),
-        });
-      }
-      if (dateFilter === "today") {
-        return isSameDay(eventDate, now);
-      }
-      if (dateFilter === "this-week") {
-        return isWithinInterval(eventDate, {
-          start: startOfWeek(now),
-          end: endOfWeek(now),
-        });
-      }
-      if (dateFilter === "next-month") {
-        const nextMonth = addMonths(now, 1);
-        return isWithinInterval(eventDate, { start: startOfMonth(nextMonth), end: endOfMonth(nextMonth) });
-      }
-      if (dateFilter === "upcoming") {
-        return isAfter(eventDate, todayStart);
-      }
-      return true;
-    });
-  }, [events, dateFilter, customRange, searchTerm]);
-
   const isReminded = (eventId: string) => userReminders.some((r) => r.eventId === eventId);
 
   const toggleReminder = async (event: any) => {
@@ -240,24 +161,32 @@ export default function Events() {
     }
   };
 
-  const dayEvents = (day: Date) =>
-    events.filter((e) => {
-      const start = new Date(e.date);
-      const end = e.endDate ? new Date(e.endDate) : start;
-      const dayStart = new Date(day.getFullYear(), day.getMonth(), day.getDate());
-      const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-      const endDay = new Date(end.getFullYear(), end.getMonth(), end.getDate());
-      return dayStart >= startDay && dayStart <= endDay;
-    });
+  const found = useMemo(() => {
+    const words = searchTerm.trim().toLowerCase();
+    if (!words) return events || [];
+    return (events || []).filter((e: any) =>
+      [e.title, e.description, e.location, e.companyName].some((v) => v?.toLowerCase().includes(words)));
+  }, [events, searchTerm]);
 
-  const dateFilters = [
-    { id: "all", label: "All events", icon: CalendarDays },
-    { id: "upcoming", label: "Upcoming", icon: ChevronRight },
-    { id: "today", label: "Today", icon: Clock },
-    { id: "this-week", label: "This week", icon: CalendarIcon },
-    { id: "next-month", label: "Next month", icon: ChevronRight },
-    { id: "range", label: "Custom range", icon: Plus },
-  ];
+  const matches = (event: any, filter: FilterId) =>
+    filter === "saved" ? isReminded(event.id) : eventMatches(event, filter, range);
+  const shown = found.filter((e: any) => matches(e, dateFilter));
+  // Numbers on the chips, so nobody taps through to an empty list.
+  const counts: Partial<Record<FilterId, number>> = {};
+  if (!loading) for (const f of FILTERS) if (f.id !== "range") counts[f.id] = found.filter((e: any) => matches(e, f.id)).length;
+
+  const openEvent = (event: any) => navigate(`/events/${event.id}`);
+  const renderEvent = (event: any) => (
+    <EventCard
+      key={event.id}
+      event={event}
+      attending={isAttending(event.id)}
+      attendees={attendeeCount(event.id)}
+      reminded={isReminded(event.id)}
+      onOpen={() => openEvent(event)}
+      onRemind={() => toggleReminder(event)}
+    />
+  );
 
   return (
     <div className="min-h-screen bg-bg-main">
@@ -276,9 +205,7 @@ export default function Events() {
           <PageSearch value={searchTerm} onChange={setSearchTerm} label="Search events" />
         </PageHeader>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8 lg:gap-10">
-          {/* Main column */}
-          <div className="space-y-6">
+        <div className="space-y-4">
             {/* Create event composer (inline) */}
             <AnimatePresence>
               {isCreating && (
@@ -298,39 +225,18 @@ export default function Events() {
                   </div>
 
                   <div className="p-6 space-y-5">
-                    <label className="block">
-                      <span className="eyebrow tabular text-text-body/60 mb-2 block">Title</span>
+                    <Field label="Title">
                       <input
                         type="text"
                         value={newEvent.title}
                         onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
                         placeholder="e.g. API 653 inspection workshop"
-                        className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[15px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
                       />
-                    </label>
+                    </Field>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <label className="block">
-                        <span className="eyebrow tabular text-text-body/60 mb-2 block">Start date</span>
-                        <input
-                          type="date"
-                          value={newEvent.date}
-                          onChange={(e) => setNewEvent({ ...newEvent, date: e.target.value })}
-                          className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
-                        />
-                      </label>
-                      <label className="block">
-                        <span className="eyebrow tabular text-text-body/60 mb-2 block">
-                          End date <span className="text-text-body/40 normal-case tracking-normal">(optional)</span>
-                        </span>
-                        <input
-                          type="date"
-                          value={newEvent.endDate}
-                          min={newEvent.date || undefined}
-                          onChange={(e) => setNewEvent({ ...newEvent, endDate: e.target.value })}
-                          className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
-                        />
-                      </label>
+                      <DateField label="Start date" value={newEvent.date} onChange={(date) => setNewEvent({ ...newEvent, date })} />
+                      <DateField label="End date" optional value={newEvent.endDate} min={newEvent.date || undefined} onChange={(endDate) => setNewEvent({ ...newEvent, endDate })} />
                     </div>
 
                     {newEvent.endDate && newEvent.endDate !== newEvent.date && (
@@ -346,49 +252,33 @@ export default function Events() {
                     )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <label className="block">
-                        <span className="eyebrow tabular text-text-body/60 mb-2 block">Start time</span>
+                      <Field label="Start time">
                         <input
                           type="time"
                           value={newEvent.time}
                           onChange={(e) => setNewEvent({ ...newEvent, time: e.target.value })}
-                          className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
                         />
-                      </label>
-                      <label className="block">
-                        <span className="eyebrow tabular text-text-body/60 mb-2 block">
-                          End time <span className="text-text-body/40 normal-case tracking-normal">(optional)</span>
-                        </span>
-                        <input
-                          type="time"
-                          value={newEvent.endTime}
-                          onChange={(e) => setNewEvent({ ...newEvent, endTime: e.target.value })}
-                          className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
-                        />
-                      </label>
+                      </Field>
+                      <TextField label="End time" optional type="time" value={newEvent.endTime} onChange={(endTime) => setNewEvent({ ...newEvent, endTime })} />
                     </div>
 
-                    <label className="block">
-                      <span className="eyebrow tabular text-text-body/60 mb-2 block">Location</span>
+                    <Field label="Location">
                       <input
                         type="text"
                         value={newEvent.location}
                         onChange={(e) => setNewEvent({ ...newEvent, location: e.target.value })}
                         placeholder="Physical venue or virtual link"
-                        className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
                       />
-                    </label>
+                    </Field>
 
-                    <label className="block">
-                      <span className="eyebrow tabular text-text-body/60 mb-2 block">Cover image URL (optional)</span>
+                    <Field label="Cover image link" optional>
                       <input
                         type="text"
                         value={newEvent.imageUrl}
                         onChange={(e) => setNewEvent({ ...newEvent, imageUrl: e.target.value })}
                         placeholder="https://…"
-                        className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[13px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
                       />
-                    </label>
+                    </Field>
 
                     {ownedCompanies.length > 0 && (
                       <div>
@@ -432,15 +322,13 @@ export default function Events() {
                       />
                     </div>
 
-                    <label className="block">
-                      <span className="eyebrow tabular text-text-body/60 mb-2 block">Description</span>
+                    <Field label="Description">
                       <textarea
                         value={newEvent.description}
                         onChange={(e) => setNewEvent({ ...newEvent, description: e.target.value })}
-                        placeholder="Agenda, speakers, attendance criteria…"
-                        className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading h-28 resize-none transition-all"
+                        placeholder="Agenda, speakers, attendance criteria…" className="h-28"
                       />
-                    </label>
+                    </Field>
 
                     <div className="flex justify-end gap-3 pt-3 border-t border-border-main">
                       <button onClick={() => setIsCreating(false)} className="px-4 py-2.5 text-[13px] text-text-body hover:text-text-heading">
@@ -460,257 +348,52 @@ export default function Events() {
               )}
             </AnimatePresence>
 
-            {/* List view */}
-            {view === "list" ? (
-              loading ? (
-                <div className="space-y-3">
-                  {[1, 2, 3].map((i) => <div key={i} className="h-32 bg-bg-card border border-border-main rounded-2xl animate-pulse" />)}
-                </div>
-              ) : filteredEvents.length === 0 ? (
-                <div className="bg-bg-card border border-dashed border-border-main rounded-2xl py-20 text-center">
-                  <CalendarIcon className="w-12 h-12 text-text-body/25 mx-auto mb-4" strokeWidth={1.5} />
-                  <h3 className="font-display text-lg text-text-heading mb-1">No events in this range</h3>
-                  <p className="text-text-body text-[14px]">Choose other dates to see more.</p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {filteredEvents.map((event: any) => {
-                    const eventDate = new Date(event.date);
-                    const reminded = isReminded(event.id);
-                    const range = formatEventRange(event);
-                    return (
-                      <motion.div
-                        key={event.id}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        onClick={() => navigate(`/events/${event.id}`)}
-                        className={`bg-bg-card border border-border-main rounded-2xl p-4 sm:p-5 cursor-pointer group flex flex-wrap sm:flex-nowrap gap-3 sm:gap-5 items-start ${event.isFeatured ? "glow-pulse" : "glow-hover"}`}
-                      >
-                        {/* Phones: date, logo and reminder share the top row and the name
-                            takes the full card width below. From sm up: one row. */}
-                        {/* Date plinth */}
-                        <div className="w-16 bg-bg-main border border-border-main rounded-xl flex flex-col items-center justify-center shrink-0 py-2">
-                          <span className="eyebrow tabular text-text-body/55">{format(eventDate, "MMM")}</span>
-                          <span className="font-display text-3xl text-text-heading leading-none tabular">{format(eventDate, "dd")}</span>
-                          {range.isMultiDay && (
-                            <span className="eyebrow tabular text-accent mt-1">+{range.dayCount - 1}d</span>
-                          )}
-                        </div>
-
-                        {event.logoUrl && (
-                          <div className="w-16 h-16 bg-white border border-border-main rounded-xl flex items-center justify-center overflow-hidden shrink-0">
-                            <img src={cloudinaryUrl(event.logoUrl, 160)} className="w-full h-full object-contain p-1.5" alt="" loading="lazy" />
-                          </div>
-                        )}
-
-                        <div className="order-last sm:order-none basis-full sm:basis-0 sm:flex-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-                            {range.isMultiDay && (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded eyebrow tabular bg-accent/10 text-accent border border-accent/20">
-                                <CalendarDays className="w-2.5 h-2.5" strokeWidth={2} />
-                                {range.shortLabel}
-                              </span>
-                            )}
-                            {isAttending(event.id) && (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded eyebrow tabular bg-accent/10 text-accent border border-accent/20">
-                                <CheckCircle2 className="w-2.5 h-2.5" strokeWidth={2} />
-                                Attending
-                              </span>
-                            )}
-                          </div>
-                          <h3 className="font-display text-[17px] sm:text-xl text-text-heading leading-snug sm:leading-tight group-hover:text-accent transition-colors break-words">
-                            {event.title}
-                          </h3>
-                          <div className="flex items-center gap-x-4 gap-y-1 mt-2 flex-wrap">
-                            <span className="eyebrow tabular text-text-body/55 inline-flex items-center gap-1.5">
-                              <Clock className="w-3 h-3" strokeWidth={1.75} />
-                              {event.time || format(eventDate, "HH:mm")} · {format(eventDate, "EEE")}
-                              {event.endTime && ` – ${event.endTime}`}
-                            </span>
-                            {event.location && (
-                              <span className="eyebrow tabular text-text-body/55 inline-flex items-start gap-1.5 min-w-0">
-                                <MapPin className="w-3 h-3 mt-[3px] shrink-0" strokeWidth={1.75} />
-                                {event.location}
-                              </span>
-                            )}
-                            <span className="eyebrow tabular text-text-body/45 inline-flex items-center gap-1.5">
-                              <Users className="w-3 h-3" strokeWidth={1.75} />
-                              {attendeeCount(event.id)} attending
-                            </span>
-                          </div>
-                        </div>
-
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleReminder(event);
-                          }}
-                          className={`w-11 h-11 sm:w-9 sm:h-9 ml-auto sm:ml-0 flex items-center justify-center rounded-lg transition-all shrink-0 ${
-                            reminded ? "bg-accent/10 text-accent" : "text-text-body/40 hover:text-text-heading hover:bg-bg-main"
-                          }`}
-                          title={reminded ? "Remove reminder" : "Set reminder"}
-                          aria-label={reminded ? "Remove reminder" : "Set reminder"}
-                          aria-pressed={reminded}
-                        >
-                          {reminded ? <Bell className="w-4 h-4" strokeWidth={1.75} /> : <BellOff className="w-4 h-4" strokeWidth={1.75} />}
-                        </button>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              )
+            {view === "calendar" ? (
+              <EventCalendar events={found} onOpen={openEvent} renderEvent={renderEvent} />
             ) : (
-              /* Calendar view */
-              <div className="bg-bg-card border border-border-main rounded-2xl p-6">
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="font-display text-2xl text-text-heading">{format(currentMonth, "MMMM yyyy")}</h2>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-                      className="w-9 h-9 bg-bg-main border border-border-main rounded-lg flex items-center justify-center hover:border-text-heading transition-all"
-                      aria-label="Previous month"
-                    >
-                      <ChevronLeft className="w-4 h-4 text-text-body" strokeWidth={1.75} />
-                    </button>
-                    <button
-                      onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-                      className="w-9 h-9 bg-bg-main border border-border-main rounded-lg flex items-center justify-center hover:border-text-heading transition-all"
-                      aria-label="Next month"
-                    >
-                      <ChevronRight className="w-4 h-4 text-text-body" strokeWidth={1.75} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Day-of-week header */}
-                <div className="grid grid-cols-7 gap-px mb-px">
-                  {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-                    <div key={day} className="py-2 text-center eyebrow tabular text-text-body/55">
-                      {day}
-                    </div>
-                  ))}
-                </div>
-
-                {/* Calendar grid */}
-                <div className="grid grid-cols-7 gap-px bg-border-main border border-border-main rounded-xl overflow-hidden">
-                  {calendarDays.map((day) => {
-                    const dayEvts = dayEvents(day);
-                    const inMonth = isSameMonth(day, currentMonth);
-                    const isToday = isSameDay(day, new Date());
-
+              <>
+                <div role="group" aria-label="Filter by date" className="chip-row">
+                  {FILTERS.map((f) => {
+                    const n = counts[f.id];
                     return (
-                      <div
-                        key={day.toString()}
-                        className={`min-h-[88px] p-2 bg-bg-card relative ${
-                          inMonth ? "" : "opacity-40"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <span
-                            className={`eyebrow tabular ${
-                              isToday
-                                ? "inline-flex items-center justify-center w-5 h-5 rounded-full bg-accent text-white"
-                                : "text-text-body/65"
-                            }`}
-                          >
-                            {format(day, "d")}
-                          </span>
-                          {dayEvts.length > 0 && (
-                            <span className="eyebrow tabular text-text-body/45">{dayEvts.length}</span>
-                          )}
-                        </div>
-                        <div className="space-y-1">
-                          {dayEvts.slice(0, 2).map((event) => (
-                            <button
-                              key={event.id}
-                              onClick={() => navigate(`/events/${event.id}`)}
-                              className="w-full text-left px-2 py-1 bg-bg-main hover:bg-text-heading hover:text-bg-card rounded text-[11px] truncate transition-all"
-                            >
-                              {event.title}
-                            </button>
-                          ))}
-                          {dayEvts.length > 2 && (
-                            <button
-                              onClick={() => navigate(`/events/${dayEvts[2].id}`)}
-                              className="w-full text-left px-2 py-0.5 eyebrow tabular text-accent hover:underline"
-                            >
-                              +{dayEvts.length - 2} more
-                            </button>
-                          )}
-                        </div>
-                      </div>
+                      <button key={f.id} type="button" aria-pressed={dateFilter === f.id} onClick={() => setDateFilter(f.id)} className="chip">
+                        {f.id === "saved" && <Bell className="w-4 h-4" strokeWidth={1.75} />}
+                        {f.id === "range" && <CalendarDays className="w-4 h-4" strokeWidth={1.75} />}
+                        {f.label}
+                        {n !== undefined && <span className="chip-count">{n}</span>}
+                      </button>
                     );
                   })}
                 </div>
-              </div>
+
+                {dateFilter === "range" && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
+                    <DateField label="From" value={range.start} max={range.end || undefined} onChange={(start) => setRange({ ...range, start })} />
+                    <DateField label="To" value={range.end} min={range.start || undefined} onChange={(end) => setRange({ ...range, end })} />
+                  </div>
+                )}
+
+                {loading ? (
+                  <div className="space-y-3">
+                    {[1, 2, 3].map((i) => <div key={i} className="h-32 bg-bg-card border border-border-main rounded-2xl animate-pulse" />)}
+                  </div>
+                ) : shown.length === 0 ? (
+                  <div className="bg-bg-card border border-dashed border-border-main rounded-2xl py-14 px-6 text-center">
+                    <CalendarIcon className="w-10 h-10 text-steel mx-auto mb-3" strokeWidth={1.5} />
+                    <h3 className="font-display text-lg text-text-heading mb-1">
+                      {dateFilter === "saved" ? "No reminders yet" : searchTerm ? "No matching events" : "No events on these dates"}
+                    </h3>
+                    <p className="text-text-body text-[14px]">
+                      {dateFilter === "saved" ? "Tap the bell on an event to keep it here." : "Try other dates or search words."}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">{shown.map(renderEvent)}</div>
+                )}
+              </>
             )}
-          </div>
-
-          {/* Sidebar — date filters */}
-          <aside className="space-y-6">
-            <div className="bg-bg-card border border-border-main rounded-2xl p-5">
-              <p className="eyebrow tabular text-text-body/55 mb-4 flex items-center gap-2">
-                <CalendarIcon className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
-                Filter by date
-              </p>
-              <div className="space-y-0.5">
-                {dateFilters.map((f) => {
-                  const Icon = f.icon;
-                  return (
-                    <button
-                      key={f.id}
-                      onClick={() => setDateFilter(f.id)}
-                      className={`w-full text-left px-3 py-2.5 rounded-lg text-[13px] transition-all flex items-center gap-2 ${
-                        dateFilter === f.id ? "bg-text-heading text-bg-card" : "text-text-body hover:bg-bg-main"
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" strokeWidth={1.75} />
-                      <span>{f.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {dateFilter === "range" && (
-                <div className="mt-4 pt-4 border-t border-border-main space-y-3">
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-1.5 block">From</span>
-                    <input
-                      type="date"
-                      value={customRange.start}
-                      onChange={(e) => setCustomRange({ ...customRange, start: e.target.value })}
-                      className="w-full px-3 py-2 bg-bg-main border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-1.5 block">To</span>
-                    <input
-                      type="date"
-                      value={customRange.end}
-                      onChange={(e) => setCustomRange({ ...customRange, end: e.target.value })}
-                      className="w-full px-3 py-2 bg-bg-main border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
-                    />
-                  </label>
-                </div>
-              )}
-            </div>
-
-            {/* My schedule card — deep petrol */}
-            <div className="bg-primary text-white rounded-2xl p-6 relative overflow-hidden">
-              <div className="relative">
-                <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-white mb-4">
-                  <Bell className="w-5 h-5" strokeWidth={1.75} />
-                </div>
-                <h3 className="font-display text-xl leading-tight mb-2">My reminders</h3>
-                <p className="text-white/85 text-[14px] leading-relaxed">
-                  {userReminders.length === 0 ? "Tap the bell on an event to add it here." : `${userReminders.length} ${userReminders.length === 1 ? "event" : "events"} saved.`}
-                </p>
-              </div>
-            </div>
-          </aside>
         </div>
       </div>
-
     </div>
   );
 }

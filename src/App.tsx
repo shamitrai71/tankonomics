@@ -1,3 +1,4 @@
+import { Field } from "./components/Field";
 import { useEffect, useMemo, useState, useRef, createContext, useContext, ReactNode } from "react";
 import { ROLE_LABEL, roleOf, type Role } from "./lib/roles";
 import { companyHqLine } from "./lib/companyFields";
@@ -1003,34 +1004,24 @@ function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promis
 
           {/* Email form */}
           <form onSubmit={handleEmailAuth} className="space-y-3">
-            <label className="block">
-              <span className="eyebrow tabular text-text-body/60 mb-2 block">Work email</span>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/35" />
-                <input
+            <Field label="Work email" icon={Mail}>
+              <input
                   type="email"
                   placeholder="you@company.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-11 pr-4 py-3.5 bg-bg-card border border-border-main rounded-xl text-[15px] text-text-heading placeholder:text-text-body/40 focus:border-text-heading focus:ring-4 focus:ring-text-heading/5 outline-none transition-all"
                   required
                 />
-              </div>
-            </label>
-            <label className="block">
-              <span className="eyebrow tabular text-text-body/60 mb-2 block">Password</span>
-              <div className="relative">
-                <LockIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/35" />
-                <input
+            </Field>
+            <Field label="Password" icon={LockIcon}>
+              <input
                   type="password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-11 pr-4 py-3.5 bg-bg-card border border-border-main rounded-xl text-[15px] text-text-heading placeholder:text-text-body/40 focus:border-text-heading focus:ring-4 focus:ring-text-heading/5 outline-none transition-all"
                   required
                 />
-              </div>
-            </label>
+            </Field>
 
             <button
               type="submit"

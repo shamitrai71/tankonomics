@@ -15,6 +15,7 @@
  *     company-news composer + employee verification controls
  */
 
+import { Field } from "../components/Field";
 import { useState, useMemo } from "react";
 import { SafeImage } from "../components/SafeImage";
 import { companyInitials, companyStatus, STATUS_LABEL } from "../lib/companyDisplay";
@@ -126,15 +127,13 @@ function ClaimModal({ company, onClose }: { company: any; onClose: () => void })
             </ol>
             <p className="text-[12px] text-text-body/70 -mt-2">If your account email isn't on the company's website domain, we'll check with you another way.</p>
 
-            <label className="block">
-              <span className="eyebrow text-text-body mb-2 block">Your role and proof of affiliation</span>
+            <Field label="Your role and proof of affiliation">
               <textarea
                 value={justification}
                 onChange={(e) => setJustification(e.target.value)}
-                placeholder="Briefly explain your role and why you're authorised to manage this page…"
-                className="w-full bg-bg-main border border-border-main rounded-xl p-4 text-[14px] focus:bg-bg-card focus:border-text-heading outline-none h-36 resize-none transition-all text-text-heading placeholder:text-text-body/40"
+                placeholder="Briefly explain your role and why you're authorised to manage this page…" className="h-36"
               />
-            </label>
+            </Field>
             {error && <p role="alert" className="text-[13px] text-rust">{error}</p>}
 
             <button

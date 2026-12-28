@@ -10,6 +10,7 @@
  *   - RequestCard, MemberCard subcomponents (restyled, same handlers)
  */
 
+import { Field } from "../components/Field";
 import { useState, useEffect, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import {
@@ -830,60 +831,42 @@ export default function GroupDetail() {
                   <h2 className="font-display text-2xl text-text-heading mt-1">Configure this group</h2>
                 </div>
                 <form onSubmit={handleSaveSettings} className="p-6 space-y-5">
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Group name</span>
+                  <Field label="Group name">
                     <input
                       type="text"
                       value={settingsForm.name}
                       onChange={(e) => setSettingsForm({ ...settingsForm, name: e.target.value })}
-                      className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[15px] text-text-heading outline-none focus:border-text-heading transition-all"
                     />
-                  </label>
+                  </Field>
 
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Description / mission</span>
+                  <Field label="Description / mission">
                     <textarea
                       value={settingsForm.description}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, description: e.target.value })}
-                      className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading h-28 resize-none transition-all"
+                      onChange={(e) => setSettingsForm({ ...settingsForm, description: e.target.value })} className="h-28"
                     />
-                  </label>
+                  </Field>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label className="block">
-                      <span className="eyebrow tabular text-text-body/60 mb-2 block">Icon URL</span>
-                      <div className="flex gap-2">
-                        {settingsForm.iconUrl && (
+                    <div className="flex items-start gap-2">
+                      {settingsForm.iconUrl && (
                           <div className="w-12 h-12 rounded-lg border border-border-main bg-bg-main shrink-0 overflow-hidden p-1">
                             <img src={settingsForm.iconUrl} className="w-full h-full object-contain" alt="" />
                           </div>
                         )}
-                        <input
-                          type="text"
-                          value={settingsForm.iconUrl}
-                          onChange={(e) => setSettingsForm({ ...settingsForm, iconUrl: e.target.value })}
-                          placeholder="https://…"
-                          className="flex-1 px-3 py-3 bg-bg-main border border-border-main rounded-xl text-[12px] text-text-heading outline-none focus:border-text-heading transition-all"
-                        />
+                        <Field label="Icon image link" optional className="flex-1">
+                          <input type="url" value={settingsForm.iconUrl} onChange={(e) => setSettingsForm({ ...settingsForm, iconUrl: e.target.value })} placeholder="https://…" />
+                        </Field>
                       </div>
-                    </label>
-                    <label className="block">
-                      <span className="eyebrow tabular text-text-body/60 mb-2 block">Cover URL</span>
-                      <div className="flex gap-2">
-                        {settingsForm.coverUrl && (
+                    <div className="flex items-start gap-2">
+                      {settingsForm.coverUrl && (
                           <div className="w-12 h-12 rounded-lg border border-border-main bg-bg-main shrink-0 overflow-hidden">
                             <img src={settingsForm.coverUrl} className="w-full h-full object-cover" alt="" />
                           </div>
                         )}
-                        <input
-                          type="text"
-                          value={settingsForm.coverUrl}
-                          onChange={(e) => setSettingsForm({ ...settingsForm, coverUrl: e.target.value })}
-                          placeholder="https://…"
-                          className="flex-1 px-3 py-3 bg-bg-main border border-border-main rounded-xl text-[12px] text-text-heading outline-none focus:border-text-heading transition-all"
-                        />
+                        <Field label="Cover image link" optional className="flex-1">
+                          <input type="url" value={settingsForm.coverUrl} onChange={(e) => setSettingsForm({ ...settingsForm, coverUrl: e.target.value })} placeholder="https://…" />
+                        </Field>
                       </div>
-                    </label>
                   </div>
 
                   <div className="flex items-center justify-between p-4 bg-bg-main rounded-xl border border-border-main">
@@ -949,15 +932,13 @@ export default function GroupDetail() {
                   </button>
                 </div>
                 <div className="p-6">
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Reason</span>
+                  <Field label="Reason">
                     <textarea
                       value={reportReason}
                       onChange={(e) => setReportReason(e.target.value)}
-                      placeholder="Why are you reporting this post?"
-                      className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading h-28 resize-none transition-all"
+                      placeholder="Why are you reporting this post?" className="h-28"
                     />
-                  </label>
+                  </Field>
                 </div>
                 <div className="px-6 py-4 border-t border-border-main flex items-center justify-end gap-3">
                   <button type="button" onClick={() => setReportModalOpen(false)} className="px-4 py-2.5 text-[13px] text-text-body hover:text-text-heading">

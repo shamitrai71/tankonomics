@@ -7,6 +7,7 @@
  *   - Owned-company posting context, multi-category selector
  */
 
+import { Field } from "../components/Field";
 import { toast } from "../lib/dialogs";
 import { premiumCompanies } from "../lib/publishing";
 import { IconToggle, PageHeader, PageSearch } from "../components/PageHeader";
@@ -167,16 +168,14 @@ export default function Forums() {
                   </div>
 
                   <div className="p-6 space-y-5">
-                    <label className="block">
-                      <span className="eyebrow tabular text-text-body/60 mb-2 block">Topic title</span>
+                    <Field label="Topic title">
                       <input
                         type="text"
                         placeholder="What are we discussing?"
-                        className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[15px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
                         value={newTopic.title}
                         onChange={(e) => setNewTopic({ ...newTopic, title: e.target.value })}
                       />
-                    </label>
+                    </Field>
 
                     <div>
                       <span className="eyebrow tabular text-text-body/60 mb-2 block">Sectors (select multiple)</span>
@@ -231,15 +230,13 @@ export default function Forums() {
                       </div>
                     )}
 
-                    <label className="block">
-                      <span className="eyebrow tabular text-text-body/60 mb-2 block">Opening message</span>
+                    <Field label="Opening message">
                       <textarea
-                        placeholder="Provide context, ask a question, or share an observation…"
-                        className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading h-32 resize-none transition-all"
+                        placeholder="Provide context, ask a question, or share an observation…" className="h-32"
                         value={newTopic.content}
                         onChange={(e) => setNewTopic({ ...newTopic, content: e.target.value })}
                       />
-                    </label>
+                    </Field>
 
                     <div className="flex justify-end gap-3 pt-2 border-t border-border-main">
                       <button

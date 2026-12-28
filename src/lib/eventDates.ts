@@ -7,7 +7,57 @@
  * Same year   → "Dec 30 – Jan 2, 2027"
  * Cross-year  → "Dec 30, 2026 – Jan 2, 2027"
  */
-import { format, isSameDay, isSameMonth, isSameYear } from "date-fns";
+import {
+  addDays, addMonths, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, isSameYear,
+  startOfDay, startOfMonth, startOfWeek,
+} from "date-fns";
+
+/**
+ * "2027-01-06" as that day in the reader's own time zone. `new Date(text)`
+ * reads it as UTC, which shows the day before anywhere west of London.
+ */
+export function parseDay(value: string): Date {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(value);
+}
+
+/** Line under a date box: the chosen day in words. */
+export function dateHint(value: string): string {
+  const d = value ? parseDay(value) : null;
+  return d && !isNaN(d.getTime()) ? format(d, "EEEE d MMMM yyyy") : "Day, month and year";
+}
+
+/** "09:00 – 17:00", or "" when the event has no time. */
+export function eventTimes(event: { time?: string; endTime?: string }): string {
+  return [event.time, event.endTime].filter(Boolean).join(" – ");
+}
+
+export type EventFilter = "upcoming" | "week" | "month" | "next-month" | "range" | "all";
+
+/**
+ * Whether any day of the event falls inside the filter. An event already
+ * under way counts as upcoming until its last day is over. Either end of a
+ * custom range can be left empty.
+ */
+export function eventMatches(event: { date: string; endDate?: string }, filter: EventFilter, range = { start: "", end: "" }, now = new Date()): boolean {
+  const first = parseDay(event.date);
+  const last = event.endDate ? parseDay(event.endDate) : first;
+  const between = (from: Date | null, to: Date | null) => (!from || last >= startOfDay(from)) && (!to || first <= to);
+  switch (filter) {
+    case "upcoming": return between(now, null);
+    case "week": return between(startOfWeek(now), endOfWeek(now));
+    case "month": return between(startOfMonth(now), endOfMonth(now));
+    case "next-month": { const n = addMonths(now, 1); return between(startOfMonth(n), endOfMonth(n)); }
+    case "range": return between(range.start ? parseDay(range.start) : null, range.end ? parseDay(range.end) : null);
+    default: return true;
+  }
+}
+
+/** Whether the event runs on this day. */
+export function eventOnDay(event: { date: string; endDate?: string }, day: Date): boolean {
+  const d = startOfDay(day);
+  return d >= parseDay(event.date) && d <= parseDay(event.endDate || event.date);
+}
 
 export interface EventRange {
   shortLabel: string;
@@ -17,8 +67,8 @@ export interface EventRange {
 }
 
 export function formatEventRange(event: { date: string; endDate?: string }): EventRange {
-  const start = new Date(event.date);
-  const end = event.endDate ? new Date(event.endDate) : start;
+  const start = parseDay(event.date);
+  const end = event.endDate ? parseDay(event.endDate) : start;
   const isMultiDay = !isSameDay(start, end);
   const dayCount = Math.round((end.getTime() - start.getTime()) / 86400000) + 1;
 
@@ -54,11 +104,15 @@ export function getGoogleCalendarLink(event: any): string {
   const title = encodeURIComponent(event.title || "");
   const details = encodeURIComponent(event.description || "");
   const location = encodeURIComponent(event.location || "");
-  const start = format(new Date(event.date), "yyyyMMdd'T'HHmmss");
-  const endBase = event.endDate ? new Date(event.endDate) : new Date(event.date);
-  const endDate = event.endDate
-    ? new Date(endBase.getTime() + 24 * 60 * 60 * 1000)
-    : new Date(endBase.getTime() + 2 * 60 * 60 * 1000);
-  const end = format(endDate, "yyyyMMdd'T'HHmmss");
-  return `https://www.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${location}&dates=${start}/${end}`;
+  const day = (d: Date) => format(d, "yyyyMMdd");
+  const first = parseDay(event.date);
+  const last = event.endDate ? parseDay(event.endDate) : first;
+  const at = (d: Date, time: string) => `${day(d)}T${time.replace(":", "")}00`;
+  const sameDay = isSameDay(first, last);
+  // One day with both times: a timed entry. Otherwise whole days, where
+  // Google counts the end date as the day after.
+  const dates = sameDay && event.time && event.endTime && event.endTime > event.time
+    ? `${at(first, event.time)}/${at(first, event.endTime)}`
+    : `${day(first)}/${day(addDays(last, 1))}`;
+  return `https://www.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${location}&dates=${dates}`;
 }

@@ -107,6 +107,65 @@
   }
 }
 
+@layer components {
+  /* ── Form fields with a label that never disappears ─────────────
+     components/Field.tsx. The small raised label is the default, so an
+     older browser without :has() still shows every label. */
+  .field { min-width: 0; }
+  .field-box { position: relative; display: block; cursor: text; }
+  .field-box > :is(input, select, textarea) {
+    display: block; width: 100%; min-width: 0; height: 56px; padding: 23px 14px 7px;
+    background-color: var(--bg-card); border: 1px solid color-mix(in srgb, var(--border-main) 45%, var(--steel)); border-radius: 12px;
+    font-size: 16px; line-height: 24px; color: var(--text-heading);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .field-box > textarea { min-height: 96px; padding-top: 28px; line-height: 1.5; resize: vertical; }
+  .field-box > select { padding-inline: 10px; cursor: pointer; }
+  .field-box > input:is([type="date"], [type="time"]) { -webkit-appearance: none; appearance: none; text-align: left; }
+  .field-box > :is(input, textarea)::placeholder { color: transparent; }
+  .field-box > :is(input, textarea):focus::placeholder { color: color-mix(in srgb, var(--text-body) 80%, white); }
+  .field-box > :is(input, select, textarea):hover { border-color: var(--text-body); }
+  .field-box > :is(input, select, textarea):focus { outline: none; border-color: var(--primary-brand); box-shadow: 0 0 0 1px var(--primary-brand), 0 0 0 4px color-mix(in srgb, var(--primary-brand) 14%, transparent); }
+
+  .field-label {
+    position: absolute; left: 15px; top: 0; pointer-events: none;
+    max-width: calc((100% - 30px) / .8); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    font-size: 15px; line-height: 20px; color: var(--text-body);
+    transform-origin: left top; transform: translateY(7px) scale(.8);
+    transition: transform .18s cubic-bezier(.22, 1, .36, 1), color .15s ease;
+  }
+  .field-box:has(:is(input, textarea):placeholder-shown:not(:focus, :autofill, [type="date"], [type="time"])) .field-label {
+    max-width: calc(100% - 30px); transform: translateY(18px) scale(1);
+  }
+  .field-box:has(:is(input, select, textarea):focus) .field-label { color: var(--primary-brand); font-weight: 600; }
+  /* Long text scrolls under the label, so it needs its own backing. */
+  .field-box:has(textarea) .field-label { background: var(--bg-card); padding-bottom: 3px; }
+  .field-box:has(textarea)::before { content: ""; position: absolute; top: 1px; left: 1px; right: 18px; height: 24px; border-radius: 11px 0 0 0; background: var(--bg-card); pointer-events: none; }
+
+  .field-icon { position: absolute; left: 15px; top: 19px; width: 18px; height: 18px; color: var(--text-body); pointer-events: none; }
+  .field-with-icon .field-box > :is(input, select) { padding-left: 44px; }
+  .field-with-icon .field-label { left: 45px; max-width: calc((100% - 60px) / .8); }
+  .field-hint { margin-top: 5px; padding-left: 15px; font-size: 13px; line-height: 1.4; color: var(--text-body); }
+
+  /* ── Filter chips ───────────────────────────────────────────────
+     One row. On phones it scrolls sideways to the screen edge. */
+  .chip-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px; scroll-padding-inline: 16px; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 44px; padding-inline: 14px; border-radius: 999px;
+    border: 1px solid var(--border-main); background: var(--bg-card); font-size: 14px; font-weight: 500; color: var(--text-heading); white-space: nowrap;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .chip:hover { border-color: var(--text-body); }
+  .chip[aria-pressed="true"] { background: color-mix(in srgb, var(--primary-brand) 10%, white); border-color: var(--primary-brand); color: var(--primary-brand); font-weight: 600; }
+  .chip-count { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text-body); }
+  .chip[aria-pressed="true"] .chip-count { color: inherit; }
+  @media (min-width: 1024px) {
+    .chip-row { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; }
+    .chip { height: 38px; }
+  }
+}
+
 @layer utilities {
 
   /* ── Solid buttons: lit edge, soft depth, coloured glow ─────────

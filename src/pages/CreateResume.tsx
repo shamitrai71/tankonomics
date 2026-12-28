@@ -23,6 +23,7 @@
  *   - Sticky bottom save bar
  */
 
+import { DateField, Field, TextField } from "../components/Field";
 import { useState, useEffect } from "react";
 import { useAuth } from "../App";
 import { useNavigate } from "react-router-dom";
@@ -240,31 +241,6 @@ export default function CreateResume() {
   };
 
   /* ---------- Small helpers ---------- */
-  const TextField = ({
-    label, value, onChange, placeholder = "", icon: Icon, type = "text",
-  }: {
-    label: string;
-    value: string;
-    onChange: (v: string) => void;
-    placeholder?: string;
-    icon?: any;
-    type?: string;
-  }) => (
-    <label className="block">
-      <span className="eyebrow tabular text-text-body/60 mb-2 block">{label}</span>
-      <div className="relative">
-        {Icon && <Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/40" strokeWidth={1.75} />}
-        <input
-          type={type}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className={`w-full ${Icon ? "pl-10" : "pl-4"} pr-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading focus:bg-bg-card transition-all`}
-        />
-      </div>
-    </label>
-  );
-
   const SectionHeading = ({ icon: Icon, eyebrow, title, action }: { icon: any; eyebrow: string; title: string; action?: React.ReactNode }) => (
     <div className="flex items-end justify-between mb-5 pb-3 border-b border-border-main">
       <div className="flex items-center gap-3">
@@ -347,63 +323,54 @@ export default function CreateResume() {
                 />
               </div>
 
-              <label className="block">
-                <span className="eyebrow tabular text-text-body/60 mb-2 block">Functional domain *</span>
+              <Field label="Functional domain *">
                 <select
                   value={formData.taxDomainId}
                   onChange={(e) => setFormData({ ...formData, taxDomainId: e.target.value })}
-                  className="w-full p-3.5 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
                 >
                   <option value="">Select your department…</option>
                   {taxByType("domain").filter((d: any) => !d.parentName).map((d: any) => (
                     <option key={d.id} value={d.id}>{d.name}</option>
                   ))}
                 </select>
-              </label>
+              </Field>
 
-              <label className="block">
-                <span className="eyebrow tabular text-text-body/60 mb-2 block">Role *</span>
+              <Field label="Role *">
                 <select
                   value={formData.taxRole}
                   onChange={(e) => {
                     const node = taxonomy.find((n: any) => n.id === e.target.value);
                     setFormData({ ...formData, taxRole: e.target.value, taxFamilyId: node?.parentId || "" });
                   }}
-                  className="w-full p-3.5 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
                 >
                   <option value="">Select your role…</option>
                   {taxByType("role").map((r: any) => (
                     <option key={r.id} value={r.id}>{r.name}{r.parentName ? ` · ${r.parentName}` : ""}</option>
                   ))}
                 </select>
-              </label>
+              </Field>
 
-              <label className="block">
-                <span className="eyebrow tabular text-text-body/60 mb-2 block">Seniority</span>
+              <Field label="Seniority">
                 <select
                   value={formData.taxSeniority}
                   onChange={(e) => setFormData({ ...formData, taxSeniority: e.target.value })}
-                  className="w-full p-3.5 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
                 >
                   <option value="">Select level…</option>
                   {SENIORITY.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
-              </label>
+              </Field>
 
-              <label className="block">
-                <span className="eyebrow tabular text-text-body/60 mb-2 block">Highest education</span>
+              <Field label="Highest education">
                 <select
                   value={formData.educationLevel}
                   onChange={(e) => setFormData({ ...formData, educationLevel: e.target.value })}
-                  className="w-full p-3.5 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
                 >
                   <option value="">Select level…</option>
                   {EDUCATION_LEVELS.map((e) => <option key={e} value={e}>{e}</option>)}
                 </select>
-              </label>
+              </Field>
 
-              <label className="block">
-                <span className="eyebrow tabular text-text-body/60 mb-2 block">Total years of experience</span>
+              <Field label="Total years of experience">
                 <input
                   type="number"
                   min="0"
@@ -411,9 +378,8 @@ export default function CreateResume() {
                   value={formData.yearsExperience}
                   onChange={(e) => setFormData({ ...formData, yearsExperience: e.target.value })}
                   placeholder="e.g. 8"
-                  className="w-full p-3.5 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
                 />
-              </label>
+              </Field>
             </div>
           </div>
         </section>
@@ -498,16 +464,14 @@ export default function CreateResume() {
                 <div className="space-y-2">
                   {formData.preferredLocations.map((loc: string, idx: number) => (
                     <div key={idx} className="flex items-center gap-2">
-                      <input
-                        list="location-suggestions"
-                        value={loc}
+                      <Field label="City" className="flex-1">
+                        <input type="text" list="location-suggestions" value={loc}
                         onChange={(e) => handleUpdateListItem("preferredLocations", idx, e.target.value)}
-                        placeholder="Start typing a city…"
-                        className="flex-1 p-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
-                      />
+                        placeholder="Start typing" />
+                      </Field>
                       <button
                         onClick={() => handleRemoveField("preferredLocations", idx)}
-                        className="w-8 h-8 rounded-lg text-text-body/30 hover:text-rust hover:bg-rust/5 flex items-center justify-center transition-all shrink-0"
+                        className="w-11 h-11 lg:w-8 lg:h-8 rounded-lg text-text-body hover:text-rust hover:bg-rust/5 flex items-center justify-center transition-all shrink-0" aria-label="Remove"
                       >
                         ×
                       </button>
@@ -516,39 +480,26 @@ export default function CreateResume() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block">
-                  <span className="eyebrow tabular text-text-body/60 mb-2 block">Date of birth</span>
-                  <input
-                    type="date"
-                    value={formData.dateOfBirth}
-                    onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                    className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
-                  />
-                </label>
-                <div>
-                  <span className="eyebrow tabular text-text-body/60 mb-2 block">Calculated age</span>
-                  <div className="p-3 bg-bg-main border border-border-main rounded-xl flex items-center gap-2">
-                    <span className="font-display tabular text-2xl text-text-heading leading-none">{formData.age || "—"}</span>
-                    <span className="eyebrow tabular text-text-body/55">years</span>
-                  </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <DateField label="Date of birth" value={formData.dateOfBirth} onChange={(v) => setFormData({ ...formData, dateOfBirth: v })} />
+                <div className="h-14 px-4 bg-bg-main border border-border-main rounded-xl flex items-center justify-between gap-2">
+                  <span className="text-[13px] text-text-body">Age</span>
+                  <span className="tabular text-[16px] text-text-heading">{formData.age ? `${formData.age} years` : "—"}</span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <TextField label="Mobile number" value={formData.mobile} onChange={(v) => setFormData({ ...formData, mobile: v })} placeholder="+XX XXX XXX XXXX" icon={Phone} />
-                <label className="block">
-                  <span className="eyebrow tabular text-text-body/60 mb-2 block">Marital status</span>
+                <Field label="Marital status">
                   <select
                     value={formData.maritalStatus}
                     onChange={(e) => setFormData({ ...formData, maritalStatus: e.target.value })}
-                    className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
                   >
                     <option>Single</option>
                     <option>Married</option>
                     <option>Other</option>
                   </select>
-                </label>
+                </Field>
               </div>
 
               <TextField label="Dependents" value={formData.dependents} onChange={(v) => setFormData({ ...formData, dependents: v })} placeholder="e.g. 2 children" />
@@ -560,15 +511,13 @@ export default function CreateResume() {
             <SectionHeading icon={Briefcase} eyebrow="Profile" title="Professional trajectory" />
 
             <div className="space-y-4">
-              <label className="block">
-                <span className="eyebrow tabular text-text-body/60 mb-2 block">About me / summary</span>
+              <Field label="About me / summary">
                 <textarea
                   value={formData.aboutMe}
                   onChange={(e) => setFormData({ ...formData, aboutMe: e.target.value })}
-                  placeholder="Executive summary of your industry impact, focus areas, and what you bring to a terminal operation…"
-                  className="w-full p-4 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-body min-h-[120px] focus:border-text-heading outline-none resize-none transition-all leading-relaxed"
+                  placeholder="Executive summary of your industry impact, focus areas, and what you bring to a terminal operation…" className="min-h-[120px"
                 />
-              </label>
+              </Field>
 
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -609,7 +558,7 @@ export default function CreateResume() {
                         value={skill}
                         onChange={(e) => handleUpdateListItem("additionalSkills", idx, e.target.value)}
                         className="bg-transparent border-none focus:outline-none p-0 text-inherit min-w-[60px]"
-                        placeholder="Skill"
+                        placeholder="Skill" aria-label="Skill"
                       />
                       <button
                         onClick={() => handleRemoveField("additionalSkills", idx)}
@@ -652,26 +601,11 @@ export default function CreateResume() {
             <div className="bg-primary text-white rounded-2xl p-5 relative overflow-hidden">
               <div className="relative space-y-3">
                 <div className="flex items-center gap-2 mb-1">
-                  <p className="eyebrow tabular text-accent">Current engagement</p>
+                  <p className="eyebrow tabular text-white">Current engagement</p>
                 </div>
-                <input
-                  placeholder="Job title"
-                  value={formData.currentJob.title}
-                  onChange={(e) => setFormData({ ...formData, currentJob: { ...formData.currentJob, title: e.target.value } })}
-                  className="w-full p-3 bg-white/10 border border-white/15 rounded-xl text-[15px] text-white placeholder:text-white/40 outline-none focus:border-white/40 transition-all"
-                />
-                <input
-                  placeholder="Company name"
-                  value={formData.currentJob.company}
-                  onChange={(e) => setFormData({ ...formData, currentJob: { ...formData.currentJob, company: e.target.value } })}
-                  className="w-full p-3 bg-white/10 border border-white/15 rounded-xl text-[14px] text-white placeholder:text-white/40 outline-none focus:border-white/40 transition-all"
-                />
-                <input
-                  placeholder="Duration (e.g. 2021 – Present)"
-                  value={formData.currentJob.duration}
-                  onChange={(e) => setFormData({ ...formData, currentJob: { ...formData.currentJob, duration: e.target.value } })}
-                  className="w-full p-3 bg-white/10 border border-white/15 rounded-xl text-[14px] text-white placeholder:text-white/40 outline-none focus:border-white/40 transition-all"
-                />
+                <TextField label="Job title" value={formData.currentJob.title} onChange={(v) => setFormData({ ...formData, currentJob: { ...formData.currentJob, title: v } })} />
+                <TextField label="Company name" value={formData.currentJob.company} onChange={(v) => setFormData({ ...formData, currentJob: { ...formData.currentJob, company: v } })} />
+                <TextField label="Duration" value={formData.currentJob.duration} onChange={(v) => setFormData({ ...formData, currentJob: { ...formData.currentJob, duration: v } })} placeholder="e.g. 2021 – Present" />
               </div>
             </div>
 
@@ -690,41 +624,26 @@ export default function CreateResume() {
                 ) : (
                   formData.pastJobs.map((job: any, idx: number) => (
                     <div key={idx} className="bg-bg-main border border-border-main rounded-xl p-3 flex items-center gap-2 group">
-                      <div className="flex-1 grid grid-cols-3 gap-1.5">
-                        <input
-                          placeholder="Title"
-                          value={job.title}
-                          onChange={(e) => {
-                            const list = [...formData.pastJobs];
-                            list[idx].title = e.target.value;
+                      <div className="flex-1 min-w-0 grid grid-cols-1 xl:grid-cols-3 gap-2">
+                        <TextField label="Job title" value={job.title} onChange={(v) => {
+const list = [...formData.pastJobs];
+                            list[idx].title = v;
                             setFormData({ ...formData, pastJobs: list });
-                          }}
-                          className="text-[12px] w-full bg-bg-card border border-border-main rounded-lg px-2 py-1.5 outline-none focus:border-text-heading"
-                        />
-                        <input
-                          placeholder="Company"
-                          value={job.company}
-                          onChange={(e) => {
-                            const list = [...formData.pastJobs];
-                            list[idx].company = e.target.value;
+                          }} />
+                        <TextField label="Company" value={job.company} onChange={(v) => {
+const list = [...formData.pastJobs];
+                            list[idx].company = v;
                             setFormData({ ...formData, pastJobs: list });
-                          }}
-                          className="text-[12px] w-full bg-bg-card border border-border-main rounded-lg px-2 py-1.5 outline-none focus:border-text-heading"
-                        />
-                        <input
-                          placeholder="Date"
-                          value={job.duration}
-                          onChange={(e) => {
-                            const list = [...formData.pastJobs];
-                            list[idx].duration = e.target.value;
+                          }} />
+                        <TextField label="Dates" value={job.duration} onChange={(v) => {
+const list = [...formData.pastJobs];
+                            list[idx].duration = v;
                             setFormData({ ...formData, pastJobs: list });
-                          }}
-                          className="text-[12px] w-full bg-bg-card border border-border-main rounded-lg px-2 py-1.5 outline-none focus:border-text-heading"
-                        />
+                          }} />
                       </div>
                       <button
                         onClick={() => handleRemoveJob(idx)}
-                        className="w-8 h-8 rounded-lg text-text-body/40 hover:text-rust hover:bg-rust/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all"
+                        className="w-11 h-11 lg:w-8 lg:h-8 rounded-lg text-text-body hover:text-rust hover:bg-rust/5 flex items-center justify-center lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 transition-all"
                         aria-label="Remove role"
                       >
                         <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -759,15 +678,10 @@ export default function CreateResume() {
                 ) : (
                   formData.qualifications.map((item: string, idx: number) => (
                     <div key={idx} className="flex items-center gap-1.5 group">
-                      <input
-                        value={item}
-                        onChange={(e) => handleUpdateListItem("qualifications", idx, e.target.value)}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[13px] text-text-heading outline-none focus:border-text-heading transition-all"
-                        placeholder="Degree / University"
-                      />
+                      <TextField label="Degree and university" className="flex-1" value={item} onChange={(v) => handleUpdateListItem("qualifications", idx, v)} placeholder="e.g. BE Mechanical, Mumbai University" />
                       <button
                         onClick={() => handleRemoveField("qualifications", idx)}
-                        className="w-8 h-8 rounded-lg text-text-body/30 hover:text-rust hover:bg-rust/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all shrink-0"
+                        className="w-11 h-11 lg:w-8 lg:h-8 rounded-lg text-text-body hover:text-rust hover:bg-rust/5 flex items-center justify-center lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 transition-all shrink-0" aria-label="Remove"
                       >
                         <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                       </button>
@@ -794,15 +708,10 @@ export default function CreateResume() {
                 ) : (
                   formData.certifications.map((item: string, idx: number) => (
                     <div key={idx} className="flex items-center gap-1.5 group">
-                      <input
-                        value={item}
-                        onChange={(e) => handleUpdateListItem("certifications", idx, e.target.value)}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[13px] text-text-heading outline-none focus:border-text-heading transition-all"
-                        placeholder="ISO, API, NEBOSH…"
-                      />
+                      <TextField label="Certification" className="flex-1" value={item} onChange={(v) => handleUpdateListItem("certifications", idx, v)} placeholder="e.g. NEBOSH" />
                       <button
                         onClick={() => handleRemoveField("certifications", idx)}
-                        className="w-8 h-8 rounded-lg text-text-body/30 hover:text-rust hover:bg-rust/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all shrink-0"
+                        className="w-11 h-11 lg:w-8 lg:h-8 rounded-lg text-text-body hover:text-rust hover:bg-rust/5 flex items-center justify-center lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 transition-all shrink-0" aria-label="Remove"
                       >
                         <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                       </button>
@@ -829,15 +738,10 @@ export default function CreateResume() {
                 ) : (
                   formData.additionalCourses.map((item: string, idx: number) => (
                     <div key={idx} className="flex items-center gap-1.5 group">
-                      <input
-                        value={item}
-                        onChange={(e) => handleUpdateListItem("additionalCourses", idx, e.target.value)}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[13px] text-text-heading outline-none focus:border-text-heading transition-all"
-                        placeholder="Course name"
-                      />
+                      <TextField label="Course name" className="flex-1" value={item} onChange={(v) => handleUpdateListItem("additionalCourses", idx, v)} placeholder="e.g. Tank farm safety" />
                       <button
                         onClick={() => handleRemoveField("additionalCourses", idx)}
-                        className="w-8 h-8 rounded-lg text-text-body/30 hover:text-rust hover:bg-rust/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all shrink-0"
+                        className="w-11 h-11 lg:w-8 lg:h-8 rounded-lg text-text-body hover:text-rust hover:bg-rust/5 flex items-center justify-center lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 transition-all shrink-0" aria-label="Remove"
                       >
                         <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                       </button>
@@ -875,7 +779,7 @@ export default function CreateResume() {
                       value={item}
                       onChange={(e) => handleUpdateListItem("countriesTravelled", idx, e.target.value)}
                       className="bg-transparent border-none focus:outline-none p-0 text-text-heading min-w-[60px]"
-                      placeholder="Country"
+                      placeholder="Country" aria-label="Country"
                     />
                     <button
                       onClick={() => handleRemoveField("countriesTravelled", idx)}
@@ -905,15 +809,10 @@ export default function CreateResume() {
                 ) : (
                   formData.hobbies.map((item: string, idx: number) => (
                     <div key={idx} className="flex items-center gap-1.5 group">
-                      <input
-                        value={item}
-                        onChange={(e) => handleUpdateListItem("hobbies", idx, e.target.value)}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[13px] text-text-heading outline-none focus:border-text-heading transition-all"
-                        placeholder="e.g. Long-distance cycling"
-                      />
+                      <TextField label="Interest" className="flex-1" value={item} onChange={(v) => handleUpdateListItem("hobbies", idx, v)} placeholder="e.g. Long-distance cycling" />
                       <button
                         onClick={() => handleRemoveField("hobbies", idx)}
-                        className="w-8 h-8 rounded-lg text-text-body/30 hover:text-rust hover:bg-rust/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all shrink-0"
+                        className="w-11 h-11 lg:w-8 lg:h-8 rounded-lg text-text-body hover:text-rust hover:bg-rust/5 flex items-center justify-center lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100 transition-all shrink-0" aria-label="Remove"
                       >
                         <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                       </button>

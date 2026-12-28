@@ -7,6 +7,7 @@
  * a company to join or create; the card says so in one line.
  */
 
+import { Field } from "../components/Field";
 import { PageHeader, PageSearch, Segmented } from "../components/PageHeader";
 import { useState } from "react";
 import { joinGroup } from "../lib/groupJoin";
@@ -275,63 +276,45 @@ export default function Groups() {
                 </div>
               ) : (
                 <form onSubmit={handleCreateGroup} className="p-6 space-y-5 overflow-y-auto">
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Group name</span>
+                  <Field label="Group name">
                     <input
                       required
                       type="text"
                       value={newGroup.name}
                       onChange={(e) => setNewGroup({ ...newGroup, name: e.target.value })}
                       placeholder="e.g. European Terminal Managers"
-                      className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[15px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
                     />
-                  </label>
+                  </Field>
 
-                  <label className="block">
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Mission / description</span>
+                  <Field label="Mission / description">
                     <textarea
                       value={newGroup.description}
                       onChange={(e) => setNewGroup({ ...newGroup, description: e.target.value })}
-                      placeholder="Define the purpose and rules of the group…"
-                      className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading h-24 resize-none transition-all"
+                      placeholder="Define the purpose and rules of the group…" className="h-24"
                     />
-                  </label>
+                  </Field>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <label className="block">
-                      <span className="eyebrow tabular text-text-body/60 mb-2 block">Icon URL</span>
-                      <div className="flex gap-2">
-                        {newGroup.iconUrl && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="flex items-start gap-2">
+                      {newGroup.iconUrl && (
                           <div className="w-12 h-12 rounded-lg border border-border-main bg-bg-main shrink-0 overflow-hidden p-1">
                             <img src={newGroup.iconUrl} className="w-full h-full object-contain" alt="" />
                           </div>
                         )}
-                        <input
-                          type="text"
-                          value={newGroup.iconUrl}
-                          onChange={(e) => setNewGroup({ ...newGroup, iconUrl: e.target.value })}
-                          placeholder="https://…"
-                          className="flex-1 px-3 py-3 bg-bg-main border border-border-main rounded-xl text-[12px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
-                        />
+                        <Field label="Icon image link" optional className="flex-1">
+                          <input type="url" value={newGroup.iconUrl} onChange={(e) => setNewGroup({ ...newGroup, iconUrl: e.target.value })} placeholder="https://…" />
+                        </Field>
                       </div>
-                    </label>
-                    <label className="block">
-                      <span className="eyebrow tabular text-text-body/60 mb-2 block">Cover URL</span>
-                      <div className="flex gap-2">
-                        {newGroup.coverUrl && (
+                    <div className="flex items-start gap-2">
+                      {newGroup.coverUrl && (
                           <div className="w-12 h-12 rounded-lg border border-border-main bg-bg-main shrink-0 overflow-hidden">
                             <img src={newGroup.coverUrl} className="w-full h-full object-cover" alt="" />
                           </div>
                         )}
-                        <input
-                          type="text"
-                          value={newGroup.coverUrl}
-                          onChange={(e) => setNewGroup({ ...newGroup, coverUrl: e.target.value })}
-                          placeholder="https://…"
-                          className="flex-1 px-3 py-3 bg-bg-main border border-border-main rounded-xl text-[12px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
-                        />
+                        <Field label="Cover image link" optional className="flex-1">
+                          <input type="url" value={newGroup.coverUrl} onChange={(e) => setNewGroup({ ...newGroup, coverUrl: e.target.value })} placeholder="https://…" />
+                        </Field>
                       </div>
-                    </label>
                   </div>
 
                   <div className="flex items-center justify-between p-4 bg-bg-main rounded-xl border border-border-main">

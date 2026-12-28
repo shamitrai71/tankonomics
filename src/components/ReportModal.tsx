@@ -4,6 +4,7 @@
  * Restyled. Same props, same Firestore write logic.
  */
 
+import { Field } from "./Field";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Flag, X as CloseIcon, AlertTriangle, Check, Loader2 } from "lucide-react";
@@ -88,15 +89,13 @@ export default function ReportModal({ item, type, path, onClose }: ReportModalPr
                 </p>
               </div>
 
-              <label className="block">
-                <span className="eyebrow tabular text-text-body/60 mb-2 block">Reason for reporting</span>
+              <Field label="Reason for reporting">
                 <textarea
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="Explain why this content should be reviewed…"
-                  className="w-full bg-bg-main border border-border-main rounded-xl p-4 text-[14px] text-text-heading placeholder:text-text-body/40 focus:border-text-heading outline-none h-28 resize-none transition-all"
+                  placeholder="Explain why this content should be reviewed…" className="h-28"
                 />
-              </label>
+              </Field>
 
               <div className="flex gap-3 pt-2 border-t border-border-main">
                 <button

@@ -1,3 +1,4 @@
+import { Field } from "./Field";
 import { useState, useMemo, useRef, useEffect } from "react";
 
 export interface TaxOption {
@@ -65,14 +66,6 @@ export function TaxonomyMultiSelect({
 
   return (
     <div ref={boxRef}>
-      <div className="flex items-center justify-between mb-2">
-        <span className="eyebrow tabular text-text-body/60">{label}</span>
-        {selected.length > 0 && (
-          <span className="eyebrow tabular text-accent">{selected.length} selected</span>
-        )}
-      </div>
-      {hint && <p className="text-[11px] text-text-body/50 mb-2 leading-relaxed">{hint}</p>}
-
       {selected.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mb-2">
           {selected.map((o) => (
@@ -82,8 +75,9 @@ export function TaxonomyMultiSelect({
             >
               {o.name}
               <button
+                type="button"
                 onClick={() => remove(o.id)}
-                className="w-4 h-4 rounded flex items-center justify-center hover:bg-accent hover:text-white transition-all"
+                className="w-7 h-7 lg:w-5 lg:h-5 rounded flex items-center justify-center hover:bg-accent hover:text-white transition-all"
                 aria-label={`Remove ${o.name}`}
               >
                 ×
@@ -94,34 +88,37 @@ export function TaxonomyMultiSelect({
       )}
 
       <div className="relative">
-        <input
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          placeholder={placeholder}
-          className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
-        />
+        <Field label={selected.length ? `${label} · ${selected.length} selected` : label} hint={hint}>
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setOpen(true);
+            }}
+            onFocus={() => setOpen(true)}
+            placeholder={placeholder}
+          />
+        </Field>
         {open && matches.length > 0 && (
-          <div className="absolute z-20 mt-1 w-full max-h-64 overflow-y-auto bg-bg-card border border-border-main rounded-xl shadow-raised custom-scrollbar">
+          <div className="absolute z-20 top-[60px] w-full max-h-64 overflow-y-auto bg-bg-card border border-border-main rounded-xl shadow-raised custom-scrollbar">
             {matches.map((o) => (
               <button
                 key={o.id}
+                type="button"
                 onClick={() => add(o.id)}
                 className="w-full text-left px-3 py-2 hover:bg-bg-main flex items-center justify-between gap-2 transition-colors"
               >
                 <span className="text-[13px] text-text-heading">{o.name}</span>
                 {o.parentName && (
-                  <span className="eyebrow tabular text-text-body/40 text-[9px] shrink-0">{o.parentName}</span>
+                  <span className="eyebrow tabular text-text-body shrink-0">{o.parentName}</span>
                 )}
               </button>
             ))}
           </div>
         )}
         {open && query.trim() && matches.length === 0 && (
-          <div className="absolute z-20 mt-1 w-full bg-bg-card border border-border-main rounded-xl shadow-raised px-3 py-2.5">
+          <div className="absolute z-20 top-[60px] w-full bg-bg-card border border-border-main rounded-xl shadow-raised px-3 py-2.5">
             <span className="text-[12px] text-text-body/55">No match for "{query}"</span>
           </div>
         )}
