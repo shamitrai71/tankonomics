@@ -10,6 +10,7 @@
  *   - RequestCard, MemberCard subcomponents (restyled, same handlers)
  */
 
+import { Handoff, ProgressButton, SkeletonCards, Switch } from "../components/Effects";
 import { Field } from "../components/Field";
 import { useState, useEffect, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
@@ -89,6 +90,7 @@ export default function GroupDetail() {
   const [postAsCompanyId, setPostAsCompanyId] = useState<string | null>(null);
   const [isGeneratingTip, setIsGeneratingTip] = useState(false);
   const [posting, setPosting] = useState(false);
+  const [uploaded, setUploaded] = useState<number | null>(null);
 
   const MAX_POST_CHARS = 1000;
 
@@ -231,7 +233,7 @@ export default function GroupDetail() {
       let uploadedImageUrl: string | null = null;
       if (postImageFile) {
         try {
-          uploadedImageUrl = await uploadImage(postImageFile, { folder: "groups" });
+          uploadedImageUrl = await uploadImage(postImageFile, { folder: "groups", onProgress: (p) => setUploaded(p * 0.92) });
         } catch (uploadErr: any) {
           throw new Error(`Image upload failed: ${uploadErr?.message || uploadErr}`);
         }
@@ -292,6 +294,7 @@ export default function GroupDetail() {
       toast(isPermissionError ? "Permission denied. You must be a member of this group to post updates." : `Failed to post: ${error.message || "Unknown error"}`);
     } finally {
       setPosting(false);
+      setUploaded(null);
     }
   };
 
@@ -684,25 +687,24 @@ export default function GroupDetail() {
                             <span>Insight</span>
                           </button>
                         </div>
-                        <button
+                        <ProgressButton
                           type="submit"
-                          disabled={(!newPost.trim() && !postImage) || posting}
-                          className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-5 py-2.5 rounded-xl text-[14px] font-medium hover:brightness-110 disabled:opacity-30 transition-all"
-                        >
-                          {posting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" strokeWidth={1.75} />}
-                          Post
-                        </button>
+                          label="Post"
+                          busyLabel={postImageFile ? "Uploading your photo" : "Posting"}
+                          icon={Send}
+                          busy={posting}
+                          progress={uploaded}
+                          disabled={!newPost.trim() && !postImage}
+                          className="min-w-28"
+                        />
                       </div>
                     </form>
                   </div>
                 )}
 
                 {/* Posts */}
-                {loadingPosts ? (
-                  <div className="space-y-3">
-                    {[1, 2].map((i) => <div key={i} className="h-32 bg-bg-card border border-border-main rounded-2xl animate-pulse" />)}
-                  </div>
-                ) : posts.length === 0 ? (
+                <Handoff loading={loadingPosts} skeleton={<SkeletonCards count={2} />} className="space-y-3">
+                  {posts.length === 0 ? (
                   <div className="text-center py-16 bg-bg-card border border-dashed border-border-main rounded-2xl">
                     <Building2 className="w-10 h-10 text-text-body/25 mx-auto mb-4" strokeWidth={1.5} />
                     <p className="eyebrow tabular text-text-body/55 mb-1">Quiet channel</p>
@@ -719,6 +721,7 @@ export default function GroupDetail() {
                     />
                   ))
                 )}
+                </Handoff>
               </div>
 
               {/* Sidebar — sort + group info */}
@@ -803,11 +806,8 @@ export default function GroupDetail() {
                     <h2 className="font-display text-2xl text-text-heading mt-1">Group roster</h2>
                   </div>
                 </div>
-                {loadingMembers ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {[1, 2, 3].map((i) => <div key={i} className="h-48 bg-bg-card border border-border-main rounded-2xl animate-pulse" />)}
-                  </div>
-                ) : approvedMembers.length === 0 ? (
+                <Handoff loading={loadingMembers} skeleton={<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><SkeletonCards count={3} /></div>}>
+                  {approvedMembers.length === 0 ? (
                   <div className="text-center py-16 bg-bg-card border border-dashed border-border-main rounded-2xl">
                     <Users className="w-10 h-10 text-text-body/25 mx-auto mb-4" strokeWidth={1.5} />
                     <p className="text-text-body/55 text-[14px]">No members yet.</p>
@@ -819,6 +819,7 @@ export default function GroupDetail() {
                     ))}
                   </div>
                 )}
+                </Handoff>
               </section>
             </motion.div>
           )}
@@ -879,15 +880,7 @@ export default function GroupDetail() {
                         <p className="eyebrow tabular text-text-body/55 mt-0.5">{settingsForm.isPrivate ? "Invite or approval required" : "Open to all members"}</p>
                       </div>
                     </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={settingsForm.isPrivate}
-                        onChange={(e) => setSettingsForm({ ...settingsForm, isPrivate: e.target.checked })}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-border-main rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-bg-card after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-text-heading" />
-                    </label>
+                    <Switch label="Private group" checked={settingsForm.isPrivate} onChange={(isPrivate) => setSettingsForm({ ...settingsForm, isPrivate })} />
                   </div>
 
                   <div className="flex justify-end gap-3 pt-3 border-t border-border-main">

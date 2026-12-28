@@ -7,6 +7,7 @@
  * a company to join or create; the card says so in one line.
  */
 
+import { Handoff, SkeletonCards, Switch } from "../components/Effects";
 import { Field } from "../components/Field";
 import { PageHeader, PageSearch, Segmented } from "../components/PageHeader";
 import { useState } from "react";
@@ -160,11 +161,8 @@ export default function Groups() {
         {!canJoin && user && (
           <p className="text-[13px] text-text-body mb-4">Connect your profile to a company to join or create groups. <Link to="/profile" className="text-primary font-medium hover:underline">Update profile</Link></p>
         )}
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[1, 2, 3].map((i) => <div key={i} className="h-56 bg-bg-card border border-border-main rounded-xl animate-pulse" />)}
-          </div>
-        ) : filteredGroups.length === 0 ? (
+        <Handoff loading={loading} skeleton={<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><SkeletonCards count={3} className="h-56" /></div>}>
+          {filteredGroups.length === 0 ? (
           <div className="text-center py-10 bg-bg-card border border-dashed border-border-main rounded-xl">
             {groups.length === 0 ? (
               <p className="text-[15px] font-medium text-text-heading">No groups have been created yet.</p>
@@ -233,6 +231,7 @@ export default function Groups() {
             })}
           </div>
         )}
+        </Handoff>
       </div>
 
       {/* Create Modal */}
@@ -327,15 +326,7 @@ export default function Groups() {
                         <p className="eyebrow tabular text-text-body/55 mt-0.5">{newGroup.isPrivate ? "Invited members only" : "Visible to all members"}</p>
                       </div>
                     </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={newGroup.isPrivate}
-                        onChange={(e) => setNewGroup({ ...newGroup, isPrivate: e.target.checked })}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-border-main rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-bg-card after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-text-heading" />
-                    </label>
+                    <Switch label="Private group" checked={newGroup.isPrivate} onChange={(isPrivate) => setNewGroup({ ...newGroup, isPrivate })} />
                   </div>
 
                   <button

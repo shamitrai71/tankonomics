@@ -241,6 +241,11 @@
           "queryScope": "COLLECTION"
         }
       ]
+    },
+    {
+      "collectionGroup": "user_reactions",
+      "fieldPath": "items",
+      "indexes": []
     }
   ]
 }

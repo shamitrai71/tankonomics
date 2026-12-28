@@ -8,6 +8,7 @@
  *   - handleApply POSTs to /api/job-apply + creates notification
  */
 
+import { Handoff, ProgressButton, SkeletonCards } from "../components/Effects";
 import { Field } from "../components/Field";
 import { IconToggle, PageHeader, PageSearch } from "../components/PageHeader";
 import { useState, useEffect } from "react";
@@ -70,6 +71,7 @@ export default function Jobs() {
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [selectedJob, setSelectedJob] = useState<any>(null);
   const [applyingJobId, setApplyingJobId] = useState<string | null>(null);
+  const [justApplied, setJustApplied] = useState(false);
   const [appliedJobs, setAppliedJobs] = useState<string[]>([]);
   const [isPosting, setIsPosting] = useState(false);
 
@@ -244,6 +246,9 @@ export default function Jobs() {
       setAppliedJobs((prev) => [...prev, selectedJob.id]);
       // Notify the job's owner (best-effort; not required for the application).
       if (application) notify({ event: "application", matchId: application.id });
+      // Let the button say so before the box closes.
+      setJustApplied(true);
+      await new Promise((r) => setTimeout(r, 1100));
       setShowApplyModal(false);
       setApplyForm({
         name: profile?.displayName || user?.displayName || "",
@@ -255,6 +260,7 @@ export default function Jobs() {
       toast(`Failed to submit application: ${err?.code ? `${err.code}: ` : ""}${err?.message || "Unknown error"}`);
     } finally {
       setApplyingJobId(null);
+      setJustApplied(false);
     }
   };
 
@@ -495,11 +501,8 @@ export default function Jobs() {
             </div>}
 
             {/* Jobs grid */}
-            {loadingJobs ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {[1, 2, 3, 4].map((i) => <div key={i} className="h-56 bg-bg-card border border-border-main rounded-2xl animate-pulse" />)}
-              </div>
-            ) : jobs.length === 0 ? (
+            <Handoff loading={loadingJobs} skeleton={<div className="grid grid-cols-1 md:grid-cols-2 gap-4"><SkeletonCards count={4} className="h-56" /></div>}>
+              {jobs.length === 0 ? (
               <div className="text-center py-12 bg-bg-card border border-dashed border-border-main rounded-2xl">
                 <p className="text-[15px] font-medium text-text-heading">No jobs have been posted yet.</p>
                 {(isAdmin || ownedCompanies.some((c: any) => c.status === "approved")) ? (
@@ -647,6 +650,7 @@ export default function Jobs() {
                 </AnimatePresence>
               </div>
             )}
+            </Handoff>
           </div>
         </div>
       </div>
@@ -1096,14 +1100,17 @@ export default function Jobs() {
                 <button onClick={() => setShowApplyModal(false)} className="px-4 py-2.5 text-[13px] text-text-body hover:text-text-heading">
                   Cancel
                 </button>
-                <button
+                <ProgressButton
+                  label="Submit application"
+                  busyLabel="Sending your application"
+                  doneLabel="Application sent"
+                  icon={Send}
+                  busy={applyingJobId === selectedJob.id}
+                  done={justApplied}
+                  disabled={!myResume}
                   onClick={handleApply}
-                  disabled={!myResume || applyingJobId === selectedJob.id}
-                  className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-5 py-2.5 rounded-xl text-[14px] font-medium hover:brightness-110 disabled:opacity-50 transition-all"
-                >
-                  {applyingJobId === selectedJob.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" strokeWidth={1.75} />}
-                  Submit application
-                </button>
+                  className="min-w-48"
+                />
               </div>
             </motion.div>
           </div>

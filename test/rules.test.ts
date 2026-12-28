@@ -167,7 +167,7 @@ test("14 only the server counts votes", () => {
   no(can("update", "surveys/s", ann, { totalVotes: 99 }), "changing totals"); no(can("create", "surveys/s/votes/ann", ann, { optionIndex: 0 }), "vote from the browser");
   no(can("create", "surveys/x", owner, { question: "Q", options: [{ text: "a", votes: 50 }, { text: "b", votes: 0 }], authorUid: "own", companyId: "acme", companyName: "Acme", totalVotes: 0 }), "starting with votes");
   yes(can("update", "surveys/s", boss, { isFeatured: true }), "admin"); yes(can("delete", "surveys/s", boss), "admin deletes");
-  no(can("update", "posts/p", ann, { likesCount: 500 }), "inflating likes"); yes(can("update", "posts/p", ann, { likesCount: 1, reactions: { like: 1 }, updatedAt: now }), "one reaction");
+  no(can("update", "posts/p", ann, { likesCount: 500 }), "inflating likes"); no(can("update", "posts/p", ann, { likesCount: 1, reactions: { like: 1 }, updatedAt: now }), "a like with no record of who");
 });
 
 test("15 groups need review and consent", () => {
@@ -207,7 +207,9 @@ test("19 who sees a feed post", () => {
   const c = (uid: string) => ({ content: "x", authorUid: uid, createdAt: now });
   yes(can("create", "posts/c/comments/n", ann, c("ann"), w), "a connection comments"); no(can("create", "posts/c/comments/n", cat, c("cat"), w), "a stranger comments");
   const like = { likesCount: 1, reactions: { like: 1 }, updatedAt: now };
-  yes(can("update", "posts/c", ann, like, w), "a connection reacts"); no(can("update", "posts/c", cat, like, w), "a stranger reacts");
+  const rec = (uid: string) => ({ [`user_reactions/${uid}`]: { items: { posts_c: "like" }, kind: "posts", postId: "c", updatedAt: now } });
+  const reacts = (uid: string, as: Auth) => rules.check("update", "posts/c", as, w, { ...w.get("posts/c"), ...like }, now, rec(uid));
+  yes(reacts("ann", ann), "a connection reacts"); no(reacts("cat", cat), "a stranger reacts");
   no(can("update", "posts/c", bob, { audience: "everyone", updatedAt: now }, w), "opening a post later");
   const ended = world({ "posts/c": w.get("posts/c"), "connections/ann_bob": { userIds: ["ann", "bob"], status: "pending", requesterId: "ann", createdAt: old } });
   no(can("get", "posts/c", ann, undefined, ended), "a request not accepted yet");
@@ -228,4 +230,40 @@ test("20 who may add events, surveys, topics and jobs", () => {
   for (const id of ["acme", "plain", "noplan"]) yes(can("create", "jobs/x", owner, job(id)), `job: approved ${id}`);
   for (const id of ["waiting", "other", "", null, "missing"]) no(can("create", "jobs/x", owner, job(id)), `job: ${id}`);
   no(can("update", "companies/plain", owner, { plan: "premium" }), "an owner making their company premium");
+});
+
+test("20 one reaction per person, counted once", () => {
+  const P = "posts/p", R = "user_reactions/ann", post = world().get(P);
+  const rec = (items: any, postId = "p") => ({ items, kind: "posts", postId, updatedAt: now });
+  // Both halves of the save have to be allowed.
+  const save = (w: Map<string, any>, postNext: any, recNext: any, as: Auth = ann, r = R) =>
+    rules.check("update", P, as, w, postNext, now, { [r]: recNext }) && rules.check(w.has(r) ? "update" : "create", r, as, w, recNext, now, { [P]: postNext });
+  const liked = { ...post, likesCount: 1, reactions: { like: 1 } }, w = world();
+  yes(save(w, liked, rec({ posts_p: "like" })), "first like");
+  no(save(w, { ...post, likesCount: 2, reactions: { like: 2 } }, rec({ posts_p: "like" })), "counting twice");
+  no(save(w, { ...post, likesCount: 1, reactions: { celebrate: 1 } }, rec({ posts_p: "like" })), "counting another kind");
+  no(rules.check("create", R, ann, w, rec({ posts_p: "like" }), now), "a record without the count");
+  no(save(w, liked, rec({ posts_p: "love" })), "unknown reaction"); no(save(w, liked, rec({ posts_p: "like", posts_q: "like" })), "two entries at once");
+  no(save(w, liked, rec({ posts_p: "like" }), ann, "user_reactions/bob"), "someone else's record");
+  const w2 = world({ [P]: liked, [R]: rec({ posts_p: "like", posts_old: "like" }) });
+  no(save(w2, { ...liked, likesCount: 2, reactions: { like: 2 } }, rec({ posts_p: "like", posts_old: "like" })), "liking again");
+  yes(save(w2, { ...liked, likesCount: 0, reactions: { like: 0 } }, rec({ posts_old: "like" })), "taking your like back");
+  yes(save(w2, { ...liked, reactions: { like: 0, celebrate: 1 } }, rec({ posts_p: "celebrate", posts_old: "like" })), "changing your reaction");
+  no(rules.check("update", P, bob, w2, { ...liked, likesCount: 0, reactions: { like: 0 } }, now), "removing someone else's like");
+  yes(rules.check("update", P, ann, w2, { ...liked, commentsCount: 1 }, now), "commenting still counts");
+  yes(can("get", R, ann, undefined, w2), "reading your own"); no(can("get", R, bob, undefined, w2), "reading another person's"); no(can("get", R, boss, undefined, w2), "an admin reading them");
+  const n = world({ "news/n": { url: "u", title: "t", createdAt: old } });
+  const nr = { items: { news_n: "insightful" }, kind: "news", postId: "n", updatedAt: now };
+  yes(rules.check("update", "news/n", cat, n, { ...n.get("news/n"), likesCount: 1, reactions: { insightful: 1 } }, now, { "user_reactions/cat": nr }), "reacting to news");
+  no(can("create", "posts/x", ann, { content: "Hi", authorUid: "ann", createdAt: now, audience: "connections", likesCount: 50 }), "starting with likes");
+});
+
+test("21 likes in groups", () => {
+  const P = "groups/priv/posts/p", w = world({ "group_members/priv_ann": { groupId: "priv", userUid: "ann", role: "member", status: "approved", joinedAt: old } });
+  yes(can("update", P, ann, { likes: ["ann"], likesCount: 1 }, w), "a member likes");
+  no(can("update", P, ann, { likes: ["bob"], likesCount: 1 }, w), "liking for someone else"); no(can("update", P, ann, { likes: ["ann"], likesCount: 9 }, w), "wrong count"); no(can("update", P, ann, { likesCount: 1 }, w), "a count with no name");
+  no(can("update", P, cat, { likes: ["cat"], likesCount: 1 }, w), "someone outside the group");
+  w.set(P, { ...w.get(P), likes: ["ann", "own"], likesCount: 2 });
+  yes(can("update", P, ann, { likes: ["own"], likesCount: 1 }, w), "taking it back"); no(can("update", P, ann, { likes: ["ann"], likesCount: 1 }, w), "removing another person"); no(can("update", P, ann, { likes: ["ann", "own", "ann"], likesCount: 3 }, w), "listed twice");
+  yes(can("update", P, ann, { commentsCount: 1 }, w), "commenting");
 });

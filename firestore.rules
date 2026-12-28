@@ -203,16 +203,56 @@ service cloud.firestore {
              (!('isFeatured' in data.keys()) || data.isFeatured is bool);
     }
 
-    // A member's reaction to, or comment on, a story: only the counters move,
-    // and by at most one at a time. The story itself stays admin-only.
-    function isNewsEngagement(after, before) {
-      return after.diff(before).affectedKeys().hasOnly(['likesCount', 'commentsCount', 'reactions', 'updatedAt']) &&
-             ((after.get('likesCount', 0) - before.get('likesCount', 0)) in [0, 1]) &&
-             ((after.get('commentsCount', 0) - before.get('commentsCount', 0)) in [0, 1]) &&
+    // One reaction per person (28 Dec 2026). What a member has reacted to is
+    // kept in user_reactions/{uid}.items as {'posts_ID': 'like'}. The counters
+    // on the post move only in the same save as that record, by exactly the
+    // difference, so nobody can react twice or take away someone else's like.
+    function myReaction(key) {
+      return exists(/databases/$(database)/documents/user_reactions/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/user_reactions/$(request.auth.uid)).data.items.get(key, '') : '';
+    }
+
+    function myReactionAfter(key) {
+      return existsAfter(/databases/$(database)/documents/user_reactions/$(request.auth.uid))
+        ? getAfter(/databases/$(database)/documents/user_reactions/$(request.auth.uid)).data.items.get(key, '') : '';
+    }
+
+    function movedBy(after, before, kind, old, new) {
+      return after.get(['reactions', kind], 0) - before.get(['reactions', kind], 0) ==
+             (new == kind ? 1 : 0) - (old == kind ? 1 : 0);
+    }
+
+    function countsMatch(after, before, old, new) {
+      return after.get('likesCount', 0) - before.get('likesCount', 0) == (new == '' ? 0 : 1) - (old == '' ? 0 : 1) &&
              after.get('reactions', {}).keys().hasOnly(['like', 'celebrate', 'insightful']) &&
-             ((after.get(['reactions', 'like'], 0) - before.get(['reactions', 'like'], 0)) in [0, 1]) &&
-             ((after.get(['reactions', 'celebrate'], 0) - before.get(['reactions', 'celebrate'], 0)) in [0, 1]) &&
-             ((after.get(['reactions', 'insightful'], 0) - before.get(['reactions', 'insightful'], 0)) in [0, 1]);
+             movedBy(after, before, 'like', old, new) &&
+             movedBy(after, before, 'celebrate', old, new) &&
+             movedBy(after, before, 'insightful', old, new);
+    }
+
+    // A member's reaction to, or comment on, a post or story: only the
+    // counters move. The post or story itself stays its owner's.
+    function isEngagement(after, before, key) {
+      return after.diff(before).affectedKeys().hasOnly(['likesCount', 'commentsCount', 'reactions', 'updatedAt']) &&
+             ((after.get('commentsCount', 0) - before.get('commentsCount', 0)) in [0, 1]) &&
+             countsMatch(after, before, myReaction(key), myReactionAfter(key));
+    }
+
+    // Group posts list the people who like them: you can add or remove yourself.
+    function isGroupEngagement(after, before) {
+      let now = after.get('likes', []);
+      let was = before.get('likes', []);
+      return after.diff(before).affectedKeys().hasOnly(['likes', 'likesCount', 'commentsCount', 'updatedAt']) &&
+             now is list && now.toSet().size() == now.size() &&
+             now.toSet().difference(was.toSet()).hasOnly([request.auth.uid]) &&
+             was.toSet().difference(now.toSet()).hasOnly([request.auth.uid]) &&
+             after.get('likesCount', 0) - before.get('likesCount', 0) == now.size() - was.size() &&
+             ((after.get('commentsCount', 0) - before.get('commentsCount', 0)) in [0, 1]);
+    }
+
+    function startsUncounted(data) {
+      return data.get('likesCount', 0) == 0 && data.get('commentsCount', 0) == 0 &&
+             data.get('reactions', {}).keys().size() == 0 && data.get('likes', []).size() == 0;
     }
 
     // A news story attached to a member's post when they share it.
@@ -717,9 +757,10 @@ service cloud.firestore {
 
       match /posts/{postId} {
         allow read: if isSignedIn() && (isGroupMember(groupId) || isAdmin());
-        allow create: if isSignedIn() && isGroupMember(groupId) && isValidGroupPost(incoming()) && mayPublishAs(incoming());
-        allow update: if (isOwner(existing().authorUid) && isValidGroupPost(incoming()) && keepsCompany(incoming(), existing())) ||
-                        (isSignedIn() && isGroupMember(groupId) && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'commentsCount', 'updatedAt'])) ||
+        allow create: if isSignedIn() && isGroupMember(groupId) && isValidGroupPost(incoming()) && startsUncounted(incoming()) && mayPublishAs(incoming());
+        allow update: if (isOwner(existing().authorUid) && isValidGroupPost(incoming()) && keepsCompany(incoming(), existing()) &&
+                         !incoming().diff(existing()).affectedKeys().hasAny(['likes', 'likesCount', 'commentsCount', 'reactions'])) ||
+                        (isSignedIn() && isGroupMember(groupId) && isGroupEngagement(incoming(), existing())) ||
                         isGroupAdmin(groupId) || isAdmin();
         allow delete: if isOwner(existing().authorUid) || isGroupAdmin(groupId) || isAdmin();
 
@@ -896,6 +937,24 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // What a member has reacted to; only they can read it. Each save changes one
+    // entry (kind and postId say which) and the post's counters with it.
+    match /user_reactions/{userId} {
+      function key() { return incoming().kind + '_' + incoming().postId; }
+      function items() { return resource == null ? {} : existing().items; }
+
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isApprovedUser() &&
+                    incoming().keys().hasOnly(['items', 'kind', 'postId', 'updatedAt']) &&
+                    incoming().items is map &&
+                    incoming().kind in ['posts', 'news'] && incoming().postId is string &&
+                    incoming().items.diff(items()).affectedKeys().hasOnly([key()]) &&
+                    incoming().items.get(key(), 'like') in ['like', 'celebrate', 'insightful'] &&
+                    countsMatch(getAfter(/databases/$(database)/documents/$(incoming().kind)/$(incoming().postId)).data,
+                                get(/databases/$(database)/documents/$(incoming().kind)/$(incoming().postId)).data,
+                                items().get(key(), ''), incoming().items.get(key(), ''));
+    }
+
     // One person blocking another: the id is blocker_blocked.
     match /blocks/{blockId} {
       allow read: if isSignedIn() && resource.data.blockerUid == request.auth.uid;
@@ -932,7 +991,7 @@ service cloud.firestore {
       allow create: if isAdmin() && isValidNews(incoming());
       allow update: if isAdmin() && (isValidNews(incoming()) ||
                       incoming().diff(existing()).affectedKeys().hasOnly(['isFeatured', 'updatedAt'])) ||
-                      (isApprovedUser() && isNewsEngagement(incoming(), existing()));
+                      (isApprovedUser() && isEngagement(incoming(), existing(), 'news_' + newsId));
       allow delete: if isAdmin();
 
       match /comments/{commentId} {
@@ -947,12 +1006,12 @@ service cloud.firestore {
       // Lists hold public posts or your own. Posts from connections come from
       // the server (/api/actions/circle), which looks up who they are.
       allow list: if isApprovedUser() && (existing().audience == 'everyone' || existing().authorUid == request.auth.uid || isAdmin());
-      allow create: if isVerifiedMember() && isValidPost(incoming()) && mayPublishAs(incoming()) &&
+      allow create: if isVerifiedMember() && isValidPost(incoming()) && startsUncounted(incoming()) && mayPublishAs(incoming()) &&
                     isValidAudience(incoming()) && !('authorEmail' in incoming().keys());
       allow update: if (isOwner(existing().authorUid) && 
                         isValidPost(incoming()) && 
                         incoming().diff(existing()).affectedKeys().hasOnly(['content', 'image', 'updatedAt'])) ||
-                      (canSeePost(existing()) && isNewsEngagement(incoming(), existing())) ||
+                      (canSeePost(existing()) && isEngagement(incoming(), existing(), 'posts_' + postId)) ||
                       isAdmin();
       allow delete: if isOwner(existing().authorUid) || isAdmin();
 

@@ -103,6 +103,7 @@
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
     }
   }
 }
@@ -213,6 +214,55 @@
   @media (prefers-reduced-motion: reduce) {
     :is(button, a):is([class~="bg-accent"], [class~="bg-primary"], [class~="bg-text-heading"], [class~="bg-rust"], [class~="bg-indigo-600"]):hover { transform: none !important; }
   }
+
+  /* ── Movement ───────────────────────────────────────────────────
+     components/Effects.tsx. Reduced motion shortens every one of these to
+     nothing (rule near the top of this file). */
+  .skel { border-radius: 6px; background: var(--border-main); animation: skel 1s ease-in-out infinite alternate; }
+  @keyframes skel { to { background: var(--bg-main); } }
+  .handoff { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: var(--bg-main);
+    -webkit-mask: linear-gradient(90deg, transparent 45%, #000 55%) 100% 0 / 300% 100%; mask: linear-gradient(90deg, transparent 45%, #000 55%) 100% 0 / 300% 100%;
+    animation: handoff .6s ease forwards; }
+  .handoff .skel { animation: none; }
+  @keyframes handoff { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+
+  .progress-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: 20px; border-radius: 12px; color: white; font-size: 14px; font-weight: 500; }
+  .progress-btn[data-state="idle"]:disabled { opacity: .4; }
+  .progress-text { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .progress-btn[data-state="done"] .progress-text { animation: pop-in .25s ease; }
+  @keyframes pop-in { from { opacity: 0; transform: scale(.9); } }
+  .progress-track { position: absolute; left: 0; right: 0; top: 50%; height: 12px; margin-top: -6px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--primary-brand) 18%, white); animation: to-bar .25s ease; }
+  @keyframes to-bar { from { height: 44px; margin-top: -22px; background: var(--primary-brand); } }
+  .progress-fill { position: absolute; inset: 0; background: var(--accent-brand); transform-origin: left; transition: transform .2s linear; }
+  .progress-unknown { width: 40%; animation: to-and-fro 1.1s ease-in-out infinite alternate; }
+  @keyframes to-and-fro { from { transform: translateX(-20%); } to { transform: translateX(170%); } }
+
+  .hold-btn { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .hold-fill { position: absolute; inset: 0; background: color-mix(in srgb, var(--rust) 24%, transparent); transform: scaleX(0); transform-origin: left; transition: transform .25s ease-out; }
+  .is-holding .hold-fill { transform: scaleX(1); transition: transform var(--hold) linear; }
+
+  .like-level { transform: translateY(26px); }
+  .like-heart.is-on .like-level { transform: translateY(-3px); }
+  .like-heart.has-moved .like-level { transition: transform .8s cubic-bezier(.3, 1.3, .5, 1); }
+  .like-heart.has-moved.is-on .like-wave { animation: slosh .8s ease-out 2; }
+  @keyframes slosh { to { transform: translateX(-24px); } }
+
+  .tilt-bubble { position: absolute; top: 4px; min-width: 40px; height: 30px; padding-inline: 8px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: var(--primary-brand); color: white; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; transform-origin: 50% 140%; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+  .tilt-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; background: transparent; cursor: pointer; }
+  .tilt-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--accent-brand) var(--at), var(--border-main) var(--at)); }
+  .tilt-range::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--accent-brand) var(--at), var(--border-main) var(--at)); }
+  .tilt-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: white; border: 2px solid var(--accent-brand); }
+  .tilt-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: white; border: 2px solid var(--accent-brand); }
+
+  .switch { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 44px; flex-shrink: 0; }
+  .switch-track { position: relative; width: 52px; height: 30px; border-radius: 15px; background: color-mix(in srgb, var(--text-body) 80%, white); transition: background-color .25s ease; }
+  .switch-knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 12px; background: white; }
+  .switch[aria-checked="true"] .switch-track { background: var(--primary-brand); }
+  .switch[aria-checked="true"] .switch-knob { left: 25px; }
+  .switch.has-moved[aria-checked="true"] .switch-knob { animation: squash-on .35s ease; }
+  .switch.has-moved[aria-checked="false"] .switch-knob { animation: squash-off .35s ease; }
+  @keyframes squash-on { 0% { left: 3px; width: 24px; } 45% { left: 6px; width: 40px; } 100% { left: 25px; width: 24px; } }
+  @keyframes squash-off { 0% { left: 25px; width: 24px; } 45% { left: 6px; width: 40px; } 100% { left: 3px; width: 24px; } }
 
   /* ── Glow borders ───────────────────────────────────────────────
      glow-pulse  featured event      soft breathing teal halo

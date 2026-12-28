@@ -23,6 +23,7 @@
  *   - Sticky bottom save bar
  */
 
+import { TiltSlider } from "../components/Effects";
 import { DateField, Field, TextField } from "../components/Field";
 import { useState, useEffect } from "react";
 import { useAuth } from "../App";
@@ -515,31 +516,19 @@ export default function CreateResume() {
                 <textarea
                   value={formData.aboutMe}
                   onChange={(e) => setFormData({ ...formData, aboutMe: e.target.value })}
-                  placeholder="Executive summary of your industry impact, focus areas, and what you bring to a terminal operation…" className="min-h-[120px"
+                  placeholder="Executive summary of your industry impact, focus areas, and what you bring to a terminal operation…"
+                  className="min-h-[120px]"
                 />
               </Field>
 
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="eyebrow tabular text-text-body/60">AI &amp; emerging-tech proficiency</span>
-                  <span className="eyebrow tabular text-accent">
-                    {formData.aiSkillLevel}<span className="text-text-body/40">/10</span>
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="1"
-                  max="10"
-                  step="1"
-                  value={formData.aiSkillLevel}
-                  onChange={(e) => setFormData({ ...formData, aiSkillLevel: parseInt(e.target.value) })}
-                  className="w-full h-2 bg-bg-main rounded-full appearance-none cursor-pointer accent-accent"
-                />
-                <div className="flex justify-between mt-1.5">
-                  <span className="eyebrow tabular text-text-body/40">Novice</span>
-                  <span className="eyebrow tabular text-text-body/40">Expert</span>
-                </div>
-              </div>
+              <TiltSlider
+                label="AI and emerging-tech skill, out of 10"
+                value={formData.aiSkillLevel}
+                min={1}
+                max={10}
+                onChange={(aiSkillLevel) => setFormData({ ...formData, aiSkillLevel })}
+                ends={["Novice", "Expert"]}
+              />
 
               <div className="pt-2">
                 <div className="flex items-center justify-between mb-3">

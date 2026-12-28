@@ -104,11 +104,15 @@ export class Rules {
     this.root = p.block(null, ""); if (p.i !== p.k.length) throw new Error("Rules: text after the end");
   }
   /** Is this request allowed? `store` maps document paths to data. */
-  check(op: "get" | "list" | "create" | "update" | "delete", path: string, auth: Auth, store: Map<string, any>, next: any, now: Time): boolean {
+  check(op: "get" | "list" | "create" | "update" | "delete", path: string, auth: Auth, store: Map<string, any>, next: any, now: Time, batch: Record<string, any> = {}): boolean {
     const segs = ("databases/(default)/documents/" + path).split("/");
     const before = store.has(path) ? store.get(path) : undefined;
     const g = { request: { auth, time: now, method: op, resource: next === undefined ? null : { data: next } }, resource: before === undefined ? null : { data: before } };
     let calls = new Set<string>();
+    // What the documents will hold once this save, and any saved with it, is done.
+    const later = new Map(store); if (next === undefined) later.delete(path); else later.set(path, next);
+    for (const [k, v] of Object.entries(batch)) later.set(k, v);
+    (store as any).later = later;
     const walk = (b: Block, at: number, vars: any): boolean => {
       const parts = b.path.split("/").filter(Boolean); let i = at; const v = { ...vars };
       for (const p of parts) {
@@ -162,10 +166,11 @@ export class Rules {
       case "call": {
         const [, f, args] = n;
         if (f[0] === "var") {
-          if (f[1] === "get" || f[1] === "exists") {
+          if (["get", "exists", "getAfter", "existsAfter"].includes(f[1])) {
+            const from: Map<string, any> = f[1].endsWith("After") ? (st as any).later : st;
             const p = String(E(args[0])).replace("/databases/(default)/documents/", ""); calls.add(p);
             if (p.split("/").some((x) => !x)) bad("empty path part");
-            return f[1] === "exists" ? st.has(p) : st.has(p) ? { data: st.get(p) } : bad("no document " + p);
+            return f[1].startsWith("exists") ? from.has(p) : from.has(p) ? { data: from.get(p) } : bad("no document " + p);
           }
           let s: Block | null = b; while (s && !s.fns.has(f[1])) s = s.parent;
           if (!s) throw new Error("Rules: unknown function " + f[1]);
@@ -179,6 +184,8 @@ export class Rules {
         const items = Array.isArray(o) ? o : o instanceof RSet ? o.v : null;
         if (items) {
           if (m === "size") return items.length;
+          if (m === "toSet") return new RSet(items.filter((x, i) => items.findIndex((y) => eq(x, y)) === i));
+          if (m === "difference") return new RSet(items.filter((x) => !a[0].v.some((y: any) => eq(x, y))));
           if (m === "hasAll") return a[0].every((x: any) => items.some((y) => eq(x, y)));
           if (m === "hasAny") return a[0].some((x: any) => items.some((y) => eq(x, y)));
           if (m === "hasOnly") return items.every((x) => a[0].some((y: any) => eq(x, y)));

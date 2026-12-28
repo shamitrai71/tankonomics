@@ -7,6 +7,7 @@
  *   - Owned-company posting context, multi-category selector
  */
 
+import { Handoff, SkeletonCards } from "../components/Effects";
 import { Field } from "../components/Field";
 import { toast } from "../lib/dialogs";
 import { premiumCompanies } from "../lib/publishing";
@@ -260,13 +261,8 @@ export default function Forums() {
             </AnimatePresence>
 
             {/* Topics list */}
-            {loading ? (
-              <div className="space-y-3">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="bg-bg-card border border-border-main rounded-2xl p-5 h-32 animate-pulse" />
-                ))}
-              </div>
-            ) : filteredTopics.length === 0 ? (
+            <Handoff loading={loading} skeleton={<div className="space-y-3"><SkeletonCards count={3} tile /></div>}>
+              {filteredTopics.length === 0 ? (
               <div className="py-20 text-center bg-bg-card border border-dashed border-border-main rounded-2xl">
                 <MessageSquare className="w-12 h-12 text-text-body/25 mx-auto mb-4" strokeWidth={1.5} />
                 <p className="eyebrow tabular text-text-body/55 mb-1">No topics</p>
@@ -353,6 +349,7 @@ export default function Forums() {
                 ))}
               </div>
             )}
+            </Handoff>
           </div>
         </div>
       </div>

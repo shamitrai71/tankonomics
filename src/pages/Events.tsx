@@ -3,6 +3,7 @@
  * every screen size; the calendar has its own day picker, so it hides them.
  */
 
+import { Handoff, SkeletonCards } from "../components/Effects";
 import { premiumCompanies } from "../lib/publishing";
 import { PageHeader, PageSearch, Segmented } from "../components/PageHeader";
 import { useCollection, createDocument, removeDocument } from "../hooks/useFirestore";
@@ -373,11 +374,8 @@ export default function Events() {
                   </div>
                 )}
 
-                {loading ? (
-                  <div className="space-y-3">
-                    {[1, 2, 3].map((i) => <div key={i} className="h-32 bg-bg-card border border-border-main rounded-2xl animate-pulse" />)}
-                  </div>
-                ) : shown.length === 0 ? (
+                <Handoff loading={loading} skeleton={<SkeletonCards count={4} />} className="space-y-3">
+                  {shown.length === 0 ? (
                   <div className="bg-bg-card border border-dashed border-border-main rounded-2xl py-14 px-6 text-center">
                     <CalendarIcon className="w-10 h-10 text-steel mx-auto mb-3" strokeWidth={1.5} />
                     <h3 className="font-display text-lg text-text-heading mb-1">
@@ -388,8 +386,9 @@ export default function Events() {
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-3">{shown.map(renderEvent)}</div>
+                  shown.map(renderEvent)
                 )}
+                </Handoff>
               </>
             )}
         </div>

@@ -9,6 +9,7 @@
  *   - ShareModal preserved
  */
 
+import { HoldButton, LikeHeart } from "./Effects";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -39,7 +40,7 @@ import {
 import { useAuth } from "../App";
 import { useCollection } from "../hooks/useFirestore";
 import ShareModal from "./ShareModal";
-import { confirmDialog } from "../lib/dialogs";
+import { toast } from "../lib/dialogs";
 
 interface GroupPostCardProps {
   post: any;
@@ -76,17 +77,19 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
       }
     } catch (err) {
       console.error("Like error:", err);
+      toast("Your like wasn't saved. Try again in a moment.", "error");
     } finally {
       setIsLiking(false);
     }
   };
 
   const handleDelete = async () => {
-    if (!await confirmDialog("Are you sure you want to delete this post?")) return;
+    setActiveMenu(false);
     try {
       await deleteDoc(doc(db, `groups/${groupId}/posts`, post.id));
     } catch (err) {
       console.error("Delete error:", err);
+      toast("The post wasn't deleted. Try again in a moment.", "error");
     }
   };
 
@@ -169,12 +172,13 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
                     <Flag className="w-3.5 h-3.5" strokeWidth={1.75} /> Report post
                   </button>
                   {(user?.uid === post.authorUid || isAdmin) && (
-                    <button
-                      onClick={handleDelete}
-                      className="w-full flex items-center gap-2 px-4 py-2.5 text-[13px] text-rust hover:bg-rust/5 transition-all border-t border-border-main"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} /> Delete post
-                    </button>
+                    <HoldButton
+                      label="Hold to delete"
+                      icon={Trash2}
+                      question="Delete this post?"
+                      onConfirm={handleDelete}
+                      className="w-full flex items-center min-h-11 px-4 text-[13px] text-rust hover:bg-rust/5 border-t border-border-main"
+                    />
                   )}
                 </motion.div>
               </>
@@ -209,13 +213,16 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-6">
             <button
+              type="button"
               onClick={handleLike}
+              aria-pressed={!!isLiked}
+              aria-label="Like"
               disabled={isLiking}
-              className={`flex items-center gap-2 transition-colors ${
+              className={`flex items-center gap-2 min-h-11 transition-colors ${
                 isLiked ? "text-rust" : "text-text-body/65 hover:text-text-heading"
               }`}
             >
-              <Heart className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`} strokeWidth={1.75} />
+              <LikeHeart on={!!isLiked} />
               <span className="eyebrow tabular">{post.likesCount || 0}</span>
             </button>
             <button

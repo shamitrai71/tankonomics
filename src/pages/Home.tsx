@@ -19,6 +19,8 @@
  * Items carry type "post" or "news"; both take reactions, comments and shares.
  */
 
+import { Handoff, HoldButton, LikeHeart, ProgressButton, SkeletonCards } from "../components/Effects";
+import { saveReaction, useMyReactions, withReaction, type Reaction } from "../lib/reactions";
 import { PageHeader, Segmented } from "../components/PageHeader";
 import { SafeImage } from "../components/SafeImage";
 import { FeedSidebar } from "../components/FeedSidebar";
@@ -391,60 +393,76 @@ function RepostModal({ post, onClose }: { post: any; onClose: () => void }) {
 /* ============================================================
    ReactionPicker — restyled reactions cluster
    ============================================================ */
-function ReactionPicker({ post }: { post: any }) {
+const REACTIONS: { type: Reaction; label: string; done: string; emoji: string }[] = [
+  { type: "like", label: "Like", done: "Liked", emoji: "❤️" },
+  { type: "celebrate", label: "Celebrate", done: "Celebrated", emoji: "🎉" },
+  { type: "insightful", label: "Insight", done: "Insightful", emoji: "💡" },
+];
+
+function ReactionPicker({ post, mine, onReacted }: { post: any; mine: Reaction | ""; onReacted: (from: Reaction | "", to: Reaction | "") => void }) {
   const { user } = useAuth();
   const [showPicker, setShowPicker] = useState(false);
-  const reactions = post.reactions || { like: 0, celebrate: 0, insightful: 0 };
-  const isNews = post.type === "news";
-  // Each reaction raises both likesCount and its own counter, so they must not be added together.
-  const totalReactions = Math.max(post.likesCount || 0, Object.values(reactions).reduce((a: number, b: any) => a + (Number(b) || 0), 0) as number);
+  // What was just chosen, shown until the saved record arrives.
+  const [pending, setPending] = useState<Reaction | "" | null>(null);
+  const saving = useRef(false);
+  useEffect(() => { if (!saving.current) setPending(null); }, [mine]);
+  const current = pending ?? mine;
+  const chosen = REACTIONS.find((r) => r.type === current);
+  const total = post.likesCount || 0;
 
-  const handleReact = async (type: string) => {
+  // After a tap on Like the other reactions stay open, so phones can reach them.
+  const react = async (to: Reaction | "", keepOpen = false) => {
+    setShowPicker(keepOpen);
+    if (!user || saving.current || to === mine) return;
+    saving.current = true;
+    setPending(to);
     try {
-      await updateDocument(isNews ? "news" : "posts", post.id, {
-        [`reactions.${type}`]: increment(1),
-        likesCount: increment(1),
-      });
-      setShowPicker(false);
-      if (!isNews && user?.uid !== post.authorUid) notify({ event: "reaction", postId: post.id });
+      await saveReaction(user.uid, post.type === "news" ? "news" : "posts", post.id, mine, to);
+      onReacted(mine, to);
+      if (to && !mine && post.type !== "news" && user.uid !== post.authorUid) notify({ event: "reaction", postId: post.id });
     } catch (err) {
       console.error("Reaction error:", err);
-      toast("Your reaction wasn't saved. Try again in a moment.");
+      setPending(null);
+      toast("Your reaction wasn't saved. Try again in a moment.", "error");
+    } finally {
+      saving.current = false;
     }
   };
 
   return (
-    <div className="relative" onMouseEnter={() => setShowPicker(true)} onMouseLeave={() => setShowPicker(false)}>
+    <div
+      className="relative"
+      onMouseEnter={() => setShowPicker(true)}
+      onMouseLeave={() => setShowPicker(false)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setShowPicker(false); }}
+    >
       <button
         type="button"
-        onClick={() => setShowPicker((v) => !v)}
-        aria-haspopup="true"
-        aria-expanded={showPicker}
-        className="flex items-center gap-2 text-[14px] text-text-body hover:text-text-heading py-1"
+        onClick={() => react(current ? "" : "like", !current)}
+        aria-pressed={!!current}
+        className={`flex items-center gap-2 min-h-11 text-[14px] ${current ? "text-rust font-medium" : "text-text-body hover:text-text-heading"}`}
       >
-        <Heart className="w-4 h-4" strokeWidth={1.75} />
-        <span>Like</span>
-        {totalReactions > 0 && <span className="tabular">{totalReactions}</span>}
+        {chosen && chosen.type !== "like" ? <span className="w-5 text-center" aria-hidden="true">{chosen.emoji}</span> : <LikeHeart on={current === "like"} />}
+        <span>{chosen?.done || "Like"}</span>
+        {total > 0 && <span className="tabular">{total}</span>}
       </button>
       <AnimatePresence>
         {showPicker && (
           <motion.div
             initial={{ opacity: 0, y: 8, scale: 0.96 }}
-            animate={{ opacity: 1, y: -45, scale: 1 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            className="absolute left-0 bg-bg-card border border-border-main rounded-full py-1.5 px-3 shadow-raised flex items-center gap-2 z-20"
+            className="absolute left-0 bottom-full bg-bg-card border border-border-main rounded-full px-1.5 shadow-raised flex items-center z-20"
           >
-            {[
-              { label: "Like", emoji: "👍", type: "like" },
-              { label: "Celebrate", emoji: "🎉", type: "celebrate" },
-              { label: "Insight", emoji: "💡", type: "insightful" },
-            ].map((r) => (
+            {REACTIONS.map((r) => (
               <button
-                key={r.label}
-                onClick={() => handleReact(r.type)}
-                className="hover:scale-125 transition-transform text-lg"
+                key={r.type}
+                type="button"
+                onClick={() => react(current === r.type ? "" : r.type)}
+                className={`w-11 h-11 rounded-full text-lg hover:scale-125 transition-transform ${current === r.type ? "bg-bg-main" : ""}`}
                 title={r.label}
                 aria-label={r.label}
+                aria-pressed={current === r.type}
               >
                 {r.emoji}
               </button>
@@ -482,6 +500,8 @@ export default function Home() {
   const [postImage, setPostImage] = useState<string | null>(null);
   const [postImageFile, setPostImageFile] = useState<File | null>(null);
   const [isPosting, setIsPosting] = useState(false);
+  const [uploaded, setUploaded] = useState<number | null>(null);
+  const myReaction = useMyReactions(user?.uid);
   const [composerOpen, setComposerOpen] = useState(false);
   const [postError, setPostError] = useState("");
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -587,7 +607,7 @@ export default function Home() {
       let uploadedImageUrl: string | null = null;
       if (postImageFile) {
         try {
-          uploadedImageUrl = await uploadImage(postImageFile, { folder: "posts" });
+          uploadedImageUrl = await uploadImage(postImageFile, { folder: "posts", onProgress: (p) => setUploaded(p * 0.92) });
         } catch (uploadErr: any) {
           throw new Error(`Image upload failed: ${uploadErr?.message || uploadErr}`);
         }
@@ -652,6 +672,7 @@ export default function Home() {
       setPostError(isPermissionError ? "Permission denied. Please ensure your profile is fully set up." : `Failed to share post: ${msg}`);
     } finally {
       setIsPosting(false);
+      setUploaded(null);
     }
   };
 
@@ -688,12 +709,16 @@ export default function Home() {
   // Like, comment and share: the same row for posts and news.
   const actions = (item: any) => (
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-6">
-          <ReactionPicker post={item} />
+        <div className="flex items-center gap-4 sm:gap-6">
+          <ReactionPicker
+            post={item}
+            mine={myReaction(item.type === "news" ? "news" : "posts", item.id)}
+            onReacted={(from, to) => circle.patch(item.id, (p) => withReaction(p, from, to))}
+          />
           <button
             type="button"
             onClick={() => setViewingCommentsPost(item)}
-            className="flex items-center gap-2 text-[14px] text-text-body hover:text-text-heading py-1"
+            className="flex items-center gap-2 text-[14px] text-text-body hover:text-text-heading min-h-11"
           >
             <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
             <span>Comment</span>
@@ -705,10 +730,10 @@ export default function Home() {
           <button
             onClick={() => setSharingPost(item)}
             type="button"
-            className="flex items-center gap-2 text-[14px] text-text-body hover:text-text-heading py-1"
+            className="flex items-center gap-2 text-[14px] text-text-body hover:text-text-heading min-h-11"
           >
             <Share2 className="w-4 h-4" strokeWidth={1.75} />
-            <span>Share</span>
+            <span className="max-[430px]:sr-only">Share</span>
           </button>
         )}
       </div>
@@ -847,14 +872,15 @@ export default function Home() {
             >
               Cancel
             </button>
-            <button
-              type="button"
+            <ProgressButton
+              label="Post"
+              busyLabel={postImageFile ? "Uploading your photo" : "Posting"}
+              busy={isPosting}
+              progress={uploaded}
+              disabled={!newPost.trim() && !postImage}
               onClick={handlePost}
-              disabled={(!newPost.trim() && !postImage) || isPosting}
-              className="inline-flex items-center gap-2 bg-primary text-white px-5 py-2 rounded-lg text-[14px] font-medium hover:brightness-110 disabled:opacity-40"
-            >
-              {isPosting ? <><Loader2 className="w-4 h-4 animate-spin" /> Posting…</> : <>Post</>}
-            </button>
+              className="min-w-28"
+            />
           </div>
         </div>
       </div>
@@ -867,24 +893,8 @@ export default function Home() {
             Part of the feed couldn't be loaded. Reload the page to try again.
           </p>
         )}
-        {loading
-          ? [1, 2, 3].map((i) => (
-              <div key={i} className="bg-bg-card border border-border-main rounded-2xl animate-pulse p-6 space-y-4">
-                <div className="flex gap-3">
-                  <div className="w-11 h-11 rounded-lg bg-bg-main" />
-                  <div className="space-y-2 flex-1 pt-1">
-                    <div className="h-3 bg-bg-main rounded w-1/4" />
-                    <div className="h-2 bg-bg-main rounded w-1/6" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <div className="h-3 bg-bg-main rounded w-full" />
-                  <div className="h-3 bg-bg-main rounded w-5/6" />
-                </div>
-                <div className="h-32 bg-bg-main rounded-xl" />
-              </div>
-            ))
-          : combinedFeed.map((item: any) => {
+        <Handoff loading={loading} skeleton={<SkeletonCards count={3} media />} className="space-y-6">
+          {combinedFeed.map((item: any) => {
               if (item.type === "news") {
                 const publisher = publisherName(item.source);
                 return (
@@ -1005,22 +1015,22 @@ export default function Home() {
                                 <Flag className="w-3.5 h-3.5" strokeWidth={1.75} /> Report post
                               </button>
                               {(user?.uid === item.authorUid || isAdmin) && (
-                                <button
-                                  onClick={async () => {
-                                    if (await confirmDialog("Remove this post?")) {
-                                      try {
-                                        await removeDocument("posts", item.id);
-                                        if (item.audience !== "everyone") circle.reload();
-                                      } catch (err) {
-                                        console.error("Delete error:", err);
-                                      }
-                                      setActiveMenu(null);
+                                <HoldButton
+                                  label="Hold to delete"
+                                  icon={Trash2}
+                                  question="Delete this post?"
+                                  onConfirm={async () => {
+                                    setActiveMenu(null);
+                                    try {
+                                      await removeDocument("posts", item.id);
+                                      if (item.audience !== "everyone") circle.reload();
+                                    } catch (err) {
+                                      console.error("Delete error:", err);
+                                      toast("The post wasn't deleted. Try again in a moment.", "error");
                                     }
                                   }}
-                                  className="w-full flex items-center gap-2 px-4 py-2.5 text-[13px] text-rust hover:bg-rust/5 transition-all border-t border-border-main"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} /> Delete post
-                                </button>
+                                  className="w-full flex items-center min-h-11 px-4 text-[13px] text-rust hover:bg-rust/5 border-t border-border-main"
+                                />
                               )}
                             </motion.div>
                           </>
@@ -1058,7 +1068,7 @@ export default function Home() {
                     {item.reactions && Object.values(item.reactions).some((v) => (v as number) > 0) && (
                       <div className="flex items-center gap-2">
                         <div className="flex -space-x-1.5">
-                          {item.reactions.like > 0 && <span className="bg-bg-card border border-border-main rounded-full px-1 py-0.5 text-[10px] z-10">👍</span>}
+                          {item.reactions.like > 0 && <span className="bg-bg-card border border-border-main rounded-full px-1 py-0.5 text-[10px] z-10">❤️</span>}
                           {item.reactions.celebrate > 0 && <span className="bg-bg-card border border-border-main rounded-full px-1 py-0.5 text-[10px] z-[5]">🎉</span>}
                           {item.reactions.insightful > 0 && <span className="bg-bg-card border border-border-main rounded-full px-1 py-0.5 text-[10px]">💡</span>}
                         </div>
@@ -1076,6 +1086,7 @@ export default function Home() {
                 </motion.div>
               );
             })}
+        </Handoff>
 
         {!loading && !loadFailed && combinedFeed.length === 0 && (
           <div className="bg-bg-card border border-border-main rounded-lg px-5 py-6">

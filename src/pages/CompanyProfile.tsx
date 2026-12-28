@@ -15,6 +15,7 @@
  *     company-news composer + employee verification controls
  */
 
+import { LikeHeart } from "../components/Effects";
 import { Field } from "../components/Field";
 import { useState, useMemo } from "react";
 import { SafeImage } from "../components/SafeImage";
@@ -414,12 +415,14 @@ export default function CompanyProfile() {
               </button>
               <button
                 onClick={handleLike}
+                aria-pressed={!!isLiked}
+                aria-label="Like this company"
                 disabled={engagementLoading || !user}
                 className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-[13px] font-medium transition-all ${
                   isLiked ? "bg-rust/10 border border-rust/30 text-rust" : "bg-bg-card border border-border-main text-text-body hover:border-text-heading"
                 }`}
               >
-                <Heart className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`} strokeWidth={1.75} />
+                <LikeHeart on={!!isLiked} className="w-4 h-4" />
                 {likes.length > 0 && <span>{likes.length}</span>}
               </button>
               {company.website && (

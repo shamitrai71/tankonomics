@@ -6,6 +6,9 @@
  * /comments). Comment count increment logic preserved.
  */
 
+import { LikeHeart } from "../components/Effects";
+import { toast } from "../lib/dialogs";
+import { saveReaction, useMyReactions, withReaction } from "../lib/reactions";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
@@ -15,6 +18,8 @@ import {
   orderBy,
   serverTimestamp,
   addDoc,
+  arrayRemove,
+  arrayUnion,
   updateDoc,
   increment,
 } from "firebase/firestore";
@@ -23,7 +28,6 @@ import { useAuth } from "../App";
 import { useCollection } from "../hooks/useFirestore";
 import {
   ExternalLink,
-  Heart,
   Newspaper,
   MessageCircle,
   Share2,
@@ -86,6 +90,38 @@ export default function PostDetail() {
     content ? [orderBy("createdAt", "asc")] : [],
     !!content,
   );
+
+  const myReaction = useMyReactions(user?.uid);
+  const reaction = content && !isForumTopic && !isGroupPost ? myReaction(isNews ? "news" : "posts", content.id) : "";
+  const [liking, setLiking] = useState(false);
+  const liked = isGroupPost ? !!user && content?.likes?.includes(user.uid) : reaction;
+
+  const handleLike = async () => {
+    if (!user || !content || liking) return;
+    setLiking(true);
+    try {
+      if (isGroupPost) {
+        await updateDoc(doc(db, basePath, content.id), {
+          likes: liked ? arrayRemove(user.uid) : arrayUnion(user.uid),
+          likesCount: increment(liked ? -1 : 1),
+        });
+        setContent((c: any) => ({
+          ...c,
+          likes: liked ? c.likes.filter((u: string) => u !== user.uid) : [...(c.likes || []), user.uid],
+          likesCount: Math.max(0, (c.likesCount || 0) + (liked ? -1 : 1)),
+        }));
+      } else {
+        const to = reaction ? "" : "like";
+        await saveReaction(user.uid, isNews ? "news" : "posts", content.id, reaction, to);
+        setContent((c: any) => withReaction(c, reaction, to));
+      }
+    } catch (err) {
+      console.error("Like error:", err);
+      toast("Your like wasn't saved. Try again in a moment.", "error");
+    } finally {
+      setLiking(false);
+    }
+  };
 
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -240,10 +276,18 @@ export default function PostDetail() {
             {/* Footer */}
             <div className="flex items-center justify-between pt-5 border-t border-border-main">
               <div className="flex items-center gap-5">
-                <button className="inline-flex items-center gap-2 text-text-body/55 hover:text-text-heading transition-colors">
-                  <Heart className="w-4 h-4" strokeWidth={1.75} />
-                  <span className="eyebrow tabular">{content.likesCount || 0} HELPFUL</span>
-                </button>
+                {!isForumTopic && (
+                  <button
+                    type="button"
+                    onClick={handleLike}
+                    aria-pressed={!!liked}
+                    className={`inline-flex items-center gap-2 min-h-11 text-[14px] ${liked ? "text-rust font-medium" : "text-text-body hover:text-text-heading"}`}
+                  >
+                    <LikeHeart on={!!liked} />
+                    {liked ? "Liked" : "Like"}
+                    {content.likesCount > 0 && <span className="tabular">{content.likesCount}</span>}
+                  </button>
+                )}
                 <div className="inline-flex items-center gap-2 text-text-body/55">
                   <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
                   <span className="eyebrow tabular">{comments.length} {comments.length === 1 ? "reply" : "replies"}</span>

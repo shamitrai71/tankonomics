@@ -29,7 +29,7 @@
  *                    && request.resource.contentType.matches('image/.*');
  *     }
  */
-import { ref, uploadBytes, getDownloadURL, uploadString } from "firebase/storage";
+import { ref, uploadBytesResumable, getDownloadURL, uploadString } from "firebase/storage";
 import { storage, auth } from "../firebase";
 
 export type UploadFolder =
@@ -51,9 +51,11 @@ export interface UploadOptions {
   quality?: number;
   /** Reject files larger than this many bytes. Default 10 MB. */
   maxBytes?: number;
+  /** Called with 0 to 1 as the bytes go up. */
+  onProgress?: (done: number) => void;
 }
 
-const DEFAULTS: Required<UploadOptions> = {
+const DEFAULTS: Required<Omit<UploadOptions, "onProgress">> = {
   folder: "misc",
   maxEdge: 1600,
   quality: 0.85,
@@ -160,7 +162,9 @@ export async function uploadImage(file: File, opts: UploadOptions = {}): Promise
   const ext = extFromType(body.type || file.type, "bin");
   const path = `users/${uid}/${o.folder}/${uniqueSuffix(ext)}`;
   const r = ref(storage, path);
-  await uploadBytes(r, body, { contentType: body.type || file.type });
+  const task = uploadBytesResumable(r, body, { contentType: body.type || file.type });
+  if (o.onProgress) task.on("state_changed", (s) => o.onProgress!(s.totalBytes ? s.bytesTransferred / s.totalBytes : 0), () => {});
+  await task;
   return await getDownloadURL(r);
 }
 

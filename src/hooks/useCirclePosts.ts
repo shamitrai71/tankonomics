@@ -35,6 +35,11 @@ export function useCirclePosts(size: number, enabled = true) {
     return () => document.removeEventListener("visibilitychange", back);
   }, [enabled, load]);
 
+  /** Change one post on screen, since these don't update live. */
+  const patch = useCallback((id: string, change: (post: any) => any) => {
+    setPage((p) => p && { ...p, docs: p.docs.map((d) => (d.id === id ? change(d) : d)) });
+  }, []);
+
   return {
     items: page?.docs || [],
     hasMore: !!page?.hasMore,
@@ -42,5 +47,6 @@ export function useCirclePosts(size: number, enabled = true) {
     loadingMore: enabled && !!page && page.size < size && !failed,
     failed: enabled && failed,
     reload: load,
+    patch,
   };
 }

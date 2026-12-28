@@ -24,6 +24,7 @@
  *     the surface, not the engine.
  */
 
+import { ProgressRing } from "../components/Effects";
 import { Field, TextField } from "../components/Field";
 import { normaliseLinkedinProfileUrl } from "../lib/linkedinUrl";
 import { SafeImage } from "../components/SafeImage";
@@ -553,6 +554,7 @@ export default function Profile() {
   const [showToast, setShowToast] = useState(false);
   const [permissionError, setPermissionError] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photoUploaded, setPhotoUploaded] = useState(0);
   const photoInputRef = useRef<HTMLInputElement>(null);
 
   const behavioralTraits = [
@@ -655,9 +657,10 @@ export default function Profile() {
       toast("Image is too large (max 10 MB).");
       return;
     }
+    setPhotoUploaded(0);
     setUploadingPhoto(true);
     try {
-      const url = await uploadImage(file, { folder: "profile" });
+      const url = await uploadImage(file, { folder: "profile", onProgress: setPhotoUploaded });
       setFormData((prev: any) => ({ ...prev, photoURL: url }));
     } catch (err: any) {
       toast(`Photo upload failed: ${err?.message || err}`);
@@ -991,12 +994,12 @@ export default function Profile() {
                   type="button"
                   onClick={() => photoInputRef.current?.click()}
                   disabled={uploadingPhoto}
-                  className="absolute -bottom-2 -right-2 w-11 h-11 bg-text-heading text-bg-card rounded-xl flex items-center justify-center shadow-raised hover:scale-105 transition-transform disabled:opacity-50"
+                  className="absolute -bottom-2 -right-2 w-11 h-11 bg-text-heading text-bg-card rounded-xl flex items-center justify-center shadow-raised hover:scale-105 transition-transform"
                   title="Change photo"
-                  aria-label="Change profile photo"
+                  aria-label={uploadingPhoto ? "Uploading photo" : "Change profile photo"}
                 >
                   {uploadingPhoto ? (
-                    <div className="w-4 h-4 border-2 border-bg-card border-t-transparent rounded-full animate-spin" />
+                    <ProgressRing progress={photoUploaded} />
                   ) : (
                     <Camera className="w-4 h-4" strokeWidth={1.75} />
                   )}

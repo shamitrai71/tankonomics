@@ -8,6 +8,7 @@
  * are shown. Surveys have no closing date yet, so every survey is Open.
  */
 
+import { Handoff, SkeletonCards } from "../components/Effects";
 import { Field } from "../components/Field";
 import { premiumCompanies } from "../lib/publishing";
 import { PageHeader, PageSearch } from "../components/PageHeader";
@@ -264,9 +265,8 @@ export default function Surveys() {
 
         {/* Surveys list */}
         <div className="space-y-4">
-          {loading ? (
-            [1, 2].map((i) => <div key={i} className="h-48 bg-bg-card border border-border-main rounded-xl animate-pulse" />)
-          ) : surveys.length === 0 ? (
+          <Handoff loading={loading} skeleton={<SkeletonCards count={2} tile className="h-48" />} className="space-y-4">
+            {surveys.length === 0 ? (
             <div className="bg-bg-card border border-dashed border-border-main rounded-xl py-10 text-center">
               <p className="text-[15px] font-medium text-text-heading">No surveys have been published yet.</p>
             </div>
@@ -339,6 +339,7 @@ export default function Surveys() {
               );
             })
           )}
+          </Handoff>
         </div>
       </div>
     </div>
