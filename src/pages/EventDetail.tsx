@@ -303,7 +303,7 @@ export default function EventDetail() {
       </div>
 
       {/* Sticky action bar */}
-      <div className="sticky bottom-0 inset-x-0 z-30 bg-bg-card/95 backdrop-blur-md border-t border-border-main mt-4">
+      <div className="sticky bottom-[var(--bottom-h)] inset-x-0 z-30 bg-bg-card/95 backdrop-blur-md border-t border-border-main mt-4">
         <div className="max-w-4xl mx-auto px-6 py-3 flex items-center justify-between gap-3">
           <button
             onClick={toggleReminder}

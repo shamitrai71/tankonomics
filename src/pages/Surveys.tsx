@@ -8,7 +8,8 @@
  * are shown. Surveys have no closing date yet, so every survey is Open.
  */
 
-import { PageHeader } from "../components/PageHeader";
+import { premiumCompanies } from "../lib/publishing";
+import { PageHeader, PageSearch } from "../components/PageHeader";
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../App";
@@ -47,7 +48,8 @@ export default function Surveys() {
     return () => clearTimeout(t);
   }, [highlightId]);
 
-  const { user, isAdmin, isCompanyOwner, ownedCompanies } = useAuth();
+  const { user, isAdmin, ownedCompanies: allOwned } = useAuth();
+  const ownedCompanies = premiumCompanies(allOwned);
   const { data: surveys, loading } = useCollection<any>("surveys", [orderBy("createdAt", "desc")]);
   const [isCreating, setIsCreating] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -120,7 +122,7 @@ export default function Surveys() {
       setIsCreating(false);
     } catch (err) {
       console.error("Survey create failed:", err);
-      toast("The survey could not be published. Your company page must be approved first.", "error");
+      toast("The survey could not be published. Your company page must be approved and on the premium plan.", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -144,18 +146,13 @@ export default function Surveys() {
 
   return (
     <div className="min-h-screen bg-bg-main">
-      <div className="page-frame py-6 md:py-8">
+      <div className="page-frame pt-3 md:pt-4 pb-8">
         {/* Heading */}
-        <PageHeader title={copy.title} description={copy.subtitle}>
-          {(isAdmin || isCompanyOwner) && (
-            <button
-              onClick={() => setIsCreating(true)}
-              className="inline-flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 rounded-xl text-[14px] font-medium hover:brightness-110 transition-all shrink-0"
-            >
-              <Plus className="w-4 h-4" strokeWidth={1.75} />
-              Create survey
-            </button>
-          )}
+        <PageHeader
+          title={copy.title}
+          add={{ label: "Create survey", onClick: () => setIsCreating(true), allowed: isAdmin || ownedCompanies.length > 0 }}
+        >
+          <PageSearch value={searchTerm} onChange={setSearchTerm} label="Search surveys" />
         </PageHeader>
 
         {/* Create modal */}
@@ -218,7 +215,7 @@ export default function Surveys() {
                     <div>
                       <span className="eyebrow tabular text-text-body/60 mb-2 block">Post as</span>
                       <div className="flex flex-wrap gap-2">
-                        <button
+                        {isAdmin && <button
                           onClick={() => setNewSurvey({ ...newSurvey, companyId: "", companyName: "", companyLogo: "" })}
                           className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-medium border transition-all ${
                             !newSurvey.companyId
@@ -227,8 +224,8 @@ export default function Surveys() {
                           }`}
                         >
                           <User className="w-3.5 h-3.5" strokeWidth={1.75} />
-                          Individual
-                        </button>
+                          Yourself
+                        </button>}
                         {ownedCompanies.map((company) => (
                           <button
                             key={company.id}
@@ -269,26 +266,6 @@ export default function Surveys() {
             </div>
           )}
         </AnimatePresence>
-
-        {/* Search */}
-        <div className="relative w-full sm:w-72 mb-5">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/40" strokeWidth={1.75} />
-          <input
-            type="text"
-            placeholder="Search surveys…"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-11 pr-10 py-2.5 bg-bg-card border border-border-main rounded-xl text-[13px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
-          />
-          {searchTerm && (
-            <button
-              onClick={() => setSearchTerm("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md hover:bg-bg-main flex items-center justify-center text-text-body/50"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
 
         {/* Surveys list */}
         <div className="space-y-4">

@@ -1361,7 +1361,7 @@ export default function Profile() {
                   <FieldInput label="Technical schedule heading" value={formData.profileLabels.technicalScheduleHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, technicalScheduleHeading: v } })} />
                 </EditSection>
 
-                <div className="sticky bottom-0 -mx-6 px-6 py-4 bg-bg-card border-t border-border-main flex items-center justify-between gap-3">
+                <div className="sticky bottom-[var(--bottom-h)] -mx-6 px-6 py-4 bg-bg-card border-t border-border-main flex items-center justify-between gap-3">
                   <button onClick={() => setEditing(false)} className="text-[13px] text-text-body hover:text-text-heading">
                     Discard changes
                   </button>
@@ -1606,7 +1606,9 @@ export default function Profile() {
 }
 
 function NetworkActivityPanel({ targetUid }: { targetUid: string }) {
-  const { data: userPosts } = useCollection<any>("posts", [where("authorUid", "==", targetUid || "")]);
+  const { user, isAdmin } = useAuth();
+  // Other people's counts cover only the posts open to everyone.
+  const { data: userPosts } = useCollection<any>("posts", [where("authorUid", "==", targetUid || ""), ...(user?.uid === targetUid || isAdmin ? [] : [where("audience", "==", "everyone")])]);
   const { data: connections } = useCollection<any>("connections", [where("userIds", "array-contains", targetUid || "")]);
   const acceptedConnections = connections.filter((c) => c.status === "accepted");
   const totalLikes = userPosts.reduce((acc, current) => acc + (current.likesCount || 0), 0);

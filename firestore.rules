@@ -525,6 +525,39 @@ service cloud.firestore {
              (data.companyId is string && data.companyId.size() > 0 && ownsApprovedCompany(data.companyId));
     }
 
+    // Events, surveys and forum topics are added only by premium companies and
+    // admins (27 Dec 2026). Only an admin can set `plan`.
+    function ownsPremiumCompany(companyId) {
+      let company = get(/databases/$(database)/documents/companies/$(companyId)).data;
+      return company.ownerUid == request.auth.uid && company.status == 'approved' && company.get('plan', 'free') == 'premium';
+    }
+
+    function isPremiumPublisher(data) {
+      return isApprovedUser() && data.get('companyId', '') is string && data.get('companyId', '') != '' &&
+             ownsPremiumCompany(data.companyId);
+    }
+
+    // Who sees a feed post (27 Dec 2026): 'everyone' for premium companies and
+    // admins, 'connections' for everybody else. Fixed when the post is made.
+    function isValidAudience(data) {
+      return data.audience == 'connections' ||
+             (data.audience == 'everyone' && (isAdmin() || isPremiumPublisher(data)));
+    }
+
+    function isMyConnection(uid) {
+      return uid != request.auth.uid &&
+             areConnected(uid < request.auth.uid ? [uid, request.auth.uid] : [request.auth.uid, uid]);
+    }
+
+    function canSeePost(post) {
+      return isApprovedUser() && (post.get('audience', 'connections') == 'everyone' ||
+             isOwner(post.authorUid) || isAdmin() || isMyConnection(post.authorUid));
+    }
+
+    function canSeePostId(postId) {
+      return canSeePost(get(/databases/$(database)/documents/posts/$(postId)).data);
+    }
+
     function keepsCompany(after, before) {
       return !after.diff(before).affectedKeys().hasAny(['companyId', 'companyName', 'companyLogo']);
     }
@@ -910,19 +943,22 @@ service cloud.firestore {
     }
 
     match /posts/{postId} {
-      allow read: if isApprovedUser();
+      allow get: if canSeePost(existing());
+      // Lists hold public posts or your own. Posts from connections come from
+      // the server (/api/actions/circle), which looks up who they are.
+      allow list: if isApprovedUser() && (existing().audience == 'everyone' || existing().authorUid == request.auth.uid || isAdmin());
       allow create: if isVerifiedMember() && isValidPost(incoming()) && mayPublishAs(incoming()) &&
-                    !('authorEmail' in incoming().keys());
+                    isValidAudience(incoming()) && !('authorEmail' in incoming().keys());
       allow update: if (isOwner(existing().authorUid) && 
                         isValidPost(incoming()) && 
                         incoming().diff(existing()).affectedKeys().hasOnly(['content', 'image', 'updatedAt'])) ||
-                      (isApprovedUser() && isNewsEngagement(incoming(), existing())) ||
+                      (canSeePost(existing()) && isNewsEngagement(incoming(), existing())) ||
                       isAdmin();
       allow delete: if isOwner(existing().authorUid) || isAdmin();
 
       match /comments/{commentId} {
-        allow read: if isApprovedUser();
-        allow create: if isVerifiedMember() && isValidComment(incoming());
+        allow read: if canSeePostId(postId);
+        allow create: if isVerifiedMember() && canSeePostId(postId) && isValidComment(incoming());
         allow delete: if isOwner(existing().authorUid) || isAdmin();
       }
     }
@@ -930,7 +966,7 @@ service cloud.firestore {
     match /events/{eventId} {
       allow read: if isApprovedUser();
       allow create: if isValidEvent(incoming()) && (isAdmin() ||
-                    (isApprovedUser() && !namesNoCompany(incoming()) && mayPublishAs(incoming()) &&
+                    (isPremiumPublisher(incoming()) &&
                      incoming().get('isFeatured', false) in [null, false]));
       allow update: if (isOwner(existing().organizerUid) && isValidEvent(incoming()) && keepsCompany(incoming(), existing()) &&
                      !incoming().diff(existing()).affectedKeys().hasAny(['isFeatured'])) || isAdmin();
@@ -947,8 +983,8 @@ service cloud.firestore {
 
     match /forum_topics/{topicId} {
       allow read: if isApprovedUser();
-      allow create: if isVerifiedMember() && isValidForumTopic(incoming()) && mayPublishAs(incoming()) &&
-                    (isAdmin() || incoming().get('isFeatured', false) == false);
+      allow create: if isValidForumTopic(incoming()) && (isAdmin() ||
+                    (isPremiumPublisher(incoming()) && incoming().get('isFeatured', false) == false));
       allow update: if (isOwner(existing().authorUid) && isValidForumTopic(incoming()) && keepsCompany(incoming(), existing()) &&
                        !incoming().diff(existing()).affectedKeys().hasAny(['isFeatured'])) ||
                       (isApprovedUser() && incoming().diff(existing()).affectedKeys().hasOnly(['replyCount', 'updatedAt'])) ||
@@ -985,14 +1021,13 @@ service cloud.firestore {
 
     match /jobs/{jobId} {
       allow read: if isApprovedUser();
-      // Create restricted to admins OR owners of an admin-approved company.
+      // Create restricted to admins OR owners of an approved company, on any plan.
       // The UI gate (isCompanyOwner) is not sufficient on its own — the rules
       // enforce it server-side so the API cannot be abused directly.
       allow create: if isSignedIn() && isValidJob(incoming()) && !('creatorEmail' in incoming().keys()) && (
         isAdmin() ||
-        (incoming().companyId is string && incoming().companyId.size() > 0 &&
-         get(/databases/$(database)/documents/companies/$(incoming().companyId)).data.ownerUid == request.auth.uid &&
-         get(/databases/$(database)/documents/companies/$(incoming().companyId)).data.status == 'approved')
+        (isApprovedUser() && incoming().get('companyId', '') is string && incoming().get('companyId', '') != '' &&
+         ownsApprovedCompany(incoming().companyId))
       );
       allow update: if (isOwner(existing().creatorUid) && isValidJob(incoming())) || isAdmin();
       allow delete: if isOwner(existing().creatorUid) || isAdmin();
@@ -1047,8 +1082,7 @@ service cloud.firestore {
     match /surveys/{surveyId} {
       allow read: if isApprovedUser();
       allow create: if isAdmin() ||
-                    (isApprovedUser() && !namesNoCompany(incoming()) && mayPublishAs(incoming()) &&
-                     isNewSurvey(incoming()));
+                    (isPremiumPublisher(incoming()) && isNewSurvey(incoming()));
       // The server counts votes, so nobody else can change the totals.
       allow update: if isAdmin();
       allow delete: if isAdmin();

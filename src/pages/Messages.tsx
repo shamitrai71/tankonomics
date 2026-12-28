@@ -10,11 +10,12 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { useAuth } from "../App";
+import { NewChatModal, useAuth } from "../App";
 import { useCollection, createDocument, updateDocument } from "../hooks/useFirestore";
 import { where, orderBy, doc, getDoc, serverTimestamp, collection, onSnapshot, query, limit } from "firebase/firestore";
 import { db } from "../firebase";
 import {
+  Plus,
   Send,
   Search,
   User as UserIcon,
@@ -48,6 +49,7 @@ export default function Messages() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const [showSettings, setShowSettings] = useState(false);
+  const [showNewChat, setShowNewChat] = useState(false);
   const [showChatOptions, setShowChatOptions] = useState(false);
 
   const { data: myChats, loading: loadingChats } = useCollection<any>("chats", [
@@ -150,18 +152,21 @@ export default function Messages() {
   const pendingRequests = myConnections.filter((c) => c.status === "pending" && c.requesterId !== user?.uid);
 
   return (
-    <div className="flex h-[calc(100dvh-var(--header-h,116px))] overflow-hidden bg-bg-main">
+    <div className="flex h-[calc(100dvh-var(--header-h,65px)-var(--bottom-h))] overflow-hidden bg-bg-main">
+      <NewChatModal isOpen={showNewChat} onClose={() => setShowNewChat(false)} />
       {/* Sidebar — chat list */}
       <aside className={`w-full md:w-96 border-r border-border-main flex flex-col bg-bg-card transition-all ${chatId ? "hidden md:flex" : "flex"}`}>
-        <div className="px-6 py-5 border-b border-border-main">
-          <div className="flex items-center justify-between mb-5">
-            <div>
-              <p className="eyebrow tabular text-text-body/55">Direct messages</p>
-              <h1 className="font-display text-2xl text-text-heading mt-0.5">Inbox</h1>
+        <div className="px-4 md:px-5 py-4 border-b border-border-main">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <h1 className="page-title">Messages</h1>
+              <button type="button" onClick={() => setShowNewChat(true)} aria-label="New message" title="New message" className="add-btn bg-primary text-white">
+                <Plus className="w-5 h-5" strokeWidth={2.25} />
+              </button>
             </div>
             <button
               onClick={() => setShowSettings(true)}
-              className="w-9 h-9 bg-bg-main border border-border-main rounded-xl text-text-body/60 hover:text-text-heading hover:border-text-heading transition-all flex items-center justify-center"
+              className="w-11 h-11 bg-bg-main border border-border-main rounded-xl text-text-body hover:text-text-heading hover:border-text-heading transition-all flex items-center justify-center"
               aria-label="Settings"
             >
               <Settings className="w-4 h-4" strokeWidth={1.75} />

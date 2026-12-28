@@ -9,7 +9,8 @@
  *   - Event detail modal preserved (restyled)
  */
 
-import { PageHeader } from "../components/PageHeader";
+import { premiumCompanies } from "../lib/publishing";
+import { PageHeader, PageSearch, Segmented } from "../components/PageHeader";
 import { cloudinaryUrl } from "../lib/cloudinary";
 import { useCollection, createDocument, removeDocument } from "../hooks/useFirestore";
 import { useCategories } from "../hooks/useCachedCollection";
@@ -27,9 +28,9 @@ import {
   BellOff,
   ChevronLeft,
   Clock,
+  List,
   Search,
   CalendarDays,
-  Mic,
   CalendarPlus,
   X,
   CheckCircle2,
@@ -64,7 +65,8 @@ import { toast } from "../lib/dialogs";
 
 export default function Events() {
   const copy = usePageCopy("events");
-  const { user, profile, isAdmin, isCompanyOwner, ownedCompanies } = useAuth();
+  const { user, profile, isAdmin, ownedCompanies: allOwned } = useAuth();
+  const ownedCompanies = premiumCompanies(allOwned);
   const navigate = useNavigate();
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [view, setView] = useState<"list" | "calendar">("list");
@@ -249,44 +251,29 @@ export default function Events() {
     });
 
   const dateFilters = [
-    { id: "all", label: "All sessions", icon: CalendarDays },
+    { id: "all", label: "All events", icon: CalendarDays },
     { id: "upcoming", label: "Upcoming", icon: ChevronRight },
-    { id: "today", label: "Today's briefing", icon: Clock },
-    { id: "this-week", label: "Current week", icon: CalendarIcon },
+    { id: "today", label: "Today", icon: Clock },
+    { id: "this-week", label: "This week", icon: CalendarIcon },
     { id: "next-month", label: "Next month", icon: ChevronRight },
     { id: "range", label: "Custom range", icon: Plus },
   ];
 
   return (
     <div className="min-h-screen bg-bg-main">
-      <div className="page-frame py-6 md:py-8">
+      <div className="page-frame pt-3 md:pt-4 pb-8">
         {/* Heading */}
-        <PageHeader title={copy.title} description={copy.subtitle}>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="flex bg-bg-card border border-border-main rounded-xl p-1">
-              {(["list", "calendar"] as const).map((v) => (
-                <button
-                  key={v}
-                  onClick={() => setView(v)}
-                  className={`px-4 py-2 rounded-lg eyebrow tabular transition-all ${
-                    view === v ? "bg-primary text-white" : "text-text-body/55 hover:text-text-body"
-                  }`}
-                >
-                  {v === "list" ? "List" : "Calendar"}
-                </button>
-              ))}
-            </div>
-            {(isAdmin || isCompanyOwner) && (
-              <button
-                onClick={() => setIsCreating(true)}
-                className="inline-flex items-center justify-center gap-2 bg-primary text-white px-4 py-2.5 rounded-xl text-[13px] font-medium hover:brightness-110 transition-all"
-              >
-                <Plus className="w-4 h-4" strokeWidth={1.75} />
-                <span className="hidden sm:inline">New session</span>
-              </button>
-            )}
-          </div>
+        <PageHeader
+          title={copy.title}
+          add={{ label: "Add event", onClick: () => setIsCreating(true), allowed: isAdmin || ownedCompanies.length > 0 }}
+        >
+          <Segmented
+            label="View"
+            value={view}
+            options={[{ key: "list", label: "List", icon: List }, { key: "calendar", label: "Calendar", icon: CalendarDays }]}
+            onChange={(k) => setView(k)}
+          />
+          <PageSearch value={searchTerm} onChange={setSearchTerm} label="Search events" />
         </PageHeader>
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8 lg:gap-10">
@@ -303,8 +290,7 @@ export default function Events() {
                 >
                   <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
                     <div>
-                      <p className="eyebrow tabular text-accent">New session</p>
-                      <h3 className="font-display text-2xl text-text-heading mt-1">Schedule a session</h3>
+                      <h2 className="font-display text-xl text-text-heading">Add an event</h2>
                     </div>
                     <button onClick={() => setIsCreating(false)} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
                       <X className="w-4 h-4" />
@@ -465,7 +451,7 @@ export default function Events() {
                         disabled={!newEvent.title.trim() || !newEvent.date}
                         className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-5 py-2.5 rounded-xl text-[14px] font-medium hover:brightness-110 disabled:opacity-50 transition-all"
                       >
-                        Schedule session
+                        Add event
                         <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
                       </button>
                     </div>
@@ -473,26 +459,6 @@ export default function Events() {
                 </motion.div>
               )}
             </AnimatePresence>
-
-            {/* Search */}
-            <div className="relative w-full sm:w-72">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/40" strokeWidth={1.75} />
-              <input
-                type="text"
-                placeholder="Search sessions…"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-11 pr-10 py-2.5 bg-bg-card border border-border-main rounded-xl text-[13px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
-              />
-              {searchTerm && (
-                <button
-                  onClick={() => setSearchTerm("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md hover:bg-bg-main flex items-center justify-center text-text-body/50"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
 
             {/* List view */}
             {view === "list" ? (
@@ -503,9 +469,8 @@ export default function Events() {
               ) : filteredEvents.length === 0 ? (
                 <div className="bg-bg-card border border-dashed border-border-main rounded-2xl py-20 text-center">
                   <CalendarIcon className="w-12 h-12 text-text-body/25 mx-auto mb-4" strokeWidth={1.5} />
-                  <p className="eyebrow tabular text-text-body/55 mb-1">No sessions</p>
-                  <h3 className="font-display text-2xl text-text-heading mb-2">No sessions in this range</h3>
-                  <p className="text-text-body text-[14px]">Try adjusting your date filters or check back later.</p>
+                  <h3 className="font-display text-lg text-text-heading mb-1">No events in this range</h3>
+                  <p className="text-text-body text-[14px]">Choose other dates to see more.</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -519,8 +484,10 @@ export default function Events() {
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         onClick={() => navigate(`/events/${event.id}`)}
-                        className={`bg-bg-card border border-border-main rounded-2xl p-5 cursor-pointer group flex gap-5 items-start ${event.isFeatured ? "glow-pulse" : "glow-hover"}`}
+                        className={`bg-bg-card border border-border-main rounded-2xl p-4 sm:p-5 cursor-pointer group flex flex-wrap sm:flex-nowrap gap-3 sm:gap-5 items-start ${event.isFeatured ? "glow-pulse" : "glow-hover"}`}
                       >
+                        {/* Phones: date, logo and reminder share the top row and the name
+                            takes the full card width below. From sm up: one row. */}
                         {/* Date plinth */}
                         <div className="w-16 bg-bg-main border border-border-main rounded-xl flex flex-col items-center justify-center shrink-0 py-2">
                           <span className="eyebrow tabular text-text-body/55">{format(eventDate, "MMM")}</span>
@@ -536,12 +503,8 @@ export default function Events() {
                           </div>
                         )}
 
-                        <div className="flex-1 min-w-0">
+                        <div className="order-last sm:order-none basis-full sm:basis-0 sm:flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded eyebrow tabular bg-bg-main border border-border-main text-text-body/65">
-                              <Mic className="w-2.5 h-2.5" strokeWidth={1.75} />
-                              Session
-                            </span>
                             {range.isMultiDay && (
                               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded eyebrow tabular bg-accent/10 text-accent border border-accent/20">
                                 <CalendarDays className="w-2.5 h-2.5" strokeWidth={2} />
@@ -555,18 +518,18 @@ export default function Events() {
                               </span>
                             )}
                           </div>
-                          <h3 className="font-display text-xl text-text-heading leading-tight group-hover:text-accent transition-colors line-clamp-1">
+                          <h3 className="font-display text-[17px] sm:text-xl text-text-heading leading-snug sm:leading-tight group-hover:text-accent transition-colors break-words">
                             {event.title}
                           </h3>
-                          <div className="flex items-center gap-4 mt-2 flex-wrap">
+                          <div className="flex items-center gap-x-4 gap-y-1 mt-2 flex-wrap">
                             <span className="eyebrow tabular text-text-body/55 inline-flex items-center gap-1.5">
                               <Clock className="w-3 h-3" strokeWidth={1.75} />
                               {event.time || format(eventDate, "HH:mm")} · {format(eventDate, "EEE")}
                               {event.endTime && ` – ${event.endTime}`}
                             </span>
                             {event.location && (
-                              <span className="eyebrow tabular text-text-body/55 inline-flex items-center gap-1.5">
-                                <MapPin className="w-3 h-3" strokeWidth={1.75} />
+                              <span className="eyebrow tabular text-text-body/55 inline-flex items-start gap-1.5 min-w-0">
+                                <MapPin className="w-3 h-3 mt-[3px] shrink-0" strokeWidth={1.75} />
                                 {event.location}
                               </span>
                             )}
@@ -582,10 +545,12 @@ export default function Events() {
                             e.stopPropagation();
                             toggleReminder(event);
                           }}
-                          className={`p-2 rounded-lg transition-all shrink-0 ${
+                          className={`w-11 h-11 sm:w-9 sm:h-9 ml-auto sm:ml-0 flex items-center justify-center rounded-lg transition-all shrink-0 ${
                             reminded ? "bg-accent/10 text-accent" : "text-text-body/40 hover:text-text-heading hover:bg-bg-main"
                           }`}
                           title={reminded ? "Remove reminder" : "Set reminder"}
+                          aria-label={reminded ? "Remove reminder" : "Set reminder"}
+                          aria-pressed={reminded}
                         >
                           {reminded ? <Bell className="w-4 h-4" strokeWidth={1.75} /> : <BellOff className="w-4 h-4" strokeWidth={1.75} />}
                         </button>
@@ -733,17 +698,13 @@ export default function Events() {
             {/* My schedule card — deep petrol */}
             <div className="bg-primary text-white rounded-2xl p-6 relative overflow-hidden">
               <div className="relative">
-                <div className="w-10 h-10 rounded-xl bg-accent/15 border border-accent/30 flex items-center justify-center text-accent mb-4">
+                <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-white mb-4">
                   <Bell className="w-5 h-5" strokeWidth={1.75} />
                 </div>
-                <p className="eyebrow tabular text-accent mb-2">Synchronised</p>
                 <h3 className="font-display text-xl leading-tight mb-2">My reminders</h3>
-                <p className="text-white/65 text-[13px] leading-relaxed mb-5">
-                  Tracking {userReminders.length} {userReminders.length === 1 ? "session" : "sessions"}.
+                <p className="text-white/85 text-[14px] leading-relaxed">
+                  {userReminders.length === 0 ? "Tap the bell on an event to add it here." : `${userReminders.length} ${userReminders.length === 1 ? "event" : "events"} saved.`}
                 </p>
-                {userReminders.length === 0 && (
-                  <p className="eyebrow tabular text-white/45">Set a reminder on any session</p>
-                )}
               </div>
             </div>
           </aside>

@@ -13,7 +13,7 @@
  * that sector's companies.
  */
 
-import { PageHeader } from "../components/PageHeader";
+import { PageHeader, PageSearch } from "../components/PageHeader";
 import { useState, useEffect, useCallback } from "react";
 import { useCollection } from "../hooks/useFirestore";
 import { usePageCopy } from "../lib/pageCopy";
@@ -248,35 +248,16 @@ export default function Companies() {
 
   return (
     <div className="min-h-screen bg-bg-main">
-      <div className="page-frame py-6 md:py-8">
-        <PageHeader title={copy.title} description={copy.subtitle} />
+      <div className="page-frame pt-3 md:pt-4 pb-8">
+        <PageHeader title={copy.title}>
+          <PageSearch value={searchTerm} onChange={setSearchTerm} label="Search companies" />
+        </PageHeader>
 
-        {/* Search first */}
-        <div className="relative mb-2">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/40" strokeWidth={1.75} />
-          <input
-            type="search"
-            aria-label="Search companies"
-            placeholder="Search companies by name or description"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-11 pr-11 py-3.5 bg-bg-card border border-border-main rounded-xl text-[15px] text-text-heading placeholder:text-text-body/50 outline-none focus:border-text-heading transition-all"
-          />
-          {searchTerm && (
-            <button
-              onClick={() => setSearchTerm("")}
-              aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md hover:bg-bg-main flex items-center justify-center text-text-body/60"
-            >
-              <CloseIcon className="w-4 h-4" />
-            </button>
-          )}
-        </div>
         {searchTerm.trim().length === 1 && (
           <p className="text-[12px] text-text-body/60 mb-2">Type at least 2 characters to search.</p>
         )}
 
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 mt-6">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
           {/* Mobile filter toggle */}
           <div className="lg:hidden">
             <button

@@ -6,12 +6,15 @@
  *   POST /api/actions/claim     claim a company page
  *   POST /api/actions/tip       AI help with a draft post
  *   POST /api/actions/preview   admin: title and picture of a news link
+ *   POST /api/actions/circle    feed posts from the caller's own connections
+ *   POST /api/actions/testEmail admin: send a test email to yourself
  *   POST /api/actions/upgrade   admin: move old private data, once
  *
  * The browser sends only ids. The server reads the records itself, so nobody
  * can choose another person's recipient, wording, vote count or email match.
  */
 import { Router, json, type Request, type Response } from "express";
+import { FOUNDING_ADMIN_EMAILS } from "../lib/roles";
 import { approvedCaller, rateLimiter, type Caller, type CallerDeps } from "./caller";
 
 /** The part of the Firestore Admin SDK used here; tests supply their own. */
@@ -23,6 +26,10 @@ export type Db = {
   find: (collection: string, equals: Record<string, any>, max: number) => Promise<{ id: string; data: any }[]>;
   /** One page of a whole collection, in id order. */
   page: (collection: string, afterId: string | null, size: number) => Promise<{ id: string; data: any }[]>;
+  /** The uids a person is connected to. */
+  connectedTo: (uid: string) => Promise<string[]>;
+  /** Newest connections-only posts by any of these people; `at` is milliseconds. */
+  postsBy: (uids: string[], max: number) => Promise<{ id: string; at: number; data: any }[]>;
   /** Reads then writes that succeed or fail together. */
   transaction: <T>(fn: (t: { get: Db["get"]; set: (path: string, data: any, merge?: boolean) => void }) => Promise<T>) => Promise<T>;
   /** Several writes at once; `drop` removes fields, `remove` deletes the document. */
@@ -32,6 +39,7 @@ export type Db = {
 export type ActionDeps = CallerDeps & {
   db: Db;
   sendEmail: ((to: string, subject: string, text: string) => Promise<void>) | null;
+  mailFrom?: string;
   writeTip: ((draft: string) => Promise<string>) | null;
   preview: (url: string) => Promise<any>;
 };
@@ -143,6 +151,28 @@ export function createActionsRouter(deps: ActionDeps): Router {
     return { sent: true };
   });
 
+  /**
+   * Posts kept to the author's connections. Worked out from the live connection
+   * list on every call, so ending a connection hides the posts at once.
+   */
+  route("/circle", async (me, b) => {
+    const size = Math.min(Math.max(Number(b.size) || 20, 1), 200);
+    const friends = await db.connectedTo(me.uid);
+    const posts = await db.postsBy([...new Set([me.uid, ...friends])], size + 1);
+    return {
+      posts: posts.slice(0, size).map((p) => ({ ...p.data, id: p.id, createdAt: null, updatedAt: null, at: p.at })),
+      hasMore: posts.length > size, connections: friends.length,
+    };
+  });
+
+  route("/testEmail", async (me) => {
+    if (!deps.sendEmail) throw new Refused(503, "Email is not switched on: RESEND_API_KEY is missing.");
+    if (!me.email) throw new Refused(400, "Your account has no email address.");
+    try { await deps.sendEmail(me.email, "Tankonomics test email", "Email from Tankonomics is working."); }
+    catch (e: any) { throw new Refused(422, `Resend refused it: ${short(e?.message, 300)}`); }
+    return { to: me.email, from: deps.mailFrom || "", testSender: /@resend\.dev/i.test(deps.mailFrom || "") };
+  }, true);
+
   route("/vote", async (me, b) => {
     const id = need(b.surveyId), choice = b.optionIndex;
     return db.transaction(async (t) => {
@@ -222,7 +252,23 @@ export function createActionsRouter(deps: ActionDeps): Router {
       return [...(Object.keys(moved).length ? [{ path: `user_private/${id}`, set: moved }] : []), { path: `users/${id}`, drop }];
     });
     const strip = (collection: string, field: string) => each(collection, ({ id, data }) => (field in data ? [{ path: `${collection}/${id}`, drop: [field] }] : []));
-    const posts = await strip("posts", "authorEmail");
+    // Older posts have no audience. Admins' and premium companies' posts stay
+    // open to everyone; the rest go to the author's connections.
+    const known = new Map<string, Promise<boolean>>();
+    const once = (key: string, fn: () => Promise<boolean>) => known.get(key) || (known.set(key, fn()), known.get(key)!);
+    const posts = await each("posts", async ({ id, data }) => {
+      const path = `posts/${id}`, writes: any[] = [];
+      if ("authorEmail" in data) writes.push({ path, drop: ["authorEmail"] });
+      if (!["everyone", "connections"].includes(data.audience)) {
+        const open = (!!data.authorUid && await once(`a:${data.authorUid}`, async () =>
+            (await db.get(`admins/${data.authorUid}`)).exists ||
+            FOUNDING_ADMIN_EMAILS.includes(String((await db.get(`user_private/${data.authorUid}`)).data?.email || "").toLowerCase()))) ||
+          (!!data.companyId && await once(`c:${data.companyId}`, async () => {
+            const c = (await db.get(`companies/${data.companyId}`)).data; return c?.status === "approved" && c?.plan === "premium"; }));
+        writes.push({ path, set: { audience: open ? "everyone" : "connections" } });
+      }
+      return writes;
+    });
     const jobs = await strip("jobs", "creatorEmail");
     const connections = await each("connections", async ({ id, data }) => {
       const uids = [...(data.userIds || [])].sort(), target = uids.join("_");

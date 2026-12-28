@@ -43,7 +43,7 @@ export function FeedSidebar() {
   if (myGroups.length === 0 && jobs.length === 0 && surveys.length === 0) return null;
 
   return (
-    <aside aria-label="Groups, jobs and surveys" className="hidden min-[1100px]:block space-y-4 sticky top-32">
+    <aside aria-label="Groups, jobs and surveys" className="hidden min-[1100px]:block space-y-4 sticky top-[calc(var(--header-h,65px)+20px)]">
       {myGroups.length > 0 && (
         <Panel title="Your groups" icon={<Users className="w-4 h-4 text-text-body" strokeWidth={1.75} />} moreTo="/groups" moreLabel="All groups">
           {myGroups.map((g: any) => (

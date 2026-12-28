@@ -15,11 +15,12 @@
  *     company-news composer + employee verification controls
  */
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { SafeImage } from "../components/SafeImage";
 import { companyInitials, companyStatus, STATUS_LABEL } from "../lib/companyDisplay";
 import { companyHqLine, companyDescription, companyLinkedin, companyTypeLabels, companyOtherNames, locationTypeLabel, normaliseLocationType, mapsUrl, RELATIONSHIP_LABEL, LOCATION_ROLE_LABEL } from "../lib/companyFields";
 import { useParams, Link } from "react-router-dom";
+import { newestFirst } from "../lib/publishing";
 import { useCollection, createDocument, updateDocument } from "../hooks/useFirestore";
 import { useCategories } from "../hooks/useCachedCollection";
 import { useAuth } from "../App";
@@ -171,7 +172,12 @@ export default function CompanyProfile() {
   const { data: locations } = useCollection<any>(id ? `companies/${id}/locations` : "companies", [], !!id);
   const { data: categories } = useCategories();
   const { data: employees } = useCollection<any>("users", [where("companyId", "==", id)]);
-  const { data: companyPosts } = useCollection<any>("posts", [where("companyId", "==", id), orderBy("createdAt", "desc")]);
+  // Visitors see the posts open to everyone; the owner also sees their own that
+  // went to connections only.
+  const { data: openPosts } = useCollection<any>("posts", [where("companyId", "==", id), where("audience", "==", "everyone"), orderBy("createdAt", "desc")]);
+  const { data: myPosts } = useCollection<any>("posts", [where("authorUid", "==", user?.uid || "__none__"), where("companyId", "==", id)], !!user);
+  const companyPosts = useMemo(() => [...new Map([...openPosts, ...myPosts].map((p: any) => [p.id, p])).values()]
+    .sort(newestFirst), [openPosts, myPosts]);
   const { data: productRecommendations } = useCollection<any>("product_recommendations", [where("companyId", "==", id)]);
   const { data: follows } = useCollection<any>("follows", [where("targetId", "==", id), where("targetType", "==", "company")]);
   const { data: companyJobs } = useCollection<any>("jobs", [where("companyId", "==", id)]);
@@ -199,6 +205,7 @@ export default function CompanyProfile() {
   const parentSlug: string = company?.parentSlug || "";
   const { data: parentCompanies } = useCollection<any>("companies", [where("__name__", "==", parentSlug || "__none__")], !!parentSlug);
   const parentCompany = parentCompanies[0];
+  const postAudience = company?.plan === "premium" || isAdmin ? "everyone" : "connections";
   const isOwner = !!user && !!company?.ownerUid && user.uid === company.ownerUid;
   const status = companyStatus(company, hasPendingClaim);
 
@@ -892,7 +899,7 @@ export default function CompanyProfile() {
                         <Building2 className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                         Company announcement
                       </p>
-                      <h3 className="font-display text-xl text-text-heading mb-4">Post to the global feed</h3>
+                      <h3 className="font-display text-xl text-text-heading mb-4">Post to the feed</h3>
                       <textarea
                         value={newsContent}
                         onChange={(e) => setNewsContent(e.target.value)}
@@ -915,6 +922,7 @@ export default function CompanyProfile() {
                               authorJobTitle: `${company.name} Official`,
                               likesCount: 0,
                               commentsCount: 0,
+                              audience: postAudience,
                               createdAt: serverTimestamp(),
                             });
                             setNewsContent("");
@@ -927,8 +935,9 @@ export default function CompanyProfile() {
                         disabled={!newsContent.trim() || isPosting}
                         className="mt-4 inline-flex items-center gap-2 bg-text-heading text-bg-card px-5 py-2.5 rounded-xl text-[14px] font-medium hover:brightness-110 disabled:opacity-50 transition-all"
                       >
-                        {isPosting ? <><Loader2 className="w-4 h-4 animate-spin" /> Posting…</> : <>Publish to main feed <Send className="w-4 h-4" strokeWidth={1.75} /></>}
+                        {isPosting ? <><Loader2 className="w-4 h-4 animate-spin" /> Posting…</> : <>Post <Send className="w-4 h-4" strokeWidth={1.75} /></>}
                       </button>
+                      <p className="text-[13px] text-text-body mt-3">{postAudience === "everyone" ? "Seen by everyone on Tankonomics." : "Seen by your connections. Posts from premium companies are seen by everyone."}</p>
                     </div>
                   )}
 
@@ -952,7 +961,7 @@ export default function CompanyProfile() {
                           </div>
                           <p className="text-text-body leading-relaxed text-[14px]">{post.content}</p>
                           <Link to="/" className="inline-flex items-center gap-1.5 mt-3 eyebrow tabular text-text-heading hover:text-accent transition-colors group">
-                            View on global feed
+                            View in the feed
                             <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" strokeWidth={1.75} />
                           </Link>
                         </div>

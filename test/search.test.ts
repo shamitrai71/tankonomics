@@ -117,9 +117,10 @@ test("what each index leaves out", () => {
   assert.equal(def("jobs").toDoc("1", { title: "T", status: "closed" }), null);
   assert.equal(def("groups").toDoc("1", { name: "G", status: "pending" }), null);
   assert.equal(def("companies").toDoc("1", { name: "C", status: "archived" }), null);
+  assert.equal(def("posts").toDoc("1", { content: "c", audience: "connections" }), null); assert.equal(def("posts").toDoc("1", { content: "c" }), null);
   assert.equal("creatorEmail" in def("jobs").toDoc("1", { title: "T", creatorEmail: "a@b.c" })!, false);
   for (const d of SEARCH_INDEX) { // every field sent is declared, every searched field is indexed
-    const doc = d.toDoc("1", { name: "n", title: "t", question: "q", content: "c", status: d.collection === "groups" ? "approved" : "open" })!;
+    const doc = d.toDoc("1", { name: "n", title: "t", question: "q", content: "c", audience: "everyone", status: d.collection === "groups" ? "approved" : "open" })!;
     const names = new Set(d.fields.map((f) => f.name));
     for (const k of Object.keys(doc)) assert.ok(k === "id" || names.has(k), `${d.collection}.${k}`);
     for (const q of d.queryBy.split(",")) assert.ok(d.fields.find((f) => f.name === q)?.index !== false && names.has(q), q);

@@ -38,6 +38,24 @@ admin (per group), founder badge. Any role can attach to any tier.
   renewable yearly. Renewal is **manual admin judgment for year one** — no
   activity-metric automation yet.
 
+**Changed 27 Dec 2026 (replaces the rows above where they differ):**
+
+| Action | Who | Seen by |
+|---|---|---|
+| Post to the feed as yourself | B and above | The author's connections |
+| Post to the feed as a company | Approved owner | Premium company: everyone. Free company: the owner's connections |
+| Add events, surveys, forum topics | Premium company owners | Everyone |
+| Post jobs | Approved company owners, any plan | Everyone |
+| Create groups | Members linked to a company | Everyone, once an admin approves the group |
+| Reply, comment, answer, join, apply | As before | As before |
+
+- Admins can do all of the above, and their posts are seen by everyone.
+- A post's audience is set when it is made (`posts.audience`: `everyone` or `connections`) and can't be changed.
+- Ending a connection hides connection-only posts at once. Others can't share them on.
+- The + beside a page title shows only for people who may add there.
+- The founder badge alone doesn't allow adding events, surveys or topics.
+- Enforced in `firestore.rules` (`isPremiumPublisher`, `isValidAudience`, `canSeePost`). The page logic is `src/lib/publishing.ts`.
+
 ## 3. Visibility model (locked — "the model proposed in review")
 
 **Profile** (`users` doc — networking identity: name, title, company, posts):

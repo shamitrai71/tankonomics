@@ -6,6 +6,7 @@
 #   _REGION              GCP region for Cloud Run + Artifact Registry (e.g. us-central1, asia-south1)
 #   _REPO                Artifact Registry repo name (create once: gcloud artifacts repositories create ...)
 #   _SERVICE             Cloud Run service name (e.g. tankonomics)
+#   _MAIL_FROM           Sender of alert emails, on a domain verified in Resend
 #   _APP_URL             Public URL of the Cloud Run service (set after first deploy, then redeploy)
 
 substitutions:
@@ -13,6 +14,9 @@ substitutions:
   _REPO: tankonomics
   _SERVICE: tankonomics
   _APP_URL: ""
+  # Sender of alert emails, e.g. Tankonomics <alerts@mail.your-domain.com>.
+  # Leave empty until that domain shows Verified in Resend (docs/EMAIL_SETUP.md).
+  _MAIL_FROM: ""
 
 options:
   logging: CLOUD_LOGGING_ONLY
@@ -68,7 +72,7 @@ steps:
       - --min-instances=0
       - --max-instances=10
       - --timeout=60s
-      - --set-env-vars=NODE_ENV=production,APP_URL=${_APP_URL}
+      - --set-env-vars=NODE_ENV=production,APP_URL=${_APP_URL},MAIL_FROM=${_MAIL_FROM}
       - --set-secrets=GEMINI_API_KEY=gemini-key:latest,RESEND_API_KEY=resend-key:latest
 
 # Record the built images so they appear in the Cloud Build UI

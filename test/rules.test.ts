@@ -14,7 +14,7 @@ function world(more: Record<string, any> = {}) {
   return new Map<string, any>(Object.entries({
     "users/ann": person("ann"), "users/bob": person("bob"), "users/cat": person("cat", { companyId: "" }), "users/own": person("own"), "users/wait": person("wait", { status: "pending" }),
     "user_private/ann": { email: "ann@x.com", savedJobs: [] },
-    "companies/acme": { name: "Acme", ownerUid: "own", status: "approved" }, "companies/other": { name: "Other", ownerUid: "zed", status: "approved" },
+    "companies/acme": { name: "Acme", ownerUid: "own", status: "approved", plan: "premium" }, "companies/plain": { name: "Plain", ownerUid: "own", status: "approved", plan: "free" }, "companies/noplan": { name: "No plan", ownerUid: "own", status: "approved" }, "companies/waiting": { name: "Waiting", ownerUid: "own", status: "pending", plan: "premium" }, "companies/other": { name: "Other", ownerUid: "zed", status: "approved" },
     "connections/ann_bob": { userIds: ["ann", "bob"], status: "accepted", requesterId: "ann", createdAt: old },
     "groups/pub": { name: "Pub", creatorUid: "bob", createdAt: old, admins: [], memberCount: 1, status: "approved", isPrivate: false },
     "groups/priv": { name: "Priv", creatorUid: "bob", createdAt: old, admins: [], memberCount: 1, status: "approved", isPrivate: true },
@@ -54,7 +54,7 @@ test("1 sign-up can't grant paid, founder or confirmed status", () => {
 });
 
 test("2 only the approved owner acts for a company", () => {
-  const post = (uid: string, more = {}) => ({ content: "Hi", authorUid: uid, createdAt: now, likesCount: 0, ...more });
+  const post = (uid: string, more = {}) => ({ content: "Hi", authorUid: uid, createdAt: now, likesCount: 0, audience: "connections", ...more });
   const as = { companyId: "acme", companyName: "Acme", companyLogo: "" };
   yes(can("create", "posts/x", ann, post("ann")), "own post");
   yes(can("create", "posts/x", owner, post("own", as)), "owner posts as company");
@@ -73,7 +73,7 @@ test("2 only the approved owner acts for a company", () => {
   const survey = (uid: string, more = {}) => ({ question: "Q", options: [{ text: "a", votes: 0 }, { text: "b", votes: 0 }], authorUid: uid, totalVotes: 0, createdAt: now, ...more });
   no(can("create", "surveys/x", ann, survey("ann", as)), "employee's survey"); yes(can("create", "surveys/x", owner, survey("own", as)), "owner's survey");
   const topic = (uid: string, more = {}) => ({ title: "T", content: "C", categoryIds: [], authorUid: uid, authorName: uid, replyCount: 0, companyId: "", companyName: "", companyLogo: "", createdAt: now, ...more });
-  yes(can("create", "forum_topics/x", ann, topic("ann")), "own topic"); no(can("create", "forum_topics/x", ann, topic("ann", as)), "employee's topic as company");
+  no(can("create", "forum_topics/x", ann, topic("ann")), "a member's topic without a premium company"); yes(can("create", "forum_topics/x", owner, topic("own", as)), "premium company's topic"); yes(can("create", "forum_topics/x", boss, topic("boss")), "admin's topic"); no(can("create", "forum_topics/x", ann, topic("ann", as)), "employee's topic as company");
   const job = { title: "T", description: "D", companyName: "Acme", companyId: "acme", companyLogo: "", creatorUid: "own", createdAt: now };
   yes(can("create", "jobs/x", owner, job), "owner's job"); no(can("create", "jobs/x", ann, { ...job, creatorUid: "ann" }), "employee's job"); no(can("create", "jobs/x", owner, { ...job, creatorEmail: "o@x.com" }), "email on a job");
 });
@@ -114,7 +114,7 @@ test("6 private details are private", () => {
   no(can("update", "users/ann", ann, { email: "ann@x.com" }), "putting an email back on a profile");
   const legacy = world({ "users/ann": person("ann", { email: "ann@x.com", savedJobs: [], aiUsage: {} }) });
   yes(rules.check("update", "users/ann", ann, legacy, { ...person("ann"), updatedAt: now }, now), "moving old details out");
-  no(can("create", "posts/x", ann, { content: "Hi", authorUid: "ann", createdAt: now, authorEmail: "ann@x.com" }), "email on a post");
+  no(can("create", "posts/x", ann, { content: "Hi", authorUid: "ann", createdAt: now, audience: "connections", authorEmail: "ann@x.com" }), "email on a post");
 });
 
 test("7 a join request does not open a private group", () => {
@@ -172,7 +172,7 @@ test("14 only the server counts votes", () => {
 
 test("15 groups need review and consent", () => {
   const g = (more = {}) => ({ name: "G", description: "", isPrivate: false, iconUrl: "", coverUrl: "", creatorUid: "ann", creatorName: "Ann", admins: [], memberCount: 1, status: "pending", createdAt: now, ...more });
-  yes(can("create", "groups/x", ann, g()), "member's group waits"); no(can("create", "groups/x", ann, g({ status: "approved" })), "publishing without review"); yes(can("create", "groups/x", boss, g({ creatorUid: "boss", status: "approved" })), "admin's group");
+  yes(can("create", "groups/x", ann, g()), "member's group waits"); no(can("create", "groups/x", ann, g({ status: "approved" })), "publishing without review"); no(can("create", "groups/x", cat, g({ creatorUid: "cat" })), "a member with no company"); yes(can("create", "groups/x", boss, g({ creatorUid: "boss", status: "approved" })), "admin's group");
   no(can("update", "groups/new", ann, { status: "approved" }), "approving your own group"); yes(can("update", "groups/new", boss, { status: "approved", updatedAt: now }), "admin approves"); yes(can("update", "groups/new", ann, { description: "x", updatedAt: now }), "creator edits");
   const j = (gid: string, uid: string, role: string, status?: string) => ({ groupId: gid, userUid: uid, role, joinedAt: now, ...(status ? { status } : {}) });
   yes(can("create", "group_members/pub_ann", ann, j("pub", "ann", "member", "approved")), "joining a public group"); no(can("create", "group_members/pub_own", ann, j("pub", "own", "member", "approved")), "adding someone else");
@@ -187,4 +187,45 @@ test("accounts waiting for approval can't take part", () => {
   for (const [p, d] of [["posts/x", { content: "Hi", authorUid: "wait", createdAt: now }], ["groups/x", { name: "G", creatorUid: "wait", createdAt: now, status: "pending" }], ["posts/p/comments/x", { content: "Hi", authorUid: "wait", createdAt: now }]] as const) no(can("create", p, wait, d), p);
   for (const p of ["posts/p", "jobs/j", "surveys/s", "companies/acme", "connections/ann_bob"]) no(can("get", p, wait), `reading ${p}`);
   yes(can("update", "users/wait", wait, { companyId: "other", company: "Other", jobTitle: "x", updatedAt: now }), "choosing a company while waiting");
+});
+
+test("19 who sees a feed post", () => {
+  const post = (uid: string, more = {}) => ({ content: "Hi", authorUid: uid, createdAt: now, likesCount: 0, ...more });
+  const acme = { companyId: "acme", companyName: "Acme" }, plain = { companyId: "plain", companyName: "Plain" };
+  yes(can("create", "posts/x", ann, post("ann", { audience: "connections" })), "member to connections");
+  no(can("create", "posts/x", ann, post("ann", { audience: "everyone" })), "member to everyone");
+  no(can("create", "posts/x", ann, post("ann")), "no audience"); no(can("create", "posts/x", ann, post("ann", { audience: "public" })), "unknown audience");
+  yes(can("create", "posts/x", owner, post("own", { ...acme, audience: "everyone" })), "premium company to everyone");
+  no(can("create", "posts/x", owner, post("own", { audience: "everyone" })), "its owner, as a person, to everyone");
+  no(can("create", "posts/x", owner, post("own", { ...plain, audience: "everyone" })), "free company to everyone"); yes(can("create", "posts/x", owner, post("own", { ...plain, audience: "connections" })), "free company to connections");
+  yes(can("create", "posts/x", boss, post("boss", { audience: "everyone" })), "admin to everyone");
+  // bob is connected to ann, not to cat
+  const w = world({ "posts/c": { ...post("bob", { audience: "connections" }), createdAt: old, reactions: {} }, "posts/e": { ...post("bob", { audience: "everyone" }), createdAt: old }, "posts/c/comments/k": { content: "x", authorUid: "bob", createdAt: old } });
+  for (const p of ["posts/c", "posts/p", "posts/c/comments/k"]) { yes(can("get", p, ann, undefined, w), `${p}: a connection`); yes(can("get", p, bob, undefined, w), `${p}: the author`); yes(can("get", p, boss, undefined, w), `${p}: an admin`); no(can("get", p, cat, undefined, w), `${p}: anyone else`); no(can("get", p, wait, undefined, w), `${p}: waiting for approval`); no(can("get", p, out, undefined, w), `${p}: signed out`); }
+  yes(can("get", "posts/e", cat, undefined, w), "open post"); no(can("get", "posts/e", wait, undefined, w), "open post before approval");
+  yes(can("list", "posts/e", cat, undefined, w), "listing open posts"); no(can("list", "posts/c", cat, undefined, w), "listing others' posts"); no(can("list", "posts/c", ann, undefined, w), "connections come from the server"); yes(can("list", "posts/c", bob, undefined, w), "listing your own");
+  const c = (uid: string) => ({ content: "x", authorUid: uid, createdAt: now });
+  yes(can("create", "posts/c/comments/n", ann, c("ann"), w), "a connection comments"); no(can("create", "posts/c/comments/n", cat, c("cat"), w), "a stranger comments");
+  const like = { likesCount: 1, reactions: { like: 1 }, updatedAt: now };
+  yes(can("update", "posts/c", ann, like, w), "a connection reacts"); no(can("update", "posts/c", cat, like, w), "a stranger reacts");
+  no(can("update", "posts/c", bob, { audience: "everyone", updatedAt: now }, w), "opening a post later");
+  const ended = world({ "posts/c": w.get("posts/c"), "connections/ann_bob": { userIds: ["ann", "bob"], status: "pending", requesterId: "ann", createdAt: old } });
+  no(can("get", "posts/c", ann, undefined, ended), "a request not accepted yet");
+});
+
+test("20 who may add events, surveys, topics and jobs", () => {
+  const made: Record<string, (co: any) => any> = {
+    "events/x": (co) => ({ title: "E", date: "2027-01-01", organizerUid: "own", createdAt: now, ...co }),
+    "surveys/x": (co) => ({ question: "Q", options: [{ text: "a", votes: 0 }, { text: "b", votes: 0 }], authorUid: "own", totalVotes: 0, createdAt: now, ...co }),
+    "forum_topics/x": (co) => ({ title: "T", content: "C", categoryIds: [], authorUid: "own", replyCount: 0, createdAt: now, ...co }),
+  };
+  for (const [p, make] of Object.entries(made)) {
+    yes(can("create", p, owner, make({ companyId: "acme" })), `${p}: premium`);
+    for (const id of ["plain", "noplan", "waiting", "other", "", null, "missing"]) no(can("create", p, owner, make({ companyId: id })), `${p}: ${id}`);
+    no(can("create", p, owner, make({})), `${p}: no company`);
+  }
+  const job = (companyId: any) => ({ title: "T", description: "D", companyName: "A", creatorUid: "own", createdAt: now, companyId });
+  for (const id of ["acme", "plain", "noplan"]) yes(can("create", "jobs/x", owner, job(id)), `job: approved ${id}`);
+  for (const id of ["waiting", "other", "", null, "missing"]) no(can("create", "jobs/x", owner, job(id)), `job: ${id}`);
+  no(can("update", "companies/plain", owner, { plan: "premium" }), "an owner making their company premium");
 });

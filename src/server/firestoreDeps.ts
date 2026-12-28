@@ -25,6 +25,20 @@ export function firestoreDeps(projectId: string): SearchDeps & { db: Db } {
       return (await q.limit(max).get()).docs.map((d) => ({ id: d.id, data: d.data() }));
     },
     page: getPage,
+    connectedTo: async (uid) => {
+      const s = await fs().collection("connections").where("userIds", "array-contains", uid).where("status", "==", "accepted").get();
+      return s.docs.map((d) => (d.data().userIds || []).find((u: string) => u !== uid)).filter(Boolean);
+    },
+    postsBy: async (uids, max) => {
+      // Firestore takes at most 30 values in one "in" query.
+      const groups = Array.from({ length: Math.ceil(uids.length / 30) }, (_, i) => uids.slice(i * 30, i * 30 + 30));
+      const pages = await Promise.all(groups.map((g) => fs().collection("posts")
+        .where("audience", "==", "connections").where("authorUid", "in", g).orderBy("createdAt", "desc").limit(max).get()));
+      return pages.flatMap((p) => p.docs).map((d) => {
+        const t = d.data().createdAt;
+        return { id: d.id, at: t?.toMillis ? t.toMillis() : Date.parse(t) || 0, data: d.data() };
+      }).sort((a, b) => b.at - a.at).slice(0, max);
+    },
     transaction: (fn) => fs().runTransaction((t) => fn({
       get: async (path) => plain(await t.get(fs().doc(path))),
       set: (path, data, merge = false) => { t.set(fs().doc(path), data, { merge }); },

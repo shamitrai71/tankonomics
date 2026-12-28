@@ -96,7 +96,7 @@ export function DialogHost() {
 
   return (
     <>
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[300] flex flex-col items-center gap-2 w-[min(92vw,460px)] pointer-events-none" aria-live="polite" role="status">
+      <div className="fixed bottom-[calc(var(--bottom-h)+16px)] left-1/2 -translate-x-1/2 z-[300] flex flex-col items-center gap-2 w-[min(92vw,460px)] pointer-events-none" aria-live="polite" role="status">
         {toasts.map((t) => (
           <div key={t.id}
             className={`pointer-events-auto w-full rounded-lg border px-4 py-3 text-[14px] shadow-lg bg-bg-card flex items-start gap-3 ${

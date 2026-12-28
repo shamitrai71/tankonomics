@@ -7,7 +7,7 @@
  * a company to join or create; the card says so in one line.
  */
 
-import { PageHeader } from "../components/PageHeader";
+import { PageHeader, PageSearch, Segmented } from "../components/PageHeader";
 import { useState } from "react";
 import { joinGroup } from "../lib/groupJoin";
 import { where } from "firebase/firestore";
@@ -75,8 +75,8 @@ export default function Groups() {
     coverUrl: "",
   });
 
-  // Admins always have full group-management rights. Other users must be
-  // connected to a verified company to create or join a group.
+  // Members linked to a company, and admins, can create a group. A member's
+  // group waits for an admin's review.
   const canCreateGroup = isAdmin || !!profile?.companyId;
 
   const handleCreateGroup = async (e: React.FormEvent) => {
@@ -92,7 +92,7 @@ export default function Groups() {
         iconUrl: newGroup.iconUrl,
         coverUrl: newGroup.coverUrl,
         creatorUid: user.uid,
-        creatorName: profile?.displayName || user.displayName,
+        creatorName: profile?.displayName || user.displayName || "Member",
         admins: [],
         memberCount: 1,
         // Admin-created groups are auto-approved; member submissions await review.
@@ -139,54 +139,21 @@ export default function Groups() {
 
   return (
     <div className="min-h-screen bg-bg-main">
-      <div className="page-frame py-6 md:py-8">
+      <div className="page-frame pt-3 md:pt-4 pb-8">
         {/* Heading */}
-        <PageHeader title={copy.title} description={copy.subtitle}>
-
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 rounded-xl text-[14px] font-medium hover:brightness-110 transition-all shrink-0"
-          >
-            <Plus className="w-4 h-4" strokeWidth={1.75} />
-            Create group
-          </button>
+        <PageHeader
+          title={copy.title}
+          add={{ label: "Create group", onClick: () => setShowCreateModal(true), allowed: canCreateGroup }}
+        >
+          <Segmented
+            className="hidden sm:flex"
+            label="Show groups"
+            value={filterStatus}
+            options={[{ key: "all", label: "All" }, { key: "public", label: "Public" }, { key: "private", label: "Private" }]}
+            onChange={(k) => setFilterStatus(k)}
+          />
+          <PageSearch value={searchTerm} onChange={setSearchTerm} label="Search groups" />
         </PageHeader>
-
-        {/* Filter bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-          <div className="flex bg-bg-card border border-border-main rounded-xl p-1 w-fit">
-            {(["all", "public", "private"] as const).map((status) => (
-              <button
-                key={status}
-                onClick={() => setFilterStatus(status)}
-                className={`px-4 py-1.5 rounded-lg text-[13px] font-medium capitalize transition-all ${
-                  filterStatus === status ? "bg-text-heading text-bg-card" : "text-text-body/55 hover:text-text-body"
-                }`}
-              >
-                {status}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative w-full sm:w-80">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/40" strokeWidth={1.75} />
-            <input
-              type="text"
-              placeholder="Find a group…"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-11 pr-10 py-3 bg-bg-card border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
-            />
-            {searchTerm && (
-              <button
-                onClick={() => setSearchTerm("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md hover:bg-bg-main flex items-center justify-center text-text-body/50"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
 
         {/* Group grid */}
         {!canJoin && user && (

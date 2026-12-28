@@ -32,7 +32,7 @@ To test on staging first, use `npm run dev:staging` and `--project tankonomics-s
 | Name | Needed for |
 | --- | --- |
 | `RESEND_API_KEY` | Emails. Already set |
-| `MAIL_FROM` | The sender, such as `Tankonomics <hello@your-domain>`. Until your domain is verified in Resend, emails reach only the Resend account's own inbox |
+| `MAIL_FROM` | The sender, such as `Tankonomics <hello@your-domain>`. Until your domain is verified in Resend, emails reach only the Resend account's own inbox. Steps: `docs/EMAIL_SETUP.md` |
 | `GEMINI_API_KEY` | AI help with posts. Already set. The key no longer goes into the website's code |
 
 ## Tests

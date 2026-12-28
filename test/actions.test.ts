@@ -13,6 +13,8 @@ const inside = (c: string) => [...docs].filter(([p]) => p.startsWith(c + "/") &&
 const db: Db = {
   get, set: async (p, d, m) => put(p, d, m), add: async (c, d) => { const id = `new${++n}`; put(`${c}/${id}`, d); return id; },
   find: async (c, e, max) => inside(c).filter((d) => Object.entries(e).every(([k, v]) => d.data[k] === v)).slice(0, max),
+  connectedTo: async (uid) => inside("connections").filter((d) => d.data.status === "accepted" && d.data.userIds.includes(uid)).map((d) => d.data.userIds.find((u: string) => u !== uid)),
+  postsBy: async (uids, max) => inside("posts").filter((d) => d.data.audience === "connections" && uids.includes(d.data.authorUid)).map((d) => ({ ...d, at: d.data.t || 0 })).sort((a, b) => b.at - a.at).slice(0, max),
   page: async (c, after, size) => inside(c).filter((d) => !after || d.id > after).slice(0, size),
   transaction: (fn) => (lock = lock.catch(() => {}).then(() => fn({ get, set: put }))),
   batch: async (ws) => { for (const w of ws) { if (w.remove) docs.delete(w.path); else if (w.drop) { const d = docs.get(w.path); w.drop.forEach((k) => delete d[k]); } else put(w.path, w.set, true); } },
@@ -23,7 +25,7 @@ before(async () => {
   const app = express();
   app.use("/a", createActionsRouter({
     db, verifyToken: async (t) => { if (!t) throw new Error("no"); const [uid, flag] = t.split(":"); return { uid, email: uid === "boss" ? "esraigroup@gmail.com" : `${uid}@acme.com`, email_verified: flag !== "unverified" }; },
-    getDoc: (c, id) => get(`${c}/${id}`), sendEmail: async (...a) => { sent.push(a); }, writeTip: async (d) => ` better ${d} `, preview: linkPreview,
+    getDoc: (c, id) => get(`${c}/${id}`), sendEmail: async (...a) => { sent.push(a); }, writeTip: async (d) => ` better ${d} `, preview: linkPreview, mailFrom: "T <onboarding@resend.dev>",
   }));
   await new Promise<void>((r) => { server = app.listen(0, r); }); base = `http://127.0.0.1:${(server.address() as any).port}/a`;
 });
@@ -99,10 +101,25 @@ test("link previews can't reach internal addresses", async () => {
 });
 test("the upgrade moves private details once", async () => {
   docs.set("users/old", { displayName: "Old", email: "old@x.com", savedJobs: ["j"], aiUsage: {}, companyId: "b", isVerifiedByCompany: true, verifiedByCompanyId: "a" });
-  docs.set("posts/q", { content: "x", authorEmail: "old@x.com" }); docs.set("jobs/k", { title: "x", creatorEmail: "o@x.com" }); docs.set("connections/random", { userIds: ["zed", "bob"], status: "accepted" });
+  docs.set("posts/q", { content: "x", authorEmail: "old@x.com", authorUid: "bob" }); docs.set("companies/prem", { status: "approved", plan: "premium" }); docs.set("companies/free", { status: "approved" }); docs.set("admins/adm", {});
+  docs.set("posts/prem", { content: "x", authorUid: "own", companyId: "prem" }); docs.set("posts/free", { content: "x", authorUid: "own", companyId: "free" }); docs.set("posts/adm", { content: "x", authorUid: "adm" }); docs.set("jobs/k", { title: "x", creatorEmail: "o@x.com" }); docs.set("connections/random", { userIds: ["zed", "bob"], status: "accepted" });
   for (let i = 0; i < 450; i++) docs.set(`users/u${i}`, { displayName: `U${i}`, email: `u${i}@x.com` });
-  assert.deepEqual((await call("upgrade", "boss", {})).body, { profiles: 451, posts: 1, jobs: 1, connections: 1 });
+  assert.deepEqual((await call("upgrade", "boss", {})).body, { profiles: 451, posts: 5, jobs: 1, connections: 1 });
   assert.deepEqual(docs.get("users/old"), { displayName: "Old", companyId: "b" }); assert.equal(docs.get("user_private/old").email, "old@x.com"); assert.deepEqual(docs.get("user_private/old").savedJobs, ["j"]); assert.equal(docs.get("user_private/u449").email, "u449@x.com");
   assert.ok(docs.has("connections/bob_zed") && !docs.has("connections/random")); assert.ok(!("authorEmail" in docs.get("posts/q")) && !("creatorEmail" in docs.get("jobs/k")));
+  assert.deepEqual(["p", "q", "prem", "free", "adm"].map((k) => docs.get(`posts/${k}`).audience), ["connections", "connections", "everyone", "connections", "everyone"]);
   assert.deepEqual((await call("upgrade", "boss", {})).body, { profiles: 0, posts: 0, jobs: 0, connections: 0 }, "second run changes nothing");
+});
+test("the circle feed holds only connections' posts", async () => {
+  docs.set("connections/ann_bob", { userIds: ["ann", "bob"], status: "accepted" }); docs.set("connections/ann_cat", { userIds: ["ann", "cat"], status: "pending" });
+  docs.set("posts/b1", { authorUid: "bob", audience: "connections", t: 5, content: "b1" }); docs.set("posts/b2", { authorUid: "bob", audience: "connections", t: 9, content: "b2" });
+  docs.set("posts/c1", { authorUid: "cat", audience: "connections", t: 7 }); docs.set("posts/a1", { authorUid: "ann", audience: "connections", t: 6 }); docs.set("posts/e1", { authorUid: "bob", audience: "everyone", t: 8 });
+  const ids = async (uid: string, size = 20) => { const b = (await call("circle", uid, { size })).body; return [b.posts.map((p: any) => p.id), b.hasMore]; };
+  assert.deepEqual(await ids("ann"), [["b2", "a1", "b1"], false]); assert.deepEqual(await ids("ann", 2), [["b2", "a1"], true]);
+  docs.set("connections/ann_bob", { userIds: ["ann", "bob"], status: "rejected" }); assert.deepEqual(await ids("ann"), [["a1"], false], "gone when the connection ends");
+  assert.equal((await call("circle", "wait", {})).status, 403);
+});
+test("a test email goes only to the admin who asks", async () => {
+  assert.equal((await call("testEmail", "ann", {})).status, 403); const r = await call("testEmail", "boss", { to: "x@y.com" });
+  assert.equal(r.status, 200); assert.equal(r.body.testSender, true); assert.deepEqual(sent.map((s) => s[0]), ["esraigroup@gmail.com"]);
 });

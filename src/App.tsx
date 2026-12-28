@@ -75,6 +75,8 @@ import { notify } from "./lib/actions";
 import { startChat as openChat, usePeople } from "./lib/people";
 import { formatDistanceToNow } from "date-fns";
 import { BrandMark } from "./components/BrandMark";
+import { BottomBar } from "./components/BottomBar";
+import { MAIN_SECTIONS, isSectionActive } from "./lib/sections";
 
 import Home from "./pages/Home";
 import Forums from "./pages/Forums";
@@ -153,40 +155,27 @@ export const useAuth = () => {
   return context;
 };
 
-// --- Navigation ---
-// One list drives the desktop section row and the phone drawer. Paths are
-// unchanged from before the redesign; only the labels are new.
-const MAIN_SECTIONS = [
-  { name: "Feed", icon: LayoutDashboard, path: "/" },
-  { name: "Jobs", icon: Briefcase, path: "/jobs" },
-  { name: "Surveys", icon: BarChart3, path: "/surveys" },
-  { name: "Groups", icon: UserIcon, path: "/groups" },
-  { name: "Forums", icon: MessageSquare, path: "/forums" },
-  { name: "Events", icon: Calendar, path: "/events" },
-  { name: "Companies", icon: Building2, path: "/directory", adminOnly: true },
-];
-// Overflow menu. Empty for now: every section fits in the row. Anything put
-// here shows under a "More" button on desktop and in the phone drawer.
-const MORE_SECTIONS: typeof MAIN_SECTIONS = [];
-function isSectionActive(path: string, pathname: string) {
-  if (path === "/") return pathname === "/" || pathname.startsWith("/post/") || pathname.startsWith("/news");
-  if (path === "/directory") return pathname.startsWith("/directory") || pathname.startsWith("/business/");
-  return pathname === path || pathname.startsWith(path + "/");
-}
-
 // --- Components ---
 
-function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any }) {
+const RESULT_HEADING: Record<string, string> = { Company: "Companies", Job: "Jobs", Group: "Groups", Event: "Events", Survey: "Surveys", Post: "Posts", Topic: "Topics", Forum: "Forums" };
+const SEARCH_KEYS = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K";
+
+function Navbar({ theme }: { theme: any }) {
   const { user, profile, isAdmin, ownedCompanies, role, logout } = useAuth();
   const isDark = false; // light theme only
   const location = useLocation();
   const navigate = useNavigate();
   const [showNotifications, setShowNotifications] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
-  const [showMore, setShowMore] = useState(false);
-  const moreActive = MORE_SECTIONS.some((m) => isSectionActive(m.path, location.pathname));
-  useEffect(() => { setShowAccount(false); setShowMore(false); }, [location.pathname]);
-  const [showNewChat, setShowNewChat] = useState(false);
+  useEffect(() => { setShowAccount(false); setShowNotifications(false); }, [location.pathname]);
+  // The header lifts off the page once the page has scrolled under it.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const { data: notifications } = useCollection<any>(
     "notifications",
     [where("recipientUid", "==", user?.uid || ""), orderBy("createdAt", "desc")],
@@ -241,7 +230,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
   const { data: searchTopics } = useCollection<any>("forum_topics", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
   const { data: searchEvents } = useCollection<any>("events", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
   const { data: searchSurveys } = useCollection<any>("surveys", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
-  const { data: searchPosts } = useCollection<any>("posts", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
+  const { data: searchPosts } = useCollection<any>("posts", [where("audience", "==", "everyone"), orderBy("createdAt", "desc"), limit(300)], oldSearch);
   const { data: searchNews } = useCollection<any>("news", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
 
   // Tokenized AND matching: split the query into words and require every word
@@ -350,7 +339,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
       if (e.key === "Escape") { setSearchOpen(false); setMobileSearchOpen(false); }
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
-        if (window.innerWidth < 768) setMobileSearchOpen(true);
+        if (window.innerWidth < 1024) setMobileSearchOpen(true);
         else { searchInputRef.current?.focus(); setSearchOpen(true); }
       }
     };
@@ -384,88 +373,65 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
 
   return (
     <>
-    <header ref={headerRef} className="sticky top-0 z-[60] bg-bg-card border-b border-border-main">
-    <div className="header-frame h-[72px] flex items-center justify-between gap-3">
+    <header ref={headerRef} className={`sticky top-0 z-[60] bg-bg-card border-b border-border-main transition-shadow ${scrolled ? "shadow-header" : ""}`}>
+    <div className="header-frame h-14 lg:h-16 flex items-center gap-2.5 lg:gap-4">
 
-      <div className="flex items-center gap-2 sm:gap-4 md:gap-6 min-w-0 flex-1">
+      {/* Phones and tablets show the mark only; the search box names the site. */}
+      <Link to="/" aria-label={`${theme?.siteName || "Tankonomics"}, go to the feed`} className="flex items-center gap-2.5 shrink-0 min-h-11 group">
+        {theme?.logoUrl ? (
+          <img src={theme.logoUrl} className="w-9 h-9 lg:w-10 lg:h-10 rounded-lg object-contain" alt="" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+        ) : (
+          <BrandMark size={38} tone="dark" />
+        )}
+        {theme?.displayMode !== "image_only" && (
+          <span className="hidden min-[1180px]:block font-display text-[21px] xl:text-[23px] text-text-heading whitespace-nowrap leading-none transition-colors group-hover:text-primary">
+            {theme?.siteName || "Tankonomics"}
+          </span>
+        )}
+      </Link>
+
+      {user && (
+        <>
         <button
-          onClick={onMenuToggle}
-          className="lg:hidden p-2 -ml-2 text-text-body hover:bg-bg-main rounded-lg transition-colors"
-          id="hamburger-menu-button"
-          aria-label="Open menu"
+          type="button"
+          onClick={() => setMobileSearchOpen(true)}
+          aria-label="Search Tankonomics"
+          className="lg:hidden flex-1 min-w-0 h-11 flex items-center gap-2.5 bg-bg-main border border-border-main rounded-xl px-3.5 text-left"
         >
-          <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
+          <Search className="w-4 h-4 text-text-body shrink-0" strokeWidth={1.75} />
+          <span className="text-[15px] text-text-body truncate">Search Tankonomics</span>
         </button>
 
-        <Link to="/" className="flex items-center gap-3 group shrink-0">
-          {theme?.displayMode !== 'text_only' && (() => {
-            // In dark mode, prefer the dedicated dark-background logo the
-            // admin can upload (theme.logoUrlDark) — most brand marks are
-            // drawn for a light background and go invisible or muddy on a
-            // dark one otherwise. Falls back to the regular logo, then to
-            // the built-in BrandMark, whose tone is likewise flipped so it
-            // draws light strokes on the dark surface instead of dark
-            // strokes that would disappear.
-            const activeLogo = isDark ? (theme?.logoUrlDark || theme?.logoUrl) : theme?.logoUrl;
-            return (
-              <div className={`flex items-center justify-center transition-all shrink-0 overflow-hidden ${activeLogo ? "rounded-lg w-10 h-10 md:w-12 md:h-12" : "w-10 h-10 md:w-12 md:h-12"}`}>
-                 {activeLogo ? (
-                   <img
-                     src={activeLogo}
-                     className="w-full h-full object-contain"
-                     alt="Logo"
-                     onError={(e) => {
-                       (e.target as HTMLImageElement).style.display = 'none';
-                     }}
-                   />
-                 ) : (
-                   <BrandMark size={48} tone="dark" />
-                 )}
-              </div>
-            );
-          })()}
-          {theme?.displayMode !== 'image_only' && (
-            <div className="flex flex-col">
-              <span className="font-display text-[22px] md:text-[27px] font-semibold text-text-heading line-clamp-1 whitespace-nowrap leading-none transition-colors group-hover:text-primary">
-                {theme?.siteName || "Tankonomics"}
-              </span>
-              {theme?.displayMode === 'both' && (
-                <span className="text-[10.5px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap text-text-body/60 mt-1.5 md:block hidden">
-                  {theme?.siteTagline || "Process, Tanks & Terminals Industry Network"}
-                </span>
-              )}
-            </div>
-          )}
-        </Link>
-
-        {/* Search — refined with mono placeholder + kbd hint */}
-        <div ref={searchRef} className="hidden md:block relative w-full max-w-md">
-          <div className="flex items-center gap-2.5 bg-bg-main rounded-xl pl-4 pr-2 py-2 w-full border border-border-main focus-within:bg-bg-card focus-within:ring-4 focus-within:ring-text-heading/5 focus-within:border-text-heading transition-all">
-            <Search className="w-4 h-4 text-text-body/50 shrink-0" />
+        {/* Search. The box widens over the section links while it is in use. */}
+        <div ref={searchRef} className="hidden lg:block relative h-10 w-40 xl:w-60 shrink-0">
+          <div className="search-box absolute left-0 top-0 h-10 z-10 flex items-center gap-2.5 bg-bg-main rounded-xl pl-3.5 pr-2 border border-border-main focus-within:bg-bg-card focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10">
+            <Search className="w-4 h-4 text-text-body shrink-0" strokeWidth={1.75} />
             <input
               ref={searchInputRef}
               type="text"
-              placeholder="Search companies, jobs, news, groups…"
-              aria-label="Search Tankonomics"
+              placeholder="Search"
+              aria-label="Search companies, jobs, events, groups and people's posts"
               value={searchTerm}
               onChange={(e) => { setSearchTerm(e.target.value); setSearchOpen(true); }}
               onFocus={() => setSearchOpen(true)}
-              className="bg-transparent border-none focus:ring-0 text-[14px] w-full text-text-heading placeholder:text-text-body/45 outline-none"
+              className="bg-transparent border-none focus:ring-0 text-[14px] w-full min-w-0 text-text-heading placeholder:text-text-body outline-none focus-visible:outline-none"
             />
             {searchTerm ? (
               <button
+                type="button"
                 onClick={() => { setSearchTerm(""); searchInputRef.current?.focus(); }}
-                className="w-6 h-6 rounded-md hover:bg-bg-card flex items-center justify-center text-text-body/50 shrink-0"
+                aria-label="Clear search"
+                className="w-6 h-6 rounded-md hover:bg-bg-main flex items-center justify-center text-text-body shrink-0"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             ) : (
-              <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-text-body/50 bg-bg-card border border-border-main rounded shrink-0">⌘K</kbd>
+              <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 text-[11px] text-text-body bg-bg-card border border-border-main rounded shrink-0">{SEARCH_KEYS}</kbd>
             )}
           </div>
 
           {searchOpen && debouncedSearch.length >= 2 && (
-            <div className="absolute top-full left-0 right-0 mt-2 bg-bg-card border border-border-main rounded-xl shadow-raised max-h-[70vh] overflow-y-auto z-[70]">
+            <div className="absolute top-full left-0 w-[420px] mt-2 bg-bg-card border border-border-main rounded-xl shadow-raised max-h-[70vh] overflow-y-auto z-[70]">
               {searchLoading ? (
                 <div className="p-4 space-y-2">
                   {[1, 2, 3].map(i => <div key={i} className="h-9 bg-bg-main rounded-lg animate-pulse" />)}
@@ -484,7 +450,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
                     }, {})
                   ).map(([type, items]) => (
                     <div key={type} className="mb-1 last:mb-0">
-                      <p className="eyebrow tabular text-text-body/40 px-4 pt-2 pb-1">{type}{items.length > 1 ? "S" : ""}</p>
+                      <p className="eyebrow tabular text-text-body/40 px-4 pt-2 pb-1">{RESULT_HEADING[type] || type}</p>
                       {items.map((r) => (
                         <button
                           key={`${r.type}-${r.id}`}
@@ -505,31 +471,45 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
             </div>
           )}
         </div>
-      </div>
 
-      <div className="flex items-center gap-1 sm:gap-2 md:gap-3">
+        <nav aria-label="Sections" className="hidden lg:flex flex-1 items-center justify-center gap-0.5 xl:gap-1 min-w-0">
+          {MAIN_SECTIONS.filter((s) => !s.adminOnly || isAdmin).map((s) => {
+            const active = isSectionActive(s.path, location.pathname);
+            return (
+              <Link
+                key={s.path}
+                to={s.path}
+                aria-current={active ? "page" : undefined}
+                className={`relative h-10 px-3 xl:px-3.5 flex items-center rounded-full text-[14px] whitespace-nowrap transition-colors ${active ? "text-primary font-semibold" : "text-text-body font-medium hover:text-text-heading hover:bg-bg-main"}`}
+              >
+                {active && (
+                  <motion.span layoutId="nav-pill" transition={{ type: "spring", stiffness: 420, damping: 36 }} className="absolute inset-0 rounded-full bg-primary/10" />
+                )}
+                <span className="relative">{s.name}</span>
+              </Link>
+            );
+          })}
+        </nav>
+        </>
+      )}
+
+      <div className="flex items-center shrink-0 ml-auto lg:ml-0">
         {user ? (
-          <div className="flex items-center gap-1 sm:gap-2 md:gap-3 relative">
-            <button
-              onClick={() => setMobileSearchOpen(true)}
-              className="hidden"
-              aria-label="Search"
-            >
-              <Search className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.75} />
-            </button>
-
+          <div className="flex items-center lg:gap-1 relative">
             <button
               id="notifications-toggle"
+              type="button"
               onClick={() => {
                 setShowNotifications(!showNotifications);
                 if (!showNotifications && unreadCount > 0) markAllAsRead();
               }}
-              className={`p-2 sm:p-2.5 rounded-xl transition-all relative ${showNotifications ? 'bg-text-heading text-bg-card' : 'text-text-body hover:bg-bg-main hover:text-text-heading'}`}
-              aria-label="Notifications"
+              aria-expanded={showNotifications}
+              className={`relative w-11 h-11 -mr-2 lg:mr-0 flex items-center justify-center rounded-xl transition-colors ${showNotifications ? "bg-primary/10 text-primary" : "text-text-body hover:bg-bg-main hover:text-text-heading"}`}
+              aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
             >
-              <Bell className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.75} />
+              <Bell className="w-[21px] h-[21px]" strokeWidth={1.75} />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 min-w-[16px] h-4 px-1 bg-accent text-[9px] font-mono font-bold text-white flex items-center justify-center rounded-full border-2 border-bg-card tabular">
+                <span aria-hidden="true" className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 bg-accent text-[10px] font-bold text-white flex items-center justify-center rounded-full border-2 border-bg-card tabular">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
@@ -537,23 +517,13 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
 
             <Link
               to="/messages"
-              className={`p-2 sm:p-2.5 rounded-xl transition-all ${location.pathname.startsWith("/messages") ? "bg-bg-main text-text-heading" : "text-text-body hover:bg-bg-main hover:text-text-heading"}`}
+              aria-current={location.pathname.startsWith("/messages") ? "page" : undefined}
+              className={`hidden lg:flex w-11 h-11 items-center justify-center rounded-xl transition-colors ${location.pathname.startsWith("/messages") ? "bg-primary/10 text-primary" : "text-text-body hover:bg-bg-main hover:text-text-heading"}`}
               aria-label="Messages"
               title="Messages"
             >
-              <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.75} />
+              <MessageSquare className="w-[21px] h-[21px]" strokeWidth={1.75} />
             </Link>
-
-            <button
-              id="messages-nav-link"
-              onClick={() => setShowNewChat(true)}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-2 text-text-body hover:bg-bg-main hover:text-text-heading rounded-xl transition-all"
-              aria-label="New message"
-              title="New message"
-            >
-              <Plus className="w-4 h-4" strokeWidth={2} />
-              <span className="hidden xl:inline text-[13px] font-medium">New message</span>
-            </button>
 
             <AnimatePresence>
               {showNotifications && (
@@ -567,7 +537,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.97 }}
                     transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute top-full right-0 mt-3 w-[360px] bg-bg-card rounded-2xl shadow-raised border border-border-main z-[70] overflow-hidden"
+                    className="menu-from-right absolute top-full right-0 mt-2 w-[min(360px,calc(100vw-24px))] bg-bg-card rounded-2xl shadow-raised border border-border-main z-[70] overflow-hidden"
                   >
                     {/* Header */}
                     <div className="px-4 py-3 border-b border-border-main flex items-center justify-between bg-bg-main/40">
@@ -651,31 +621,27 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
               )}
             </AnimatePresence>
 
-            {/* Account menu */}
-            <div className="relative ml-1">
+            {/* Account menu. On phones it is in the bottom bar's Menu. */}
+            <div className="relative ml-1 hidden lg:block">
               <button
                 type="button"
                 onClick={() => setShowAccount(!showAccount)}
                 aria-haspopup="menu"
                 aria-expanded={showAccount}
                 aria-label="Account menu"
-                className="flex items-center gap-2.5 pl-2 pr-1 sm:pr-2 py-1 rounded-xl hover:bg-bg-main transition-all"
+                className="flex items-center gap-1.5 h-11 pl-1.5 pr-1 rounded-xl hover:bg-bg-main transition-colors"
               >
-                <div className="text-right hidden xl:block">
-                  <p className="text-[13px] font-medium text-text-heading leading-tight">{profile?.displayName || user.displayName}</p>
-                  <p className="text-[12px] text-text-body mt-0.5">{profile?.jobTitle || "Member"}</p>
-                </div>
                 <img
                   src={user.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${user.displayName}`}
                   alt=""
                   className="w-9 h-9 rounded-full border border-border-main object-cover"
                 />
-                <ChevronDown className="w-4 h-4 text-text-body hidden sm:block" strokeWidth={1.75} />
+                <ChevronDown className="w-4 h-4 text-text-body" strokeWidth={1.75} />
               </button>
               {showAccount && (
                 <>
                   <div className="fixed inset-0 z-[60]" onClick={() => setShowAccount(false)} />
-                  <div role="menu" className="absolute right-0 top-full mt-2 w-60 bg-bg-card border border-border-main rounded-lg shadow-raised z-[70] py-1.5">
+                  <div role="menu" className="menu-from-right absolute right-0 top-full mt-2 w-60 bg-bg-card border border-border-main rounded-lg shadow-raised z-[70] py-1.5">
                     <div className="px-4 py-2.5 border-b border-border-main mb-1">
                       <p className="text-[14px] font-medium text-text-heading truncate">{profile?.displayName || user.displayName}</p>
                       <p className="text-[12px] text-text-body truncate">{user.email}</p>
@@ -705,88 +671,9 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
               )}
             </div>
           </div>
-        ) : (
-          <button
-            onClick={() => useAuth().signIn()}
-            className="bg-primary text-white px-5 py-2.5 rounded-xl font-medium text-sm hover:brightness-110 transition-all active:scale-[0.98]"
-          >
-            Sign in
-          </button>
-        )}
+        ) : null}
       </div>
     </div>
-
-    {/* Phone search — the desktop search box is hidden below md, so phones get
-        a full-width field here that opens the mobile search overlay. */}
-    {user && (
-      <div className="md:hidden border-t border-border-main">
-        <div className="header-frame py-2">
-          <button
-            type="button"
-            onClick={() => setMobileSearchOpen(true)}
-            aria-label="Search Tankonomics"
-            className="w-full flex items-center gap-2.5 bg-bg-main border border-border-main rounded-xl px-4 py-2.5 text-left"
-          >
-            <Search className="w-4 h-4 text-text-body/50 shrink-0" strokeWidth={1.75} />
-            <span className="text-[14px] text-text-body/50 truncate">Search companies, jobs, news, groups…</span>
-          </button>
-        </div>
-      </div>
-    )}
-
-    {/* Section links — desktop only; phones use the drawer */}
-    {user && (
-      <nav aria-label="Sections" className="hidden lg:block border-t border-border-main">
-        <div className="header-frame flex items-center gap-1 h-11">
-          {MAIN_SECTIONS.filter((item: any) => !item.adminOnly || isAdmin).map((item) => {
-            const active = isSectionActive(item.path, location.pathname);
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                aria-current={active ? "page" : undefined}
-                className={`relative h-11 px-3.5 flex items-center text-[14px] transition-colors ${active ? "text-primary font-semibold" : "text-text-body font-medium hover:text-text-heading"}`}
-              >
-                {item.name}
-                {active && <span className="absolute left-2 right-2 bottom-0 h-0.5 bg-primary rounded-full" />}
-              </Link>
-            );
-          })}
-          {MORE_SECTIONS.length > 0 && (
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setShowMore(!showMore)}
-              aria-haspopup="menu"
-              aria-expanded={showMore}
-              className={`relative h-11 px-3.5 flex items-center gap-1 text-[14px] transition-colors ${moreActive ? "text-primary font-semibold" : "text-text-body font-medium hover:text-text-heading"}`}
-            >
-              More <ChevronDown className="w-4 h-4" strokeWidth={1.75} />
-              {moreActive && <span className="absolute left-2 right-2 bottom-0 h-0.5 bg-primary rounded-full" />}
-            </button>
-            {showMore && (
-              <>
-                <div className="fixed inset-0 z-[60]" onClick={() => setShowMore(false)} />
-                <div role="menu" className="absolute left-0 top-full mt-1 w-44 bg-bg-card border border-border-main rounded-lg shadow-raised z-[70] py-1.5">
-                  {MORE_SECTIONS.map((item) => (
-                    <Link
-                      key={item.path}
-                      role="menuitem"
-                      to={item.path}
-                      onClick={() => setShowMore(false)}
-                      className={`flex items-center gap-2.5 px-4 py-2 text-[14px] hover:bg-bg-main ${isSectionActive(item.path, location.pathname) ? "text-primary font-semibold" : "text-text-heading"}`}
-                    >
-                      <item.icon className="w-4 h-4 text-text-body" strokeWidth={1.75} /> {item.name}
-                    </Link>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-          )}
-        </div>
-      </nav>
-    )}
     </header>
 
     {/* Mobile search overlay — md:hidden trigger above opens this; reuses the
@@ -797,9 +684,9 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[80] bg-bg-main md:hidden flex flex-col"
+          className="fixed inset-0 z-[80] bg-bg-main lg:hidden flex flex-col"
         >
-          <div className="h-20 border-b border-border-main px-4 flex items-center gap-3 shrink-0">
+          <div className="h-14 bg-bg-card border-b border-border-main px-4 flex items-center gap-3 shrink-0">
             <Search className="w-4 h-4 text-text-body/50 shrink-0" />
             <input
               ref={mobileSearchInputRef}
@@ -812,7 +699,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
             />
             <button
               onClick={() => { setMobileSearchOpen(false); setSearchTerm(""); }}
-              className="p-2 -mr-2 text-text-body/60 hover:text-text-heading"
+              className="w-11 h-11 -mr-2 flex items-center justify-center text-text-body hover:text-text-heading"
               aria-label="Close search"
             >
               <X className="w-5 h-5" />
@@ -840,7 +727,7 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
                   }, {})
                 ).map(([type, items]) => (
                   <div key={type} className="mb-1 last:mb-0">
-                    <p className="eyebrow tabular text-text-body/40 px-4 pt-3 pb-1">{type}{items.length > 1 ? "S" : ""}</p>
+                    <p className="eyebrow tabular text-text-body/40 px-4 pt-3 pb-1">{RESULT_HEADING[type] || type}</p>
                     {items.map((r) => (
                       <button
                         key={`${r.type}-${r.id}`}
@@ -863,151 +750,13 @@ function Navbar({ onMenuToggle, theme }: { onMenuToggle: () => void, theme: any 
       )}
     </AnimatePresence>
 
-    <NewChatModal isOpen={showNewChat} onClose={() => setShowNewChat(false)} />
-    </>
-  );
-}
-
-function Sidebar({ isOpen, onClose, theme }: { isOpen: boolean; onClose: () => void, theme: any }) {
-  const { user, isAdmin, logout } = useAuth();
-  const isDark = false; // light theme only
-  const location = useLocation();
-
-  const navItems = [
-    ...MAIN_SECTIONS.filter((item: any) => !item.adminOnly || isAdmin),
-    ...MORE_SECTIONS,
-    { name: "Messages", icon: MessageSquare, path: "/messages" },
-    { name: "Your profile", icon: UserIcon, path: "/profile" },
-  ];
-
-  if (isAdmin) {
-    navItems.push({ name: "Admin panel", icon: Settings, path: "/admin" });
-  }
-
-  return (
-    <>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-slate-900/40 z-[70] lg:hidden"
-          />
-        )}
-      </AnimatePresence>
-
-      <motion.aside
-        initial={false}
-        animate={{
-          x: isOpen ? 0 : -320,
-          opacity: isOpen ? 1 : 0
-        }}
-        transition={{ type: "spring", damping: 30, stiffness: 300 }}
-        className="w-72 fixed left-0 top-0 bottom-0 bg-bg-card z-[80] shadow-raised border-r border-border-main flex flex-col lg:hidden"
-      >
-        <div className="flex items-center justify-between px-6 pt-6 pb-8">
-          <Link to="/" onClick={onClose} className="flex items-center gap-3">
-             {theme?.displayMode !== 'text_only' && (() => {
-               // Same dark-background logo swap as the Navbar — see the
-               // comment there for why this matters.
-               const activeLogo = isDark ? (theme?.logoUrlDark || theme?.logoUrl) : theme?.logoUrl;
-               return (
-               <div className={`flex items-center justify-center transition-all ${activeLogo ? "rounded-2xl" : ""}`}>
-                  {activeLogo ? (
-                    <img src={activeLogo} className="h-9 w-auto" alt="Logo" />
-                  ) : (
-                    <BrandMark size={40} tone={isDark ? "light" : "dark"} />
-                  )}
-               </div>
-               );
-             })()}
-             {theme?.displayMode !== 'image_only' && (
-               <span className="font-display text-2xl tracking-tight text-text-heading leading-none">
-                 {theme?.siteName || "Tankonomics"}
-               </span>
-             )}
-          </Link>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-bg-main rounded-xl text-text-body/50 hover:text-text-heading transition-colors"
-            aria-label="Close menu"
-          >
-             <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-3 custom-scrollbar">
-          <p className="px-4 eyebrow text-text-body mb-2">Sections</p>
-          <div className="space-y-0.5">
-            {navItems.map((item) => {
-              const active = isSectionActive(item.path, location.pathname);
-              return (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  onClick={onClose}
-                  className={`relative flex items-center gap-3 px-4 py-2.5 rounded-lg text-[14px] font-medium transition-all group ${
-                    active
-                      ? "bg-bg-main text-text-heading"
-                      : "text-text-body hover:bg-bg-main hover:text-text-heading"
-                  }`}
-                >
-                  {/* Vertical accent bar when active — like a control-panel indicator */}
-                  {active && (
-                    <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-primary" />
-                  )}
-                  <item.icon
-                    className={`w-[18px] h-[18px] shrink-0 ${active ? "text-text-heading" : "text-text-body/65 group-hover:text-text-heading"}`}
-                    strokeWidth={active ? 2 : 1.75}
-                  />
-                  <span>{item.name}</span>
-                </Link>
-              );
-            })}
-          </div>
-
-        </div>
-
-        <div className="mt-auto px-6 pb-6 pt-4 border-t border-border-main">
-          <div className="bg-bg-main rounded-xl p-4 mb-3 border border-border-main">
-             <div className="flex items-center gap-3 mb-3">
-                <img
-                  src={user?.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${user?.displayName}`}
-                  className="w-9 h-9 rounded-lg border border-border-main object-cover"
-                  alt=""
-                />
-                <div className="overflow-hidden flex-1">
-                   <p className="text-[13px] font-medium truncate text-text-heading leading-tight">{user?.displayName}</p>
-                   <p className="text-[11px] text-text-body/60 truncate mt-0.5">{user?.email}</p>
-                </div>
-             </div>
-             <button
-               onClick={async () => {
-                 try {
-                   await logout();
-                   onClose();
-                 } catch (err) {
-                   console.error("Sign out failed:", err);
-                 }
-               }}
-               className="w-full flex items-center justify-center gap-2 py-2 bg-bg-card text-text-body rounded-lg text-[12px] font-medium border border-border-main hover:border-rust hover:text-rust transition-all"
-             >
-               <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} />
-               Sign out
-             </button>
-          </div>
-          <p className="eyebrow tabular text-center text-text-body/35">© 2026 Tankonomics</p>
-        </div>
-      </motion.aside>
     </>
   );
 }
 
 // --- Modals ---
 
-function NewChatModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
+export function NewChatModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
   const { user } = useAuth();
   // Only the people this member is connected to (26 Dec 2026).
   const { data: connections, loading: loadingConnections } = useCollection<any>("connections", [where("userIds", "array-contains", user?.uid || "")], isOpen && !!user);
@@ -1044,11 +793,11 @@ function NewChatModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => voi
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="w-full max-w-md bg-bg-card rounded-[2.5rem] shadow-raised overflow-hidden flex flex-col my-4 sm:my-12 border border-border-main max-h-[90vh]"
+            className="w-full max-w-md bg-bg-card rounded-2xl shadow-raised overflow-hidden flex flex-col my-4 sm:my-12 border border-border-main max-h-[90vh]"
           >
-            <div className="p-8 border-b border-border-main">
-               <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-2xl font-black text-text-heading uppercase tracking-tighter">New message</h2>
+            <div className="p-5 border-b border-border-main">
+               <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-[18px] font-semibold text-text-heading">New message</h2>
                   <button onClick={onClose} className="p-2 hover:bg-bg-main rounded-xl transition-colors">
                      <X className="w-5 h-5 text-text-body/40" />
                   </button>
@@ -1060,7 +809,8 @@ function NewChatModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => voi
                     placeholder="Search by name or title..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="w-full pl-12 pr-4 py-4 bg-bg-main border-none rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary/10 transition-all text-text-body"
+                    className="w-full pl-12 pr-4 py-3 bg-bg-main border border-border-main rounded-xl text-[15px] outline-none focus:border-primary text-text-heading"
+                    aria-label="Search your connections"
                   />
                </div>
             </div>
@@ -1068,7 +818,7 @@ function NewChatModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => voi
                {loading ? (
                  <div className="p-8 text-center"><Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" /></div>
                ) : filteredUsers.length === 0 ? (
-                 <div className="p-8 text-center text-text-body/30 text-xs font-black uppercase tracking-widest">No connections found</div>
+                 <div className="p-8 text-center text-[14px] text-text-body">No connections found</div>
                ) : (
                  filteredUsers.map(u => (
                    <button 
@@ -1082,8 +832,8 @@ function NewChatModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => voi
                        alt=""
                      />
                      <div className="text-left">
-                        <p className="text-sm font-black text-text-heading group-hover:text-primary transition-colors">{u.displayName}</p>
-                        <p className="text-[10px] font-black text-text-body/40 uppercase tracking-widest">{u.jobTitle || "Member"}</p>
+                        <p className="text-[14px] font-semibold text-text-heading group-hover:text-primary transition-colors">{u.displayName}</p>
+                        <p className="text-[13px] text-text-body">{u.jobTitle || "Member"}</p>
                      </div>
                      <Plus className="w-5 h-5 text-text-body/20 ml-auto group-hover:text-primary transition-all group-hover:scale-110" />
                    </button>
@@ -1390,7 +1140,6 @@ export default function App() {
   const [ownedCompanies, setOwnedCompanies] = useState<any[]>([]);
   const [hasBlueprint, setHasBlueprint] = useState(false);
   const [theme, setTheme] = useState<any>(null);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   // Light theme only. Clear any dark-mode state a browser saved earlier.
   useEffect(() => {
@@ -1749,9 +1498,9 @@ export default function App() {
             <ApprovalGate status="pending" email={user.email} onSignOut={logout} uid={user.uid} profile={profile} />
           ) : (
             <>
-              <Sidebar isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} theme={theme} />
-              <Navbar onMenuToggle={() => setIsMenuOpen(!isMenuOpen)} theme={theme} />
-              <div className="min-h-[calc(100vh-var(--header-h,116px))]">
+              <Navbar theme={theme} />
+              <BottomBar />
+              <div className="min-h-[calc(100vh-var(--header-h,65px))] pb-[var(--bottom-h)]">
                 <main>
                   <AnimatePresence mode="wait">
                     <Routes>

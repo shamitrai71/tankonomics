@@ -19,22 +19,26 @@
  * Items carry type "post" or "news"; both take reactions, comments and shares.
  */
 
-import { PageHeader } from "../components/PageHeader";
+import { PageHeader, Segmented } from "../components/PageHeader";
 import { SafeImage } from "../components/SafeImage";
 import { FeedSidebar } from "../components/FeedSidebar";
 import { SharedNewsCard } from "../components/SharedNewsCard";
 import { mergeFeed, publisherName, webLink } from "../lib/news";
 import { useFeedPage } from "../hooks/useFeedPage";
+import { useCirclePosts } from "../hooks/useCirclePosts";
+import { audienceFor, newestFirst } from "../lib/publishing";
 import { useState, ChangeEvent, useMemo, useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../App";
 import { TierGate } from "../components/TierGate";
 import { useCollection, createDocument, updateDocument, removeDocument } from "../hooks/useFirestore";
-import { increment, orderBy, serverTimestamp } from "firebase/firestore";
+import { increment, orderBy, serverTimestamp, where } from "firebase/firestore";
 import { uploadImage, isInlineImage, migrateDataUrlToStorage } from "../lib/uploadImage";
 import ReportModal from "../components/ReportModal";
 import {
+  Globe,
   Heart,
+  Users,
   MessageCircle,
   Share2,
   MoreHorizontal,
@@ -243,7 +247,7 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
    RepostModal — restyled share & repost surface
    ============================================================ */
 function RepostModal({ post, onClose }: { post: any; onClose: () => void }) {
-  const { user, profile } = useAuth();
+  const { user, profile, isAdmin } = useAuth();
   const [repostText, setRepostText] = useState("");
   const [copied, setCopied] = useState(false);
   const [isReposting, setIsReposting] = useState(false);
@@ -264,6 +268,7 @@ function RepostModal({ post, onClose }: { post: any; onClose: () => void }) {
         likesCount: 0,
         commentsCount: 0,
         isRepost: true,
+        audience: isAdmin ? "everyone" : "connections",
         originalAuthor: isNews ? publisherName(post.source) || "industry news" : post.authorName || "a member",
       };
       if (user?.photoURL) repostData.authorPhoto = user.photoURL;
@@ -454,6 +459,15 @@ function ReactionPicker({ post }: { post: any }) {
 /* ============================================================
    Home — the feed page
    ============================================================ */
+const OPEN_POSTS = [where("audience", "==", "everyone")];
+
+function AudienceIcon({ audience, own }: { audience?: string; own: boolean }) {
+  const open = audience === "everyone";
+  const label = open ? "Seen by everyone on Tankonomics" : own ? "Seen by your connections" : "Seen by the author's connections";
+  const Icon = open ? Globe : Users;
+  return <span role="img" aria-label={label} title={label} className="shrink-0"><Icon className="w-3.5 h-3.5" strokeWidth={1.75} /></span>;
+}
+
 type FeedFilter = "all" | "posts" | "news";
 const FEED_FILTERS: { key: FeedFilter; label: string }[] = [
   { key: "all", label: "All" },
@@ -493,8 +507,22 @@ export default function Home() {
     }
   }, [ownedCompanies]);
 
-  const postsPage = useFeedPage("posts", postLimit, show !== "news");
+  // Posts open to everyone are live; posts kept to connections come from the server.
+  const openPosts = useFeedPage("posts", postLimit, show !== "news", OPEN_POSTS);
+  const circle = useCirclePosts(postLimit, show !== "news");
   const newsPage = useFeedPage("news", newsLimit, show !== "posts");
+
+  const postsPage = useMemo(() => {
+    const all = [...openPosts.items, ...circle.items].sort(newestFirst);
+    return {
+      items: all.slice(0, postLimit),
+      hasMore: openPosts.hasMore || circle.hasMore || all.length > postLimit,
+      // Open posts show at once; the rest join when the server answers.
+      loading: openPosts.loading || (circle.loading && openPosts.items.length === 0),
+      loadingMore: openPosts.loadingMore || circle.loadingMore,
+      failed: openPosts.failed || circle.failed,
+    };
+  }, [openPosts, circle.items, circle.hasMore, circle.loading, circle.loadingMore, circle.failed, postLimit]);
 
   const loading = postsPage.loading || newsPage.loading;
   const loadingMore = postsPage.loadingMore || newsPage.loadingMore;
@@ -517,6 +545,8 @@ export default function Home() {
     () => mergeFeed(show === "news" ? [] : postsPage.items, show === "posts" ? [] : newsPage.items, show === "news" || !postsPage.hasMore),
     [show, postsPage.items, newsPage.items, postsPage.hasMore],
   );
+
+  const audience = audienceFor(ownedCompanies, isAdmin, postAsCompanyId);
 
   const videoPreview = useMemo(() => getVideoInfo(newPost), [newPost]);
 
@@ -590,6 +620,7 @@ export default function Home() {
         likesCount: 0,
         commentsCount: 0,
         reactions: {},
+        audience,
       };
       if (selectedCompany) {
         postData.companyId = selectedCompany.id;
@@ -613,6 +644,7 @@ export default function Home() {
       setNewPost("");
       clearPostImage();
       setComposerOpen(false);
+      if (audience === "connections") circle.reload();
     } catch (error: any) {
       console.error("Post creation failed:", error);
       const msg = error?.message || "Unknown error";
@@ -668,34 +700,29 @@ export default function Home() {
             {(item.commentsCount || 0) > 0 && <span className="tabular">{item.commentsCount}</span>}
           </button>
         </div>
-        <button
-          onClick={() => setSharingPost(item)}
-          type="button"
-          className="flex items-center gap-2 text-[14px] text-text-body hover:text-text-heading py-1"
-        >
-          <Share2 className="w-4 h-4" strokeWidth={1.75} />
-          <span>Share</span>
-        </button>
+        {/* A post kept to someone's connections isn't passed on by others. */}
+        {(item.type === "news" || item.audience === "everyone" || item.authorUid === user?.uid) && (
+          <button
+            onClick={() => setSharingPost(item)}
+            type="button"
+            className="flex items-center gap-2 text-[14px] text-text-body hover:text-text-heading py-1"
+          >
+            <Share2 className="w-4 h-4" strokeWidth={1.75} />
+            <span>Share</span>
+          </button>
+        )}
       </div>
   );
 
   return (
-    <div className="page-frame py-6 md:py-8">
+    <div className="page-frame pt-3 md:pt-4 pb-8">
     <div>
       <PageHeader
         title="Feed"
-        description="Updates, discussion and industry news for the tank and terminal industry."
+        add={{ label: "Create post", onClick: openComposer, allowed: tier !== "A" }}
       >
-        {tier !== "A" && (
-          <button
-            type="button"
-            onClick={openComposer}
-            className="inline-flex items-center justify-center gap-2 bg-primary text-white px-4 py-2.5 rounded-lg text-[14px] font-medium hover:brightness-110"
-          >
-            <Send className="w-4 h-4" strokeWidth={1.75} />
-            Create post
-          </button>
-        )}
+        {/* Kept in the address, so a filtered feed can be linked to */}
+        <Segmented label="Show in the feed" value={show} options={FEED_FILTERS} onChange={(k) => setSearchParams(k === "all" ? {} : { show: k })} />
       </PageHeader>
 
       <div className="grid grid-cols-1 min-[1100px]:grid-cols-[minmax(0,1fr)_300px] gap-8 items-start">
@@ -703,20 +730,9 @@ export default function Home() {
 
       {/* Composer — posting needs tier B or above, as before */}
       {tier === "A" ? (
-        <div className="mb-6"><TierGate requiredTier="B" /></div>
-      ) : !composerOpen ? (
-        <div className="bg-bg-card border border-border-main rounded-lg p-4 mb-6 flex items-center gap-3">
-          <img src={identityAvatar} className="w-10 h-10 rounded-full border border-border-main object-cover shrink-0" alt="" />
-          <button
-            type="button"
-            onClick={openComposer}
-            className="flex-1 text-left bg-bg-main border border-border-main rounded-full px-4 py-2.5 text-[15px] text-text-body hover:border-text-body/40"
-          >
-            Share an update
-          </button>
-        </div>
-      ) : (
-      <div className="bg-bg-card border border-border-main rounded-lg p-4 md:p-5 mb-6">
+        <div className="mb-4"><TierGate requiredTier="B" compact /></div>
+      ) : composerOpen && (
+      <div className="bg-bg-card border border-border-main rounded-lg p-4 md:p-5 mb-4">
         {/* Posting identity */}
         <div className="flex items-center gap-3 mb-3">
           <img src={identityAvatar} className="w-10 h-10 rounded-full border border-border-main object-cover shrink-0" alt="" />
@@ -819,7 +835,11 @@ export default function Home() {
               <span>Technical insight (AI)</span>
             </button>
           </div>
-          <div className="flex items-center gap-2 ml-auto">
+          <div className="flex items-center gap-2 ml-auto flex-wrap justify-end">
+            <p className="flex items-center gap-1.5 text-[13px] text-text-body mr-2">
+              {audience === "everyone" ? <Globe className="w-4 h-4" strokeWidth={1.75} /> : <Users className="w-4 h-4" strokeWidth={1.75} />}
+              Seen by {audience === "everyone" ? "everyone on Tankonomics" : "your connections"}
+            </p>
             <button
               type="button"
               onClick={() => { setComposerOpen(false); setPostError(""); }}
@@ -839,21 +859,6 @@ export default function Home() {
         </div>
       </div>
       )}
-
-      {/* Filter — kept in the address, so a filtered feed can be linked to */}
-      <div role="group" aria-label="Show in the feed" className="mb-4 inline-flex gap-1 p-1 bg-bg-card border border-border-main rounded-lg">
-        {FEED_FILTERS.map((f) => (
-          <button
-            key={f.key}
-            type="button"
-            aria-pressed={show === f.key}
-            onClick={() => setSearchParams(f.key === "all" ? {} : { show: f.key })}
-            className={`px-4 py-1.5 rounded-md text-[14px] font-medium ${show === f.key ? "bg-primary text-white" : "text-text-body hover:bg-bg-main hover:text-text-heading"}`}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
 
       {/* Feed */}
       <div className="space-y-6">
@@ -966,6 +971,8 @@ export default function Home() {
                           <p className="shrink-0">
                             {item.createdAt?.seconds ? formatDistanceToNow(item.createdAt.seconds * 1000) + " ago" : "Just now"}
                           </p>
+                          <span aria-hidden="true">·</span>
+                          <AudienceIcon audience={item.audience} own={item.authorUid === user?.uid} />
                         </div>
                       </div>
                     </Link>
@@ -1003,6 +1010,7 @@ export default function Home() {
                                     if (await confirmDialog("Remove this post?")) {
                                       try {
                                         await removeDocument("posts", item.id);
+                                        if (item.audience !== "everyone") circle.reload();
                                       } catch (err) {
                                         console.error("Delete error:", err);
                                       }

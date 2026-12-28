@@ -27,3 +27,6 @@ export const claimCompany = (companyId: string, justification: string) => call("
 export const technicalTip = async (draft: string): Promise<string> => (await call("tip", { draft })).text;
 export const previewLink = (url: string) => call("preview", { url });
 export const upgradePrivateData = (): Promise<{ profiles: number; posts: number; jobs: number; connections: number }> => call("upgrade", {});
+/** Posts kept to connections: your own and your connections'. */
+export const circlePosts = (size: number): Promise<{ posts: any[]; hasMore: boolean; connections: number }> => call("circle", { size });
+export const sendTestEmail = (): Promise<{ to: string; from: string; testSender: boolean }> => call("testEmail", {});

@@ -7,18 +7,19 @@
  *   - Owned-company posting context, multi-category selector
  */
 
-import { PageHeader } from "../components/PageHeader";
+import { toast } from "../lib/dialogs";
+import { premiumCompanies } from "../lib/publishing";
+import { IconToggle, PageHeader, PageSearch } from "../components/PageHeader";
 import { useState, useEffect } from "react";
 import { useAuth } from "../App";
 import { usePageCopy } from "../lib/pageCopy";
-import { TierGate } from "../components/TierGate";
 import { useCollection, createDocument } from "../hooks/useFirestore";
 import { useCategories } from "../hooks/useCachedCollection";
 import { orderBy, serverTimestamp } from "firebase/firestore";
 import {
   MessageSquare,
+  Filter,
   Search,
-  Plus,
   MessageCircle,
   ChevronRight,
   TrendingUp,
@@ -27,7 +28,6 @@ import {
   Share2,
   Building2,
   User,
-  X,
 } from "lucide-react";
 import ReportModal from "../components/ReportModal";
 import ShareModal from "../components/ShareModal";
@@ -38,11 +38,14 @@ import { useNavigate } from "react-router-dom";
 
 export default function Forums() {
   const copy = usePageCopy("forums");
-  const { user, isAdmin, isCompanyOwner, ownedCompanies, tier } = useAuth();
+  const { user, isAdmin, ownedCompanies: allOwned } = useAuth();
+  // Only premium companies and admins start topics; every member can reply.
+  const ownedCompanies = premiumCompanies(allOwned);
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [isCreating, setIsCreating] = useState(false);
+  const [showCategories, setShowCategories] = useState(false);
   const [newTopic, setNewTopic] = useState({
     title: "",
     content: "",
@@ -82,6 +85,7 @@ export default function Forums() {
 
   const handleCreateTopic = async () => {
     if (!newTopic.title.trim() || !newTopic.content.trim()) return;
+    if (!isAdmin && !newTopic.companyId) { toast("Choose the company this topic is from."); return; }
     await createDocument("forum_topics", {
       ...newTopic,
       authorUid: user?.uid,
@@ -95,25 +99,19 @@ export default function Forums() {
 
   return (
     <div className="min-h-screen bg-bg-main">
-      <div className="page-frame py-6 md:py-8">
+      <div className="page-frame pt-3 md:pt-4 pb-8">
         {/* Heading */}
-        <PageHeader title={copy.title} description={copy.subtitle} />
+        <PageHeader
+          title={copy.title}
+          add={{ label: "Start topic", onClick: () => setIsCreating(true), allowed: isAdmin || ownedCompanies.length > 0 }}
+        >
+          <IconToggle icon={Filter} label="Categories" active={showCategories || activeCategory !== "all"} expanded={showCategories} onClick={() => setShowCategories(!showCategories)} />
+          <PageSearch value={searchTerm} onChange={setSearchTerm} label="Search topics" />
+        </PageHeader>
 
         <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 lg:gap-10">
           {/* Sidebar */}
-          <aside className="space-y-6">
-            {(tier === "B" || tier === "C" || tier === "admin") ? (
-              <button
-                onClick={() => setIsCreating(true)}
-                className="w-full bg-text-heading text-bg-card py-3 rounded-xl font-medium text-[14px] flex items-center justify-center gap-2 hover:brightness-110 transition-all"
-              >
-                <Plus className="w-4 h-4" strokeWidth={1.75} />
-                Start new topic
-              </button>
-            ) : (
-              <TierGate requiredTier="B" compact><span /></TierGate>
-            )}
-
+          <aside className={`${showCategories ? "block" : "hidden"} lg:block space-y-6`}>
             <div className="bg-bg-card border border-border-main rounded-2xl p-5">
               <p className="eyebrow tabular text-text-body/55 mb-4 flex items-center gap-2">
                 <TrendingUp className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
@@ -149,31 +147,6 @@ export default function Forums() {
 
           {/* Main view */}
           <div className="space-y-6">
-            <div className="flex items-center justify-between gap-4 flex-wrap">
-              <p className="eyebrow tabular text-text-body/55">
-                {filteredTopics.length} {filteredTopics.length === 1 ? "discussion" : "discussions"}
-                {activeCategory !== "all" && ` · 1 sector filter`}
-              </p>
-              <div className="relative w-full sm:w-72">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/40" strokeWidth={1.75} />
-                <input
-                  type="text"
-                  placeholder="Search topics…"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-11 pr-10 py-2.5 bg-bg-card border border-border-main rounded-xl text-[13px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
-                />
-                {searchTerm && (
-                  <button
-                    onClick={() => setSearchTerm("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md hover:bg-bg-main flex items-center justify-center text-text-body/50"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-
             {/* Create new topic composer */}
             <AnimatePresence>
               {isCreating && (
@@ -218,7 +191,7 @@ export default function Forums() {
                       <div>
                         <span className="eyebrow tabular text-text-body/60 mb-2 block">Post as</span>
                         <div className="flex flex-wrap gap-2">
-                          <button
+                          {isAdmin && <button
                             onClick={() => setNewTopic({ ...newTopic, companyId: "", companyName: "", companyLogo: "" })}
                             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-medium border transition-all ${
                               !newTopic.companyId
@@ -227,8 +200,8 @@ export default function Forums() {
                             }`}
                           >
                             <User className="w-3.5 h-3.5" strokeWidth={1.75} />
-                            Individual
-                          </button>
+                            Yourself
+                          </button>}
                           {ownedCompanies.map((company) => (
                             <button
                               key={company.id}
@@ -304,7 +277,7 @@ export default function Forums() {
                 <p className="text-text-body text-[14px]">
                   {searchTerm || activeCategory !== "all"
                     ? "Try adjusting your search or sector filter."
-                    : "Be the first to start a conversation."}
+                    : "Topics started by premium companies show here."}
                 </p>
               </div>
             ) : (

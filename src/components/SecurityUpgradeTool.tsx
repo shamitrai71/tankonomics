@@ -11,7 +11,7 @@ export function SecurityUpgradeTool() {
   const [result, setResult] = useState("");
 
   const run = async () => {
-    if (!await confirmDialog("Move members' emails and saved jobs to their private records, and remove emails from posts and jobs?")) return;
+    if (!await confirmDialog("Move members' emails and saved jobs to their private records, and remove emails from posts and jobs? Older posts also get their audience.")) return;
     setBusy(true); setResult("");
     try {
       const r = await upgradePrivateData();
@@ -25,12 +25,12 @@ export function SecurityUpgradeTool() {
   return (
     <div className="bg-bg-card p-6 rounded-xl border border-border-main flex items-start justify-between gap-4 flex-wrap">
       <div className="max-w-2xl">
-        <h2 className="text-[18px] font-semibold text-text-heading">Private member details</h2>
-        <p className="text-[13px] text-text-body mt-1">Run once after deploying the 26 December database rules. It moves emails and saved jobs out of public profiles, posts and jobs.</p>
+        <h2 className="text-[18px] font-semibold text-text-heading">Update older records</h2>
+        <p className="text-[13px] text-text-body mt-1">Run after each release that changes the database rules. It moves emails and saved jobs out of public profiles, posts and jobs, and sets who can see older feed posts: everyone for admins and premium companies, connections for the rest. Older posts stay hidden until you run it.</p>
         {result && <p role="status" className="text-[13px] text-text-heading mt-2">{result}</p>}
       </div>
       <button onClick={run} disabled={busy} className="px-3 py-2 rounded-lg bg-primary text-white text-[13px] font-medium disabled:opacity-50">
-        {busy ? "Moving…" : "Move private details"}
+        {busy ? "Updating…" : "Update records"}
       </button>
     </div>
   );

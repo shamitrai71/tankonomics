@@ -8,7 +8,7 @@
  *   - handleApply POSTs to /api/job-apply + creates notification
  */
 
-import { PageHeader } from "../components/PageHeader";
+import { IconToggle, PageHeader, PageSearch } from "../components/PageHeader";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { notify } from "../lib/actions";
@@ -53,7 +53,9 @@ import { toast } from "../lib/dialogs";
 
 export default function Jobs() {
   const copy = usePageCopy("jobs");
-  const { user, profile, isAdmin, isCompanyOwner, ownedCompanies } = useAuth();
+  const { user, profile, isAdmin, isCompanyOwner, ownedCompanies: allOwned } = useAuth();
+  // Jobs are posted by approved companies, on any plan.
+  const ownedCompanies = allOwned.filter((c: any) => c.status === "approved");
   const navigate = useNavigate();
   const location = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
@@ -305,18 +307,14 @@ export default function Jobs() {
 
   return (
     <div className="min-h-screen bg-bg-main">
-      <div className="page-frame py-6 md:py-8">
+      <div className="page-frame pt-3 md:pt-4 pb-8">
         {/* Heading */}
-        <PageHeader title={copy.title} description={copy.subtitle}>
-          {(isAdmin || ownedCompanies.some((c: any) => c.status === "approved")) && (
-            <button
-              onClick={() => setShowPostModal(true)}
-              className="inline-flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 rounded-xl text-[14px] font-medium hover:brightness-110 transition-all shrink-0"
-            >
-              <Plus className="w-4 h-4" strokeWidth={1.75} />
-              Post a job
-            </button>
-          )}
+        <PageHeader
+          title={copy.title}
+          add={{ label: "Post job", onClick: () => setShowPostModal(true), allowed: isAdmin || ownedCompanies.length > 0 }}
+        >
+          <IconToggle icon={Filter} label="Filters" active={showFilters || typeFilter !== "all" || selectedCategories.length > 0 || !!locationFilter.trim() || expFilter !== "any"} expanded={showFilters} onClick={() => setShowFilters(!showFilters)} />
+          <PageSearch value={searchTerm} onChange={setSearchTerm} label="Search jobs" />
         </PageHeader>
 
         <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 lg:gap-10">
@@ -470,35 +468,7 @@ export default function Jobs() {
             )}
 
             {/* Search bar + mobile filter toggle */}
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className="lg:hidden inline-flex items-center gap-2 px-4 py-3 bg-bg-card border border-border-main rounded-xl text-[13px] text-text-heading"
-              >
-                <Filter className="w-4 h-4 text-accent" strokeWidth={1.75} />
-                Filters
-              </button>
-              <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/40" strokeWidth={1.75} />
-                <input
-                  type="text"
-                  placeholder="Search jobs, companies, keywords…"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-11 pr-10 py-3 bg-bg-card border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
-                />
-                {searchTerm && (
-                  <button
-                    onClick={() => setSearchTerm("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md hover:bg-bg-main flex items-center justify-center text-text-body/50"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
+            {hasFilters && <div className="flex flex-wrap items-center gap-2">
               <p className="text-[13px] text-text-body mr-1">
                 {filteredJobs.length} {filteredJobs.length === 1 ? "job" : "jobs"}
               </p>
@@ -525,7 +495,7 @@ export default function Jobs() {
               {hasFilters && (
                 <button onClick={clearAll} className="text-[12px] text-text-body hover:text-text-heading underline">Clear all</button>
               )}
-            </div>
+            </div>}
 
             {/* Jobs grid */}
             {loadingJobs ? (
@@ -599,7 +569,7 @@ export default function Jobs() {
                                 </span>
                               )}
                             </div>
-                            <h3 className="font-display text-lg text-text-heading leading-tight group-hover:text-accent transition-colors line-clamp-1">
+                            <h3 className="font-display text-lg text-text-heading leading-snug group-hover:text-accent transition-colors break-words">
                               {job.title}
                             </h3>
                             <p className="text-[13px] text-text-body mt-0.5 truncate">{job.companyName}</p>

@@ -40,6 +40,8 @@
      shadow-card   — cards, tiles, panels
      shadow-raised — menus, popovers, modals, toasts */
   --shadow-card: 0 2px 5px rgb(0 0 0 / .10), 0 24px 48px -20px rgb(0 0 0 / .18);
+  /* The header once the page has scrolled under it */
+  --shadow-header: 0 2px 5px rgb(0 0 0 / .06), 0 18px 36px -22px rgb(0 0 0 / .28);
   --shadow-raised: 0 2px 5px rgb(0 0 0 / .16), 0 36px 72px -28px rgb(0 0 0 / .32);
 }
 
@@ -65,6 +67,13 @@
     --blueprint: #174a73;
     --rust: #b45309;                  /* Amber-brown for warnings and "unclaimed" */
     --steel: #94a3b8;
+
+    /* Height of the phone bottom bar (components/BottomBar.tsx); 0 when it
+       isn't shown. Fixed bars and full-height pages subtract it. */
+    --bottom-h: 0px;
+  }
+  @media (max-width: 1023.98px) {
+    :root:not([data-no-bar]) { --bottom-h: calc(65px + env(safe-area-inset-bottom, 0px)); }
   }
 
   html { font-size: 16px; }
@@ -234,12 +243,40 @@
     text-transform: none;
   }
 
+  /* ── Page title and its + button (components/PageHeader.tsx) ────
+     The title is stored in normal case and shown in capitals. On a pointer
+     device the + unrolls its label on hover or keyboard focus. */
+  .page-title { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-heading); }
+  .add-btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; min-width: 44px; padding-inline: 12px; border-radius: 999px; white-space: nowrap; font-size: 14px; font-weight: 600; }
+  .add-btn-label { display: grid; grid-template-columns: 0fr; opacity: 0; transition: grid-template-columns .28s cubic-bezier(.22,1,.36,1), opacity .2s ease; }
+  .add-btn-label > span { overflow: hidden; min-width: 0; }
+  @media (min-width: 1024px) {
+    .page-title { font-size: 21px; }
+    .add-btn { height: 38px; min-width: 38px; padding-inline: 9px; }
+  }
+  @media (hover: hover) {
+    .add-btn:hover .add-btn-label, .add-btn:focus-visible .add-btn-label { grid-template-columns: 1fr; opacity: 1; }
+    .add-btn:hover .add-btn-label > span, .add-btn:focus-visible .add-btn-label > span { padding-inline: 6px 4px; }
+  }
+
+  /* Menus grow from the button that opened them */
+  .menu-from-right { animation: menu-grow .18s cubic-bezier(.22,1,.36,1); }
+  .menu-from-right { transform-origin: calc(100% - 22px) top; }
+  @keyframes menu-grow { from { opacity: 0; transform: scale(.92); } }
+
+  /* Header search: the box unrolls over the links while in use */
+  .search-box { width: 100%; transition: width .28s cubic-bezier(.22,1,.36,1), box-shadow .2s ease; }
+  .search-box:focus-within { width: 420px; }
+
+  /* Phone bottom bar: shadow points up, two layers */
+  .bottom-bar { padding-bottom: env(safe-area-inset-bottom, 0px); box-shadow: 0 -2px 5px rgb(0 0 0 / .05), 0 -20px 40px -24px rgb(0 0 0 / .22); }
+
   /* Shared page width: every section sits in the same centred frame */
   .page-frame {
     width: 100%;
     max-width: 1240px;
     margin-inline: auto;
-    padding-inline: 16px;
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
   }
   @media (min-width: 768px) {
     .page-frame { padding-inline: 24px; }
@@ -250,7 +287,7 @@
      screen width; the page content below keeps its 1240 px column. */
   .header-frame {
     width: 100%;
-    padding-inline: 16px;
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
   }
   @media (min-width: 768px) {
     .header-frame { padding-inline: 24px; }

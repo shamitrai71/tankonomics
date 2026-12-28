@@ -58,6 +58,7 @@ async function startServer() {
   app.use("/api/actions", createActionsRouter({
     ...deps,
     preview: linkPreview,
+    mailFrom: from,
     sendEmail: resend && (async (to, subject, text) => {
       const { error } = await resend.emails.send({ from, to: [to], subject, text });
       if (error) throw new Error(error.message);

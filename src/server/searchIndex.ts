@@ -106,7 +106,8 @@ export const SEARCH_INDEX: IndexDef[] = [
     collection: "posts", type: "Post",
     fields: [{ name: "title", type: "string" }, text("authorName"), when],
     queryBy: "title,authorName", weights: "5,1",
-    toDoc: (id, d) => !str(d.content) ? null : {
+    // Only posts open to everyone; the rest are for the author's connections.
+    toDoc: (id, d) => !str(d.content) || d.audience !== "everyone" ? null : {
       id, title: str(d.content), authorName: str(d.authorName, 200), sortAt: sortAt(d),
     },
   },

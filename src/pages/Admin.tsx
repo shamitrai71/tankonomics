@@ -43,6 +43,7 @@ import {
   ImagePlus,
 } from "lucide-react";
 import { notify, previewLink } from "../lib/actions";
+import { EmailCheck } from "../components/EmailCheck";
 import { SecurityUpgradeTool } from "../components/SecurityUpgradeTool";
 import { createDocument, useCollection, removeDocument, updateDocument, setDocument } from "../hooks/useFirestore";
 import { useAuth } from "../App";
@@ -3358,6 +3359,7 @@ const handleEditCompany = async (company: any) => {
         {activeTab === "members" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="members" className="space-y-6">
             <SecurityUpgradeTool />
+            <EmailCheck />
             <div className="bg-bg-card p-4 rounded-2xl border border-border-main shadow-card flex items-center gap-4">
                <div className="relative flex-1">
                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/55" />
