@@ -4,6 +4,7 @@
  * Restyled to the new design language. Same props, same URL generation logic.
  */
 
+import { LEAVE } from "../lib/motion";
 import { motion } from "framer-motion";
 import { X as CloseIcon, Copy, Twitter, Linkedin, Facebook, Share2, Check, Link2 } from "lucide-react";
 import { useState } from "react";
@@ -60,12 +61,12 @@ export default function ShareModal({ post, onClose, type = "post", groupId }: Sh
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
       <motion.div
         initial={{ scale: 0.96, opacity: 0, y: 12 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.96, opacity: 0, y: 12 }}
-        className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-md relative z-10 overflow-hidden"
+        exit={{ scale: 0.96, opacity: 0, y: 12, transition: LEAVE }}
+        className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-md relative z-10 overflow-hidden"
       >
         <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
           <div>

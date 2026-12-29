@@ -8,6 +8,7 @@
  *   - Pending connection requests panel
  */
 
+import { LEAVE } from "../lib/motion";
 import { TitlePill } from "../components/PageHeader";
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
@@ -317,7 +318,7 @@ export default function Messages() {
                       <motion.div
                         initial={{ opacity: 0, y: 6, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                        exit={{ opacity: 0, y: 6, scale: 0.96, transition: LEAVE }}
                         className="absolute top-full right-0 mt-2 w-48 bg-bg-card border border-border-main rounded-xl shadow-raised z-30 overflow-hidden"
                       >
                         <Link
@@ -425,15 +426,15 @@ export default function Messages() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={{ opacity: 0, transition: LEAVE }}
               onClick={() => setShowSettings(false)}
               className="absolute inset-0 bg-ink/60 backdrop-blur-sm"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="relative w-full max-w-md bg-bg-card border border-border-main rounded-2xl shadow-raised overflow-hidden"
+              exit={{ opacity: 0, scale: 0.96, y: 12, transition: LEAVE }}
+              className="dialog-panel relative w-full max-w-md bg-bg-card border border-border-main rounded-2xl shadow-raised overflow-hidden"
             >
               <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
                 <div>

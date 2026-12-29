@@ -1,3 +1,8 @@
+import { StatusButton } from "./components/Effects";
+import { LEAVE } from "./lib/motion";
+import { LEGAL_READY } from "./lib/legal";
+import { FeaturePanels, SiteFooter } from "./components/FrontPage";
+import Legal, { isLegalPath } from "./pages/Legal";
 import { Field } from "./components/Field";
 import { useEffect, useMemo, useState, useRef, createContext, useContext, ReactNode } from "react";
 import { ROLE_LABEL, roleOf, type Role } from "./lib/roles";
@@ -536,8 +541,7 @@ function Navbar({ theme }: { theme: any }) {
                   <motion.div
                     initial={{ opacity: 0, y: 8, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.97 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    exit={{ opacity: 0, y: 8, scale: 0.97, transition: LEAVE }}
                     className="menu-from-right absolute top-full right-0 mt-2 w-[min(360px,calc(100vw-24px))] bg-bg-card rounded-2xl shadow-raised border border-border-main z-[70] overflow-hidden"
                   >
                     {/* Header */}
@@ -667,6 +671,10 @@ function Navbar({ theme }: { theme: any }) {
                     >
                       <LogOut className="w-4 h-4 text-text-body" strokeWidth={1.75} /> Sign out
                     </button>
+                    <p className="mt-1 pt-2 pb-1 px-4 border-t border-border-main text-[13px] flex gap-4">
+                      <Link role="menuitem" to="/terms" onClick={() => setShowAccount(false)} className="text-text-body hover:text-text-heading">Terms</Link>
+                      <Link role="menuitem" to="/privacy" onClick={() => setShowAccount(false)} className="text-text-body hover:text-text-heading">Privacy Policy</Link>
+                    </p>
                   </div>
                 </>
               )}
@@ -684,7 +692,7 @@ function Navbar({ theme }: { theme: any }) {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={{ opacity: 0, transition: LEAVE }}
           className="fixed inset-0 z-[80] bg-bg-main lg:hidden flex flex-col"
         >
           <div className="h-14 bg-bg-card border-b border-border-main px-4 flex items-center gap-3 shrink-0">
@@ -793,8 +801,8 @@ export function NewChatModal({ isOpen, onClose }: { isOpen: boolean, onClose: ()
           <motion.div 
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="w-full max-w-md bg-bg-card rounded-2xl shadow-raised overflow-hidden flex flex-col my-4 sm:my-12 border border-border-main max-h-[90vh]"
+            exit={{ opacity: 0, scale: 0.9, y: 20, transition: LEAVE }}
+            className="dialog-panel w-full max-w-md bg-bg-card rounded-2xl shadow-raised overflow-hidden flex flex-col my-4 sm:my-12 border border-border-main max-h-[90vh]"
           >
             <div className="p-5 border-b border-border-main">
                <div className="flex items-center justify-between mb-4">
@@ -875,10 +883,11 @@ function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promis
   };
 
   const siteName = theme?.siteName || "Tankonomics";
-  const siteTagline = theme?.siteTagline || "The global network for tank & terminal professionals";
+  const siteTagline = theme?.siteTagline || "The global network for tank and terminal professionals";
 
   return (
-    <div className="min-h-screen w-full grid lg:grid-cols-[1.05fr_1fr] bg-bg-main">
+    <>
+    <div className="lg:min-h-[calc(100vh-88px)] w-full grid lg:grid-cols-[1.05fr_1fr] bg-bg-main">
       {/* ============ LEFT — what the site is ============ */}
       <aside className="hidden lg:flex flex-col justify-between text-white p-12 xl:p-16 bg-primary">
         <Link to="/" className="flex items-center gap-3">
@@ -898,23 +907,12 @@ function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promis
             For terminal operators, storage companies, engineers, equipment suppliers,
             contractors and industry executives.
           </p>
-          <ul className="mt-8 space-y-3 text-[15px] text-white/90">
-            {[
-              "A feed of updates from members and companies",
-              "Industry news, linked to its publishers",
-              "Jobs across the sector",
-              "A directory of companies, with pages their representatives can claim",
-              "Groups and surveys for specialist topics",
-            ].map((line) => (
-              <li key={line} className="flex items-start gap-3">
-                <span className="mt-2 w-1.5 h-1.5 rounded-full bg-white/60 shrink-0" />
-                <span>{line}</span>
-              </li>
-            ))}
-          </ul>
+          <a href="#inside" className="mt-8 inline-flex items-center gap-2 min-h-11 px-4 rounded-xl border border-white/35 text-[15px] font-medium text-white hover:bg-white/10 transition-colors">
+            See what’s inside <ChevronDown className="w-4 h-4" strokeWidth={2} />
+          </a>
         </div>
 
-        <p className="text-[13px] text-white/55">© 2026 {siteName}</p>
+        <span aria-hidden="true" />
       </aside>
 
       {/* ============ RIGHT — sign-in form ============ */}
@@ -934,7 +932,6 @@ function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promis
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
           className="w-full max-w-md mx-auto"
         >
           <h1 className="text-[28px] font-semibold text-text-heading leading-tight mb-2">
@@ -1023,20 +1020,14 @@ function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promis
                 />
             </Field>
 
-            <button
+            <StatusButton
               type="submit"
-              disabled={authLoading}
-              className="w-full bg-primary text-white py-3.5 rounded-xl font-medium text-[15px] hover:brightness-110 transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50 mt-2"
-            >
-              {authLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <>
-                  {isRegistering ? "Create account" : "Sign in"}
-                  <ChevronRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
+              busy={authLoading}
+              label={isRegistering ? "Create account" : "Sign in"}
+              busyLabel={isRegistering ? "Creating account…" : "Signing in…"}
+              doneLabel={isRegistering ? "Account created" : "Signed in"}
+              className="w-full bg-primary text-white py-3.5 rounded-xl font-medium text-[15px] hover:brightness-110 transition-all active:scale-[0.99]"
+            />
           </form>
 
           {/* Toggle register / sign-in */}
@@ -1044,7 +1035,7 @@ function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promis
             <button
               type="button"
               onClick={() => setIsRegistering(!isRegistering)}
-              className="text-sm text-text-body hover:text-text-heading transition-colors"
+              className="min-h-11 px-3 text-sm text-text-body hover:text-text-heading transition-colors"
             >
               {isRegistering ? (
                 <>Already have an account? <span className="text-text-heading font-medium underline underline-offset-4 decoration-accent decoration-2">Sign in</span></>
@@ -1055,16 +1046,26 @@ function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promis
           </div>
 
           {/* Footer */}
-          <p className="mt-12 text-xs text-text-body/55 leading-relaxed text-center">
-            By continuing you agree to our{" "}
-            <a href="#" className="text-text-heading underline underline-offset-2">Terms</a> and{" "}
-            <a href="#" className="text-text-heading underline underline-offset-2">Privacy Policy</a>. Identity
-            verification is required for full member access.
+          <p className="mt-10 text-[13px] text-text-body leading-relaxed text-center">
+            {LEGAL_READY ? "By continuing you agree to our" : "Read our draft"}{" "}
+            <Link to="/terms" className="text-text-heading underline underline-offset-2">Terms</Link> and{" "}
+            <Link to="/privacy" className="text-text-heading underline underline-offset-2">Privacy Policy</Link>. We
+            review new accounts before they open.
           </p>
         </motion.div>
       </section>
     </div>
+    <FeaturePanels siteName={siteName} />
+    <SiteFooter siteName={siteName} siteTagline={siteTagline} />
+    </>
   );
+}
+
+/** Terms and Privacy Policy open for everyone; every other address opens the app. */
+function LegalOr({ theme, children }: { theme: any; children: ReactNode }) {
+  const { pathname } = useLocation();
+  if (!isLegalPath(pathname)) return <>{children}</>;
+  return <Legal siteName={theme?.siteName || "Tankonomics"} siteTagline={theme?.siteTagline} />;
 }
 
 /** Shown when the email already has an account through another sign-in method. */
@@ -1473,6 +1474,7 @@ export default function App() {
     }}>
         <Router>
           <div className="min-h-screen bg-bg-main text-text-body font-sans">
+          <LegalOr theme={theme}>
           {!user ? (
             <AuthPanel onSignIn={signIn} theme={theme} />
           ) : REQUIRE_APPROVAL_TO_VIEW && !isAdmin && profile?.status === "rejected" ? (
@@ -1522,6 +1524,7 @@ export default function App() {
               </div>
             </>
           )}
+          </LegalOr>
         </div>
       </Router>
       <DialogHost />

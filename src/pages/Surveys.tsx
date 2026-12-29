@@ -8,6 +8,7 @@
  * are shown. Surveys have no closing date yet, so every survey is Open.
  */
 
+import { LEAVE } from "../lib/motion";
 import { Handoff, SkeletonCards } from "../components/Effects";
 import { Field } from "../components/Field";
 import { premiumCompanies } from "../lib/publishing";
@@ -161,8 +162,8 @@ export default function Surveys() {
         <AnimatePresence>
           {isCreating && (
             <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsCreating(false)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
-              <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12 }} className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-lg relative z-10 overflow-hidden">
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={() => setIsCreating(false)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
+              <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12, transition: LEAVE }} className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-lg relative z-10 overflow-hidden">
                 <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
                   <div>
                     <h2 className="font-display text-xl text-text-heading">Create a survey</h2>

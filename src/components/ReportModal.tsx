@@ -4,6 +4,9 @@
  * Restyled. Same props, same Firestore write logic.
  */
 
+import { StatusButton } from "./Effects";
+import { toast } from "../lib/dialogs";
+import { LEAVE } from "../lib/motion";
 import { Field } from "./Field";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -43,6 +46,7 @@ export default function ReportModal({ item, type, path, onClose }: ReportModalPr
       setTimeout(onClose, 2000);
     } catch (err) {
       console.error("Report error:", err);
+      toast("Your report wasn't sent. Try again in a moment.", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -50,12 +54,12 @@ export default function ReportModal({ item, type, path, onClose }: ReportModalPr
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
       <motion.div
         initial={{ scale: 0.96, opacity: 0, y: 12 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.96, opacity: 0, y: 12 }}
-        className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-md relative z-10 overflow-hidden"
+        exit={{ scale: 0.96, opacity: 0, y: 12, transition: LEAVE }}
+        className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-md relative z-10 overflow-hidden"
       >
         <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
           <div>
@@ -104,14 +108,16 @@ export default function ReportModal({ item, type, path, onClose }: ReportModalPr
                 >
                   Cancel
                 </button>
-                <button
+                <StatusButton
+                  icon={Flag}
+                  busy={isSubmitting}
+                  disabled={!reason.trim()}
+                  label="Submit report"
+                  busyLabel="Sending…"
+                  doneLabel="Sent"
                   onClick={handleReport}
-                  disabled={!reason.trim() || isSubmitting}
-                  className="flex-1 inline-flex items-center justify-center gap-2 bg-rust text-white py-2.5 rounded-xl text-[14px] font-medium hover:brightness-110 disabled:opacity-50 transition-all"
-                >
-                  {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Flag className="w-4 h-4" strokeWidth={1.75} />}
-                  Submit report
-                </button>
+                  className="flex-1 bg-rust text-white py-2.5 rounded-xl text-[14px] font-medium hover:brightness-110 transition-all"
+                />
               </div>
             </div>
           )}

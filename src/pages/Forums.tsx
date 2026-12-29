@@ -7,6 +7,7 @@
  *   - Owned-company posting context, multi-category selector
  */
 
+import { LEAVE } from "../lib/motion";
 import { Handoff, SkeletonCards } from "../components/Effects";
 import { Field } from "../components/Field";
 import { toast } from "../lib/dialogs";
@@ -155,7 +156,7 @@ export default function Forums() {
                 <motion.div
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
+                  exit={{ height: 0, opacity: 0, transition: LEAVE }}
                   className="bg-bg-card border border-border-main rounded-2xl overflow-hidden"
                 >
                   <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">

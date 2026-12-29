@@ -24,7 +24,8 @@
  *     the surface, not the engine.
  */
 
-import { ProgressRing } from "../components/Effects";
+import { LEAVE } from "../lib/motion";
+import { MorphText, ProgressRing, StatusButton } from "../components/Effects";
 import { Field, TextField } from "../components/Field";
 import { normaliseLinkedinProfileUrl } from "../lib/linkedinUrl";
 import { SafeImage } from "../components/SafeImage";
@@ -144,8 +145,7 @@ function EditSection({
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ height: 0, opacity: 0, transition: LEAVE }}
             className="overflow-hidden"
           >
             <div className="pb-6 space-y-4">{children}</div>
@@ -551,7 +551,7 @@ export default function Profile() {
   });
 
   const [saving, setSaving] = useState(false);
-  const [showToast, setShowToast] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [permissionError, setPermissionError] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [photoUploaded, setPhotoUploaded] = useState(0);
@@ -719,14 +719,16 @@ export default function Profile() {
       if ((currentUserProfile?.companyId || "") !== allowedProfileUpdate.companyId) Object.assign(allowedProfileUpdate, CLEAR_CONFIRMATION());
       const ref = doc(db, "users", user.uid);
       await setDoc(ref, allowedProfileUpdate, { merge: true });
+      // Let the button say so before the form closes.
+      setSaved(true);
+      await new Promise((r) => setTimeout(r, 900));
       setEditing(false);
-      setShowToast(true);
-      setTimeout(() => setShowToast(false), 3000);
     } catch (err: any) {
       console.error("Error saving profile:", err);
       toast(`Profile save failed: ${err?.message || "Unknown error"}`);
     } finally {
       setSaving(false);
+      setSaved(false);
     }
   };
 
@@ -955,20 +957,6 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-bg-main pb-24">
-      <AnimatePresence>
-        {showToast && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            className="fixed top-6 left-1/2 -translate-x-1/2 z-[100] bg-text-heading text-bg-card px-5 py-3 rounded-xl shadow-raised flex items-center gap-2"
-          >
-            <Check className="w-4 h-4" strokeWidth={2.5} />
-            <span className="text-[14px] font-medium">Profile updated</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Hidden file input for the photo picker */}
       {isOwner && (
         <input ref={photoInputRef} type="file" accept="image/*" onChange={handlePhotoPick} className="hidden" />
@@ -1086,23 +1074,7 @@ export default function Profile() {
                       Edit profile
                     </button>
                   ) : (
-                    <button
-                      onClick={handleSave}
-                      disabled={saving}
-                      className="inline-flex items-center justify-center gap-2 bg-text-heading text-bg-card px-5 py-3 rounded-xl text-[14px] font-medium hover:brightness-110 transition-all disabled:opacity-60"
-                    >
-                      {saving ? (
-                        <>
-                          <div className="w-4 h-4 border-2 border-bg-card border-t-transparent rounded-full animate-spin" />
-                          Saving…
-                        </>
-                      ) : (
-                        <>
-                          <Check className="w-4 h-4" strokeWidth={2.5} />
-                          Save changes
-                        </>
-                      )}
-                    </button>
+                    <StatusButton icon={Check} busy={saving} done={saved} label="Save changes" busyLabel="Saving…" doneLabel="Saved" onClick={handleSave} className="bg-text-heading text-bg-card px-5 py-3 rounded-xl text-[14px] font-medium hover:brightness-110 transition-all" />
                   )}
                 </>
               ) : (
@@ -1133,7 +1105,7 @@ export default function Profile() {
                         isFollowing ? "bg-bg-main border border-border-main text-text-heading" : "bg-bg-card border border-border-main text-text-body hover:border-text-heading"
                       }`}
                     >
-                      {isFollowing ? "Following" : "Follow"}
+                      <MorphText text={isFollowing ? "Following" : "Follow"} />
                     </button>
                     <button
                       onClick={handleLike}
@@ -1320,23 +1292,7 @@ export default function Profile() {
                   <button onClick={() => setEditing(false)} className="text-[13px] text-text-body hover:text-text-heading">
                     Discard changes
                   </button>
-                  <button
-                    onClick={handleSave}
-                    disabled={saving}
-                    className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-5 py-2.5 rounded-xl text-[14px] font-medium hover:brightness-110 disabled:opacity-60"
-                  >
-                    {saving ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-bg-card border-t-transparent rounded-full animate-spin" />
-                        Saving…
-                      </>
-                    ) : (
-                      <>
-                        <Check className="w-4 h-4" strokeWidth={2.5} />
-                        Save profile
-                      </>
-                    )}
-                  </button>
+                  <StatusButton icon={Check} busy={saving} done={saved} label="Save profile" busyLabel="Saving…" doneLabel="Saved" onClick={handleSave} className="bg-text-heading text-bg-card px-5 py-2.5 rounded-xl text-[14px] font-medium hover:brightness-110" />
                 </div>
               </div>
             ) : (
@@ -1505,8 +1461,8 @@ export default function Profile() {
                   </h3>
                   <p className="text-[13px] text-text-body leading-relaxed mb-4">
                     {hasResume
-                      ? `Your record is indexed under ${ownerResume?.categoryName || "your sector"}${ownerResume?.subCategoryName ? ` · ${ownerResume.subCategoryName}` : ""}. Keep it current to surface in recruiter searches.`
-                      : "A structured technical record makes you searchable to verified employers across the global tank & terminal network."}
+                      ? `Your record is indexed under ${ownerResume?.categoryName || "your sector"}${ownerResume?.subCategoryName ? ` · ${ownerResume.subCategoryName}` : ""}. Keep it current so that our job suggestions fit.`
+                      : "Add your career record to apply for jobs here. Our team also uses it to suggest jobs that may suit you."}
                   </p>
                   <Link
                     to="/create-resume"

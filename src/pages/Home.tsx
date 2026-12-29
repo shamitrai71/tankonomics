@@ -19,7 +19,8 @@
  * Items carry type "post" or "news"; both take reactions, comments and shares.
  */
 
-import { Handoff, HoldButton, LikeHeart, ProgressButton, SkeletonCards } from "../components/Effects";
+import { LEAVE } from "../lib/motion";
+import { Handoff, HoldButton, LikeHeart, ProgressButton, RollingNumber, SkeletonCards } from "../components/Effects";
 import { saveReaction, useMyReactions, withReaction, type Reaction } from "../lib/reactions";
 import { PageHeader, Segmented } from "../components/PageHeader";
 import { SafeImage } from "../components/SafeImage";
@@ -126,8 +127,8 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
-      <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-lg relative z-10 overflow-hidden flex flex-col max-h-[80vh]">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
+      <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20, transition: LEAVE }} className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-lg relative z-10 overflow-hidden flex flex-col max-h-[80vh]">
         <div className="px-5 py-4 border-b border-border-main flex items-center justify-between sticky top-0 bg-bg-card z-20">
           <div>
             <p className="eyebrow tabular text-text-body/55">Thread</p>
@@ -209,7 +210,7 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
         <div className="p-4 border-t border-border-main bg-bg-main">
           <AnimatePresence>
             {quotingComment && (
-              <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} className="mb-3 p-3 bg-bg-card border border-border-main rounded-xl flex items-start gap-3 relative">
+              <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6, transition: LEAVE }} className="mb-3 p-3 bg-bg-card border border-border-main rounded-xl flex items-start gap-3 relative">
                 <div className="absolute top-0 left-0 w-1 h-full bg-accent rounded-l-xl" />
                 <Quote className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={1.75} />
                 <div className="flex-1 overflow-hidden">
@@ -314,8 +315,8 @@ function RepostModal({ post, onClose }: { post: any; onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
-      <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-md relative z-10 overflow-hidden">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
+      <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20, transition: LEAVE }} className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-md relative z-10 overflow-hidden">
         <div className="px-5 py-4 border-b border-border-main flex items-center justify-between">
           <div>
             <p className="eyebrow tabular text-text-body/55">Distribute</p>
@@ -444,14 +445,14 @@ function ReactionPicker({ post, mine, onReacted }: { post: any; mine: Reaction |
       >
         {chosen && chosen.type !== "like" ? <span className="w-5 text-center" aria-hidden="true">{chosen.emoji}</span> : <LikeHeart on={current === "like"} />}
         <span>{chosen?.done || "Like"}</span>
-        {total > 0 && <span className="tabular">{total}</span>}
+        {total > 0 && <RollingNumber value={total} />}
       </button>
       <AnimatePresence>
         {showPicker && (
           <motion.div
             initial={{ opacity: 0, y: 8, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
+            exit={{ opacity: 0, y: 8, scale: 0.96, transition: LEAVE }}
             className="absolute left-0 bottom-full bg-bg-card border border-border-main rounded-full px-1.5 shadow-raised flex items-center z-20"
           >
             {REACTIONS.map((r) => (
@@ -1002,7 +1003,7 @@ export default function Home() {
                             <motion.div
                               initial={{ opacity: 0, scale: 0.96, y: 6 }}
                               animate={{ opacity: 1, scale: 1, y: 0 }}
-                              exit={{ opacity: 0, scale: 0.96, y: 6 }}
+                              exit={{ opacity: 0, scale: 0.96, y: 6, transition: LEAVE }}
                               className="absolute right-0 mt-2 w-44 bg-bg-card border border-border-main rounded-xl shadow-raised z-30 overflow-hidden"
                             >
                               <button

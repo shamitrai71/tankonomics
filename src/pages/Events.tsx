@@ -3,7 +3,8 @@
  * every screen size; the calendar has its own day picker, so it hides them.
  */
 
-import { Handoff, SkeletonCards } from "../components/Effects";
+import { LEAVE } from "../lib/motion";
+import { Handoff, RollingNumber, SkeletonCards } from "../components/Effects";
 import { premiumCompanies } from "../lib/publishing";
 import { PageHeader, PageSearch, Segmented } from "../components/PageHeader";
 import { useCollection, createDocument, removeDocument } from "../hooks/useFirestore";
@@ -213,7 +214,7 @@ export default function Events() {
                 <motion.div
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
+                  exit={{ height: 0, opacity: 0, transition: LEAVE }}
                   className="bg-bg-card border border-border-main rounded-2xl overflow-hidden"
                 >
                   <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
@@ -361,7 +362,7 @@ export default function Events() {
                         {f.id === "saved" && <Bell className="w-4 h-4" strokeWidth={1.75} />}
                         {f.id === "range" && <CalendarDays className="w-4 h-4" strokeWidth={1.75} />}
                         {f.label}
-                        {n !== undefined && <span className="chip-count">{n}</span>}
+                        {n !== undefined && <span className="chip-count"><RollingNumber value={n} /></span>}
                       </button>
                     );
                   })}

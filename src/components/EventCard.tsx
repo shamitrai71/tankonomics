@@ -1,4 +1,5 @@
 /** One event in the Events list and under the calendar. */
+import { IconSwap } from "./Effects";
 import { Bell, BellOff, CalendarDays, CheckCircle2, Clock, MapPin, Users } from "lucide-react";
 import { format } from "date-fns";
 import { cloudinaryUrl } from "../lib/cloudinary";
@@ -84,7 +85,7 @@ export function EventCard({ event, attending, attendees, reminded, onOpen, onRem
         aria-label={`${reminded ? "Remove reminder" : "Set reminder"}: ${event.title}`}
         aria-pressed={reminded}
       >
-        {reminded ? <Bell className="w-4 h-4" strokeWidth={1.75} /> : <BellOff className="w-4 h-4" strokeWidth={1.75} />}
+        <IconSwap on={reminded} a={BellOff} b={Bell} />
       </button>
     </article>
   );

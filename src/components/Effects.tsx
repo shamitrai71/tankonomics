@@ -10,12 +10,18 @@
  *   LikeHeart       fills like a glass when you like something
  *   TiltSlider      value bubble that leans as you drag
  *   Switch          on/off switch whose knob stretches as it slides
+ *   MorphText       a label whose shared letters slide when it changes
+ *   StatusButton    Save, Saving…, Saved, with a ring that becomes a tick
+ *   IconSwap        two icons that blur into each other
+ *   RollingNumber   only the digits that change roll
  *
  * Styles: "Movement" in index.css.
  */
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Check, type LucideIcon } from "lucide-react";
 import { confirmDialog } from "../lib/dialogs";
+import { LEAVE } from "../lib/motion";
 
 /* ── Loading into content ─────────────────────────────────────── */
 
@@ -233,5 +239,94 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
       onClick={() => { setMoved(true); onChange(!checked); }} className={`switch ${moved ? "has-moved" : ""}`}>
       <span className="switch-track"><span className="switch-knob" /></span>
     </button>
+  );
+}
+
+/* ── Text morph ───────────────────────────────────────────────── */
+
+/**
+ * A short label that changes: letters both words share slide to their new
+ * place, the rest fade. "Follow" becomes "Following".
+ */
+export function MorphText({ text }: { text: string }) {
+  const seen: Record<string, number> = {};
+  const letters = [...text].map((c) => {
+    const k = c.toLowerCase();
+    seen[k] = (seen[k] || 0) + 1;
+    return { c, key: `${k}${seen[k]}` };
+  });
+  return (
+    <span className="relative inline-flex">
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true" className="inline-flex whitespace-pre">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {letters.map((l) => (
+            <motion.span key={l.key} layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }}>{l.c}</motion.span>
+          ))}
+        </AnimatePresence>
+      </span>
+    </span>
+  );
+}
+
+/* ── Ring to tick ─────────────────────────────────────────────── */
+
+/** Turns while busy, then closes, fills and draws its own tick. */
+export function RingCheck({ done, className = "w-4 h-4" }: { done: boolean; className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" className={`ring-check shrink-0 ${done ? "is-done" : ""} ${className}`} aria-hidden="true">
+      <circle className="ring-fill" cx="10" cy="10" r="9" fill="currentColor" />
+      <circle className="ring-line" cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" pathLength="100" />
+      <path className="ring-tick" d="M6 10.4l2.7 2.7L14.2 7.4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" pathLength="100" />
+    </svg>
+  );
+}
+
+/** A button that says what it is doing: "Save", "Saving…", "Saved". */
+export function StatusButton({ busy, done, label, busyLabel, doneLabel, icon: Icon, disabled, type = "button", onClick, className = "" }: {
+  busy: boolean; done?: boolean; label: string; busyLabel: string; doneLabel: string;
+  icon?: LucideIcon; disabled?: boolean; type?: "button" | "submit"; onClick?: () => void; className?: string;
+}) {
+  const active = busy || !!done;
+  return (
+    <button type={type} onClick={onClick} disabled={disabled || active} aria-busy={busy && !done}
+      className={`inline-flex items-center justify-center gap-2 ${active ? "" : "disabled:opacity-50"} ${className}`}>
+      {active ? <RingCheck done={!!done} /> : Icon && <Icon className="w-4 h-4" strokeWidth={2} />}
+      <span aria-live="polite"><MorphText text={done ? doneLabel : busy ? busyLabel : label} /></span>
+    </button>
+  );
+}
+
+/* ── Icon swap ────────────────────────────────────────────────── */
+
+/** Two icons in one place that blur into each other. */
+export function IconSwap({ on, a: A, b: B, className = "w-4 h-4" }: { on: boolean; a: LucideIcon; b: LucideIcon; className?: string }) {
+  return (
+    <span className={`icon-swap ${on ? "is-on" : ""} ${className}`} aria-hidden="true">
+      <A className="w-full h-full" strokeWidth={1.75} />
+      <B className="w-full h-full" strokeWidth={1.75} />
+    </span>
+  );
+}
+
+/* ── Rolling number ───────────────────────────────────────────── */
+
+/** Only the digits that change roll. */
+export function RollingNumber({ value }: { value: number }) {
+  const text = String(value);
+  return (
+    <span className="tabular">
+      <span className="sr-only">{text}</span>
+      <span className="roll" aria-hidden="true">
+        {[...text].map((d, i) => (/\d/.test(d) ? (
+          // Counted from the right, so the units stay the units at 9 to 10.
+          <span key={text.length - i} className="roll-digit">
+            <span style={{ transform: `translateY(-${Number(d) * 10}%)` }}>
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <span key={n}>{n}</span>)}
+            </span>
+          </span>
+        ) : <span key={`s${i}`}>{d}</span>))}
+      </span>
+    </span>
   );
 }

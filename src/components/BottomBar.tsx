@@ -4,6 +4,7 @@
  * the on-screen keyboard needs the space. --bottom-h in index.css holds its
  * height, so fixed bars and full-height pages can stay clear of it.
  */
+import { LEAVE } from "../lib/motion";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -87,7 +88,7 @@ export function BottomBar() {
       <AnimatePresence>
         {sheet && (
           <>
-            <motion.div key="shade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[75] bg-black/45" onClick={() => setSheet(false)} />
+            <motion.div key="shade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} className="fixed inset-0 z-[75] bg-black/45" onClick={() => setSheet(false)} />
             <motion.div
               key="sheet"
               role="dialog"
@@ -95,7 +96,7 @@ export function BottomBar() {
               aria-label="Menu"
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
-              exit={{ y: "100%" }}
+              exit={{ y: "100%", transition: LEAVE }}
               transition={{ type: "spring", stiffness: 380, damping: 38 }}
               className="fixed inset-x-0 bottom-0 z-[76] bg-bg-card rounded-t-2xl shadow-raised max-h-[85dvh] overflow-y-auto"
             >
@@ -127,6 +128,10 @@ export function BottomBar() {
                   <LogOut className="w-5 h-5 text-text-body" strokeWidth={1.75} />
                   Sign out
                 </button>
+                <p className="flex gap-6 px-3 border-t border-border-main text-[14px]">
+                  <Link to="/terms" className="inline-flex items-center min-h-11 text-text-body">Terms</Link>
+                  <Link to="/privacy" className="inline-flex items-center min-h-11 text-text-body">Privacy Policy</Link>
+                </p>
               </div>
             </motion.div>
           </>

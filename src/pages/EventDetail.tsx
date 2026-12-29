@@ -7,6 +7,7 @@
  * attendance/reminder logic as the Events page.
  */
 
+import { IconSwap } from "../components/Effects";
 import { useState, useEffect } from "react";
 import { cloudinaryUrl } from "../lib/cloudinary";
 import { useParams, useNavigate, Link } from "react-router-dom";
@@ -312,7 +313,7 @@ export default function EventDetail() {
                 : "bg-bg-main border border-border-main text-text-heading hover:border-text-heading"
             }`}
           >
-            {isReminded ? <Bell className="w-4 h-4" strokeWidth={1.75} /> : <BellOff className="w-4 h-4" strokeWidth={1.75} />}
+            <IconSwap on={!!isReminded} a={BellOff} b={Bell} />
             {isReminded ? "Reminded" : "Remind me"}
           </button>
 

@@ -7,6 +7,7 @@
  * a company to join or create; the card says so in one line.
  */
 
+import { LEAVE } from "../lib/motion";
 import { Handoff, SkeletonCards, Switch } from "../components/Effects";
 import { Field } from "../components/Field";
 import { PageHeader, PageSearch, Segmented } from "../components/PageHeader";
@@ -238,12 +239,12 @@ export default function Groups() {
       <AnimatePresence>
         {showCreateModal && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowCreateModal(false)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={() => setShowCreateModal(false)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-xl relative z-10 overflow-hidden max-h-[90vh] flex flex-col"
+              exit={{ opacity: 0, scale: 0.96, y: 12, transition: LEAVE }}
+              className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-xl relative z-10 overflow-hidden max-h-[90vh] flex flex-col"
             >
               <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between shrink-0">
                 <div>

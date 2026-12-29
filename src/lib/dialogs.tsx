@@ -99,7 +99,7 @@ export function DialogHost() {
       <div className="fixed bottom-[calc(var(--bottom-h)+16px)] left-1/2 -translate-x-1/2 z-[300] flex flex-col items-center gap-2 w-[min(92vw,460px)] pointer-events-none" aria-live="polite" role="status">
         {toasts.map((t) => (
           <div key={t.id}
-            className={`pointer-events-auto w-full rounded-lg border px-4 py-3 text-[14px] shadow-lg bg-bg-card flex items-start gap-3 ${
+            className={`pop-in-box pointer-events-auto w-full rounded-lg border px-4 py-3 text-[14px] shadow-lg bg-bg-card flex items-start gap-3 ${
               t.kind === "error" ? "border-rust/40 text-text-heading" : t.kind === "success" ? "border-accent/40 text-text-heading" : "border-border-main text-text-heading"}`}>
             <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${t.kind === "error" ? "bg-rust" : t.kind === "success" ? "bg-accent" : "bg-primary"}`} aria-hidden="true" />
             <span className="flex-1 whitespace-pre-line">{t.text}</span>
@@ -109,10 +109,10 @@ export function DialogHost() {
       </div>
       {a && (
         <div className="fixed inset-0 z-[310] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-ink/50" onClick={() => close(a, a.kind === "prompt" ? null : false)} />
+          <div className="fade-in absolute inset-0 bg-ink/50" onClick={() => close(a, a.kind === "prompt" ? null : false)} />
           <form role="dialog" aria-modal="true" aria-labelledby="dlg-text"
             onSubmit={(e) => { e.preventDefault(); close(a, a.kind === "prompt" ? val : true); }}
-            className="relative bg-bg-card border border-border-main rounded-xl shadow-raised w-full max-w-md p-5">
+            className="pop-in-box relative bg-bg-card border border-border-main rounded-xl shadow-raised w-full max-w-md p-5">
             <p id="dlg-text" className="text-[15px] text-text-heading whitespace-pre-line leading-relaxed">{a.text}</p>
             {a.kind === "prompt" && (
               <input ref={inRef} value={val} onChange={(e) => setVal(e.target.value)}

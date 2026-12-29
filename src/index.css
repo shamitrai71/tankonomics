@@ -17,6 +17,19 @@
   --tracking-tightest: -0.02em;
   --tracking-display: -0.01em;
 
+  /* Letter spacing follows size (UI list): the bigger the text, the tighter.
+     Apple's own numbers go positive below 40px because its font is drawn
+     tight; Inter is drawn loose, so it needs a little less at every size. */
+  --text-lg--letter-spacing: -0.012em;
+  --text-xl--letter-spacing: -0.015em;
+  --text-2xl--letter-spacing: -0.019em;
+  --text-3xl--letter-spacing: -0.021em;
+  --text-4xl--letter-spacing: -0.022em;
+
+  /* Speed (src/lib/motion.ts has the same numbers) */
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --default-transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+
   --color-primary: var(--primary-brand);
   --color-secondary: var(--secondary-brand);
   --color-accent: var(--accent-brand);
@@ -133,7 +146,7 @@
     max-width: calc((100% - 30px) / .8); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
     font-size: 15px; line-height: 20px; color: var(--text-body);
     transform-origin: left top; transform: translateY(7px) scale(.8);
-    transition: transform .18s cubic-bezier(.22, 1, .36, 1), color .15s ease;
+    transition: transform .18s var(--ease-snap), color .15s ease;
   }
   .field-box:has(:is(input, textarea):placeholder-shown:not(:focus, :autofill, [type="date"], [type="time"])) .field-label {
     max-width: calc(100% - 30px); transform: translateY(18px) scale(1);
@@ -264,6 +277,31 @@
   @keyframes squash-on { 0% { left: 3px; width: 24px; } 45% { left: 6px; width: 40px; } 100% { left: 25px; width: 24px; } }
   @keyframes squash-off { 0% { left: 25px; width: 24px; } 45% { left: 6px; width: 40px; } 100% { left: 3px; width: 24px; } }
 
+  /* Pop-ups: shade first, then the panel, then what is in it (+40 ms) */
+  .dialog-panel > * { animation: rise-in .22s var(--ease-snap) 40ms backwards; }
+  .pop-in-box { animation: menu-grow .22s var(--ease-snap); }
+  .fade-in { animation: fade-in .22s var(--ease-snap); }
+  @keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes fade-in { from { opacity: 0; } }
+
+  .ring-check .ring-fill { opacity: 0; transform: scale(.6); transform-origin: center; }
+  .ring-check .ring-line { stroke-dasharray: 65 100; transform-origin: center; animation: ring-turn .8s linear infinite; }
+  .ring-check .ring-tick { stroke: var(--ring-tick, var(--primary-brand)); stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .ring-check.is-done .ring-line { animation: none; stroke-dasharray: 100 0; transition: stroke-dasharray .2s var(--ease-snap); }
+  .ring-check.is-done .ring-fill { opacity: 1; transform: none; transition: opacity .12s .14s, transform .22s var(--ease-snap) .14s; }
+  .ring-check.is-done .ring-tick { stroke-dashoffset: 0; transition: stroke-dashoffset .22s var(--ease-snap) .28s; }
+  @keyframes ring-turn { to { transform: rotate(360deg); } }
+
+  .icon-swap { position: relative; display: inline-block; flex-shrink: 0; }
+  .icon-swap > svg { position: absolute; inset: 0; transition: opacity .22s var(--ease-snap), filter .22s var(--ease-snap), transform .22s var(--ease-snap); }
+  .icon-swap > svg:last-child, .icon-swap.is-on > svg:first-child { opacity: 0; filter: blur(4px); transform: scale(.6); }
+  .icon-swap.is-on > svg:last-child { opacity: 1; filter: none; transform: none; }
+
+  .roll { display: inline-flex; line-height: 1.2; vertical-align: bottom; }
+  .roll-digit { display: inline-block; height: 1.2em; overflow: hidden; }
+  .roll-digit > span { display: block; transition: transform .35s var(--ease-snap); }
+  .roll-digit > span > span { display: block; height: 1.2em; }
+
   /* ── Glow borders ───────────────────────────────────────────────
      glow-pulse  featured event      soft breathing teal halo
      glow-comet  claim widget        one bright arc circles the border
@@ -336,7 +374,6 @@
   .font-display {
     font-family: var(--font-display);
     font-weight: 600;
-    letter-spacing: -0.01em;
   }
 
   .font-mono { font-family: var(--font-mono); }
@@ -355,14 +392,14 @@
   /* ── Page title and its + button (components/PageHeader.tsx) ────
      The title is stored in normal case and shown in capitals. On a pointer
      device the + unrolls its label on hover or keyboard focus. */
-  .page-title { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; color: var(--text-heading); }
+  .page-title { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -.015em; color: var(--text-heading); }
   .title-pill { display: inline-flex; align-items: center; height: 44px; padding-inline: 18px; border-radius: 999px; flex-shrink: 0; white-space: nowrap;
     background: color-mix(in srgb, var(--accent-brand) 14%, white); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-brand) 26%, white); }
   .title-pill.has-add { padding-right: 0; gap: 12px; }
   .title-pill .add-btn { transition: background-color .15s ease; }
   .title-pill .add-btn:hover { background-color: color-mix(in srgb, var(--primary-brand) 86%, white); }
   .add-btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; min-width: 44px; padding-inline: 12px; border-radius: 999px; white-space: nowrap; font-size: 14px; font-weight: 600; }
-  .add-btn-label { display: grid; grid-template-columns: 0fr; opacity: 0; transition: grid-template-columns .28s cubic-bezier(.22,1,.36,1), opacity .2s ease; }
+  .add-btn-label { display: grid; grid-template-columns: 0fr; opacity: 0; transition: grid-template-columns .28s var(--ease-snap), opacity .2s ease; }
   .add-btn-label > span { overflow: hidden; min-width: 0; }
   @media (min-width: 1024px) {
     .page-title { font-size: 20px; }
@@ -375,12 +412,12 @@
   }
 
   /* Menus grow from the button that opened them */
-  .menu-from-right { animation: menu-grow .18s cubic-bezier(.22,1,.36,1); }
+  .menu-from-right { animation: menu-grow .22s var(--ease-snap); }
   .menu-from-right { transform-origin: calc(100% - 22px) top; }
   @keyframes menu-grow { from { opacity: 0; transform: scale(.92); } }
 
   /* Header search: the box unrolls over the links while in use */
-  .search-box { width: 100%; transition: width .28s cubic-bezier(.22,1,.36,1), box-shadow .2s ease; }
+  .search-box { width: 100%; transition: width .28s var(--ease-snap), box-shadow .2s ease; }
   .search-box:focus-within { width: 420px; }
 
   /* Phone bottom bar: shadow points up, two layers */
@@ -436,9 +473,22 @@
 h1.font-display {
   font-size: clamp(1.5rem, 1.2rem + 1vw, 1.75rem) !important;
   line-height: 1.25 !important;
+  letter-spacing: -0.02em;
 }
 h2.font-display, h3.font-display { line-height: 1.3; }
 
 /* Headings inside navy panels take the panel's white text, not the page
    heading colour. */
 .bg-primary.text-white :is(h1, h2, h3, h4, h5, h6) { color: #ffffff; }
+
+/* ---- Front page feature panels ---- */
+.front-panel { transition: flex-grow 320ms var(--ease-snap); }
+.front-panel-label { transition: opacity 140ms var(--ease-snap); }
+.front-panel-body { transition: opacity 140ms var(--ease-snap); }
+.front-panel[aria-expanded="true"] .front-panel-body { transition: opacity 220ms var(--ease-snap) 120ms; }
+.front-panel:focus-visible { outline: 3px solid var(--accent-brand); outline-offset: 3px; }
+.front-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 220ms var(--ease-snap); }
+.front-fold[data-open="true"] { grid-template-rows: 1fr; }
+@media (prefers-reduced-motion: reduce) {
+  .front-panel, .front-panel-label, .front-panel-body, .front-panel[aria-expanded="true"] .front-panel-body, .front-fold { transition: none; }
+}

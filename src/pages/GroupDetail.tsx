@@ -10,7 +10,9 @@
  *   - RequestCard, MemberCard subcomponents (restyled, same handlers)
  */
 
-import { Handoff, ProgressButton, SkeletonCards, Switch } from "../components/Effects";
+import ReportModal from "../components/ReportModal";
+import { LEAVE } from "../lib/motion";
+import { Handoff, ProgressButton, SkeletonCards, StatusButton, Switch } from "../components/Effects";
 import { Field } from "../components/Field";
 import { useState, useEffect, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
@@ -142,12 +144,10 @@ export default function GroupDetail() {
     isPrivate: false,
   });
   const [savingSettings, setSavingSettings] = useState(false);
+  const [settingsSaved, setSettingsSaved] = useState(false);
 
   // Reporting state
-  const [reportModalOpen, setReportModalOpen] = useState(false);
-  const [reportPostId, setReportPostId] = useState<string | null>(null);
-  const [reportReason, setReportReason] = useState("");
-  const [submittingReport, setSubmittingReport] = useState(false);
+  const [reporting, setReporting] = useState<any>(null);
 
   // Sharing state
   const [shareModalOpen, setShareModalOpen] = useState(false);
@@ -320,36 +320,16 @@ export default function GroupDetail() {
         ...settingsForm,
         updatedAt: serverTimestamp(),
       });
+      // Let the button say so before the form closes.
+      setSettingsSaved(true);
+      await new Promise((r) => setTimeout(r, 900));
       setActiveTab("feed");
     } catch (err) {
       console.error("Error saving settings:", err);
+      toast("Your settings weren't saved. Try again in a moment.", "error");
     } finally {
       setSavingSettings(false);
-    }
-  };
-
-  const handleReport = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user || !reportPostId || !reportReason.trim()) return;
-    setSubmittingReport(true);
-    try {
-      await addDoc(collection(db, "reports"), {
-        targetId: reportPostId,
-        targetType: "post",
-        targetPath: `groups/${groupId}/posts/${reportPostId}`,
-        reporterName: profile?.displayName || user.displayName || "",
-        reason: reportReason,
-        reporterUid: user.uid,
-        status: "pending",
-        createdAt: serverTimestamp(),
-      });
-      setReportModalOpen(false);
-      setReportPostId(null);
-      setReportReason("");
-    } catch (err) {
-      console.error("Error submitting report:", err);
-    } finally {
-      setSubmittingReport(false);
+      setSettingsSaved(false);
     }
   };
 
@@ -576,7 +556,7 @@ export default function GroupDetail() {
         {/* TAB CONTENT */}
         <AnimatePresence mode="wait">
           {activeTab === "feed" && (
-            <motion.div key="feed" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8">
+            <motion.div key="feed" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: LEAVE }} className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8">
               {/* Main feed column */}
               <div className="space-y-6">
                 {/* Composer */}
@@ -718,6 +698,7 @@ export default function GroupDetail() {
                       groupId={groupId!}
                       isAdmin={isAdmin}
                       onCommentsToggle={() => {}}
+                      onReport={() => setReporting(post)}
                     />
                   ))
                 )}
@@ -781,7 +762,7 @@ export default function GroupDetail() {
           )}
 
           {activeTab === "members" && (
-            <motion.div key="members" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="space-y-8">
+            <motion.div key="members" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: LEAVE }} className="space-y-8">
               {/* Pending requests (admin only) */}
               {isAdmin && pendingRequests.length > 0 && (
                 <section>
@@ -825,7 +806,7 @@ export default function GroupDetail() {
           )}
 
           {activeTab === "settings" && isAdmin && (
-            <motion.div key="settings" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="max-w-2xl">
+            <motion.div key="settings" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: LEAVE }} className="max-w-2xl">
               <div className="bg-bg-card border border-border-main rounded-2xl overflow-hidden">
                 <div className="px-6 py-5 border-b border-border-main">
                   <p className="eyebrow tabular text-accent">Group settings</p>
@@ -887,14 +868,7 @@ export default function GroupDetail() {
                     <button type="button" onClick={() => setActiveTab("feed")} className="px-4 py-2.5 text-[13px] text-text-body hover:text-text-heading">
                       Cancel
                     </button>
-                    <button
-                      type="submit"
-                      disabled={savingSettings}
-                      className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-5 py-2.5 rounded-xl text-[14px] font-medium hover:brightness-110 disabled:opacity-50 transition-all"
-                    >
-                      {savingSettings ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" strokeWidth={2.5} />}
-                      Save settings
-                    </button>
+                    <StatusButton type="submit" icon={Check} busy={savingSettings} done={settingsSaved} label="Save settings" busyLabel="Saving…" doneLabel="Saved" className="bg-text-heading text-bg-card px-5 py-2.5 rounded-xl text-[14px] font-medium hover:brightness-110 transition-all" />
                   </div>
                 </form>
               </div>
@@ -903,52 +877,10 @@ export default function GroupDetail() {
         </AnimatePresence>
       </div>
 
-      {/* Report modal */}
+      {/* Report a post */}
       <AnimatePresence>
-        {reportModalOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setReportModalOpen(false)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-md relative z-10 overflow-hidden"
-            >
-              <form onSubmit={handleReport}>
-                <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
-                  <div>
-                    <p className="eyebrow tabular text-rust">Flag content</p>
-                    <h2 className="font-display text-2xl text-text-heading mt-1">Report this post</h2>
-                  </div>
-                  <button type="button" onClick={() => setReportModalOpen(false)} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-                <div className="p-6">
-                  <Field label="Reason">
-                    <textarea
-                      value={reportReason}
-                      onChange={(e) => setReportReason(e.target.value)}
-                      placeholder="Why are you reporting this post?" className="h-28"
-                    />
-                  </Field>
-                </div>
-                <div className="px-6 py-4 border-t border-border-main flex items-center justify-end gap-3">
-                  <button type="button" onClick={() => setReportModalOpen(false)} className="px-4 py-2.5 text-[13px] text-text-body hover:text-text-heading">
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={!reportReason.trim() || submittingReport}
-                    className="inline-flex items-center gap-2 bg-rust text-white px-5 py-2.5 rounded-xl text-[14px] font-medium hover:brightness-110 disabled:opacity-50 transition-all"
-                  >
-                    {submittingReport ? <Loader2 className="w-4 h-4 animate-spin" /> : <Flag className="w-4 h-4" strokeWidth={1.75} />}
-                    Submit report
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
+        {reporting && (
+          <ReportModal item={reporting} type="post" path={`groups/${groupId}/posts/${reporting.id}`} onClose={() => setReporting(null)} />
         )}
       </AnimatePresence>
 
@@ -956,12 +888,12 @@ export default function GroupDetail() {
       <AnimatePresence>
         {shareModalOpen && sharePost && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShareModalOpen(false)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={() => setShareModalOpen(false)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-md relative z-10 overflow-hidden"
+              exit={{ opacity: 0, scale: 0.96, y: 12, transition: LEAVE }}
+              className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-md relative z-10 overflow-hidden"
             >
               <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
                 <div>

@@ -8,6 +8,7 @@
  *   - handleApply POSTs to /api/job-apply + creates notification
  */
 
+import { LEAVE } from "../lib/motion";
 import { Handoff, ProgressButton, SkeletonCards } from "../components/Effects";
 import { Field } from "../components/Field";
 import { IconToggle, PageHeader, PageSearch } from "../components/PageHeader";
@@ -222,7 +223,7 @@ export default function Jobs() {
     if (!selectedJob) return;
     // Blueprint-required: an application attaches the candidate's structured resume.
     if (!myResume) {
-      toast("Please create your Blueprint (professional resume) before applying — employers review your structured profile, not a plain message.");
+      toast("Create your Blueprint first. You need one to apply.");
       return;
     }
     setApplyingJobId(selectedJob.id);
@@ -539,8 +540,7 @@ export default function Jobs() {
                         layout
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                        exit={{ opacity: 0, y: -6, transition: LEAVE }}
                         className="bg-bg-card border border-border-main rounded-2xl p-5 glow-hover flex flex-col group"
                       >
                         <div className="flex items-start gap-4 mb-4">
@@ -659,12 +659,12 @@ export default function Jobs() {
       <AnimatePresence>
         {showPostModal && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowPostModal(false)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={() => setShowPostModal(false)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-xl relative z-10 overflow-hidden max-h-[90vh] flex flex-col"
+              exit={{ opacity: 0, scale: 0.96, y: 12, transition: LEAVE }}
+              className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-xl relative z-10 overflow-hidden max-h-[90vh] flex flex-col"
             >
               <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between shrink-0">
                 <div>
@@ -933,12 +933,12 @@ export default function Jobs() {
       <AnimatePresence>
         {showDetailModal && selectedJob && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowDetailModal(false)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={() => setShowDetailModal(false)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-2xl relative z-10 overflow-hidden max-h-[88vh] flex flex-col"
+              exit={{ opacity: 0, scale: 0.96, y: 12, transition: LEAVE }}
+              className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-2xl relative z-10 overflow-hidden max-h-[88vh] flex flex-col"
             >
               <div className="p-6 border-b border-border-main flex items-start justify-between gap-4">
                 <div>
@@ -1035,12 +1035,12 @@ export default function Jobs() {
       <AnimatePresence>
         {showApplyModal && selectedJob && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowApplyModal(false)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={() => setShowApplyModal(false)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-md relative z-10 overflow-hidden"
+              exit={{ opacity: 0, scale: 0.96, y: 12, transition: LEAVE }}
+              className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-md relative z-10 overflow-hidden"
             >
               <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
                 <div>
@@ -1059,9 +1059,9 @@ export default function Jobs() {
                     <div className="px-4 py-3 bg-accent/5 border border-accent/20 rounded-xl flex items-start gap-3">
                       <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={2} />
                       <div>
-                        <p className="text-[13px] text-text-heading font-medium">Your Blueprint will be attached</p>
+                        <p className="text-[13px] text-text-heading font-medium">You’re applying with your Blueprint</p>
                         <p className="text-[12px] text-text-body/70 leading-relaxed mt-0.5">
-                          {myResume.fullName}{myResume.jobTitle ? ` · ${myResume.jobTitle}` : ""} — the employer reviews your full structured profile.
+                          {myResume.fullName}{myResume.jobTitle ? ` · ${myResume.jobTitle}` : ""} . The employer receives your name and your note. Only you and our team can read the full Blueprint.
                         </p>
                       </div>
                     </div>
@@ -1083,7 +1083,7 @@ export default function Jobs() {
                   <div className="px-4 py-5 bg-bg-main border border-border-main rounded-xl text-center">
                     <p className="text-[14px] text-text-heading font-medium mb-1">You need a Blueprint to apply</p>
                     <p className="text-[12px] text-text-body/70 leading-relaxed mb-3">
-                      Applications attach your structured professional profile. Build yours in a couple of minutes.
+                      It’s your career record on Tankonomics. You can come back and apply once it’s saved.
                     </p>
                     <button
                       onClick={() => { setShowApplyModal(false); navigate("/create-resume"); }}

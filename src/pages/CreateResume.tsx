@@ -289,7 +289,7 @@ export default function CreateResume() {
               {existingResumes.length > 0 ? "Refine your blueprint." : "Build your career blueprint."}
             </h1>
             <p className="text-text-body text-[15px] mt-3 max-w-2xl">
-              A structured technical record that makes you searchable by verified employers across the global tank &amp; terminal network. All fields support recruitment matching — the more complete, the better the match.
+              Your career record for job applications here. Our team also uses it to suggest jobs that may suit you. All fields support recruitment matching — the more complete, the better the match.
             </p>
           </div>
         </header>

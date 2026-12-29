@@ -6,7 +6,7 @@
  * /comments). Comment count increment logic preserved.
  */
 
-import { LikeHeart } from "../components/Effects";
+import { LikeHeart, RollingNumber } from "../components/Effects";
 import { toast } from "../lib/dialogs";
 import { saveReaction, useMyReactions, withReaction } from "../lib/reactions";
 import { useState, useEffect } from "react";
@@ -285,7 +285,7 @@ export default function PostDetail() {
                   >
                     <LikeHeart on={!!liked} />
                     {liked ? "Liked" : "Like"}
-                    {content.likesCount > 0 && <span className="tabular">{content.likesCount}</span>}
+                    {content.likesCount > 0 && <RollingNumber value={content.likesCount} />}
                   </button>
                 )}
                 <div className="inline-flex items-center gap-2 text-text-body/55">

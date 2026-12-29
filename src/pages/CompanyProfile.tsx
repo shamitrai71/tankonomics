@@ -15,7 +15,8 @@
  *     company-news composer + employee verification controls
  */
 
-import { LikeHeart } from "../components/Effects";
+import { LEAVE } from "../lib/motion";
+import { IconSwap, LikeHeart, MorphText } from "../components/Effects";
 import { Field } from "../components/Field";
 import { useState, useMemo } from "react";
 import { SafeImage } from "../components/SafeImage";
@@ -92,8 +93,8 @@ function ClaimModal({ company, onClose }: { company: any; onClose: () => void })
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-ink/70 backdrop-blur-sm" />
-      <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12 }} className="bg-bg-card border border-border-main rounded-2xl p-7 w-full max-w-lg relative z-10 shadow-raised">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={onClose} className="absolute inset-0 bg-ink/70 backdrop-blur-sm" />
+      <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12, transition: LEAVE }} className="dialog-panel bg-bg-card border border-border-main rounded-2xl p-7 w-full max-w-lg relative z-10 shadow-raised">
         <div className="flex justify-between items-start mb-6">
           <div className="w-12 h-12 bg-bg-main border border-border-main rounded-xl flex items-center justify-center text-text-heading">
             <ShieldCheck className="w-5 h-5" strokeWidth={1.75} />
@@ -410,8 +411,8 @@ export default function CompanyProfile() {
                     : "bg-text-heading text-bg-card hover:brightness-110"
                 }`}
               >
-                {isFollowing ? <Check className="w-4 h-4" strokeWidth={1.75} /> : <Plus className="w-4 h-4" strokeWidth={1.75} />}
-                {isFollowing ? "Following" : "Follow"}
+                <IconSwap on={!!isFollowing} a={Plus} b={Check} />
+                <MorphText text={isFollowing ? "Following" : "Follow"} />
               </button>
               <button
                 onClick={handleLike}
@@ -585,7 +586,7 @@ export default function CompanyProfile() {
             <AnimatePresence mode="wait">
               {/* About */}
               {activeTab === "about" && (
-                <motion.div key="about" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="space-y-8">
+                <motion.div key="about" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8, transition: LEAVE }} className="space-y-8">
                   <section>
                     <p className="eyebrow tabular text-text-body/55 mb-3">Organisational summary</p>
                     <h2 className="font-display text-3xl text-text-heading mb-5 leading-tight">About {company.name}</h2>
@@ -692,7 +693,7 @@ export default function CompanyProfile() {
 
               {/* Products */}
               {activeTab === "products" && (
-                <motion.div key="products" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <motion.div key="products" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8, transition: LEAVE }} className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {(company.products || []).map((product: any, i: number) => {
                     const productRecs = productRecommendations.filter((r: any) => r.productName === product.name);
                     const hasRecommended = productRecs.some((r: any) => r.userUid === user?.uid);
@@ -747,7 +748,7 @@ export default function CompanyProfile() {
 
               {/* Locations */}
               {activeTab === "locations" && (
-                <motion.div key="locations" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="space-y-4">
+                <motion.div key="locations" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8, transition: LEAVE }} className="space-y-4">
                   {TANKBAZAAR_OPERATOR_FILTER && (
                     <a
                       href={`https://tankbazaar.web.app/?operator=${encodeURIComponent(company.name || "")}`}
@@ -894,7 +895,7 @@ export default function CompanyProfile() {
 
               {/* Feed */}
               {activeTab === "feed" && (
-                <motion.div key="feed" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="space-y-6">
+                <motion.div key="feed" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8, transition: LEAVE }} className="space-y-6">
                   {isOwner && (
                     <div className="bg-bg-card border border-border-main rounded-2xl p-5">
                       <p className="eyebrow tabular text-text-body/55 mb-2 flex items-center gap-2">
@@ -975,7 +976,7 @@ export default function CompanyProfile() {
 
               {/* Team */}
               {activeTab === "team" && (
-                <motion.div key="team" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <motion.div key="team" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8, transition: LEAVE }} className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {employees.length === 0 ? (
                     <div className="col-span-full text-center py-16 bg-bg-card border border-dashed border-border-main rounded-2xl">
                       <Users className="w-10 h-10 text-text-body/25 mx-auto mb-4" strokeWidth={1.5} />
@@ -1231,8 +1232,8 @@ export default function CompanyProfile() {
 
         {selectedProductForEndorsers && (
           <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedProductForEndorsers(null)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
-            <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12 }} className="bg-bg-card border border-border-main rounded-2xl p-6 w-full max-w-md relative z-10 shadow-raised max-h-[80vh] overflow-hidden flex flex-col">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={() => setSelectedProductForEndorsers(null)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
+            <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12, transition: LEAVE }} className="dialog-panel bg-bg-card border border-border-main rounded-2xl p-6 w-full max-w-md relative z-10 shadow-raised max-h-[80vh] overflow-hidden flex flex-col">
               <div className="flex justify-between items-start mb-5">
                 <div>
                   <p className="eyebrow tabular text-text-body/55">Endorsements</p>

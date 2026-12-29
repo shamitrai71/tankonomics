@@ -9,7 +9,8 @@
  *   - ShareModal preserved
  */
 
-import { HoldButton, LikeHeart } from "./Effects";
+import { LEAVE } from "../lib/motion";
+import { HoldButton, LikeHeart, RollingNumber } from "./Effects";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -47,9 +48,10 @@ interface GroupPostCardProps {
   groupId: string;
   isAdmin: boolean;
   onCommentsToggle: () => void;
+  onReport: () => void;
 }
 
-export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle }: GroupPostCardProps) {
+export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle, onReport }: GroupPostCardProps) {
   const { user, profile } = useAuth();
   const [activeMenu, setActiveMenu] = useState(false);
   const [isLiking, setIsLiking] = useState(false);
@@ -165,10 +167,10 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
                 <motion.div
                   initial={{ opacity: 0, scale: 0.96, y: 6 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96, y: 6 }}
+                  exit={{ opacity: 0, scale: 0.96, y: 6, transition: LEAVE }}
                   className="absolute right-0 mt-2 w-44 bg-bg-card border border-border-main rounded-xl shadow-raised z-30 overflow-hidden"
                 >
-                  <button className="w-full flex items-center gap-2 px-4 py-2.5 text-[13px] text-text-body hover:bg-bg-main hover:text-rust transition-all">
+                  <button type="button" onClick={() => { setActiveMenu(false); onReport(); }} className="w-full flex items-center gap-2 min-h-11 px-4 text-[13px] text-text-body hover:bg-bg-main hover:text-rust transition-all">
                     <Flag className="w-3.5 h-3.5" strokeWidth={1.75} /> Report post
                   </button>
                   {(user?.uid === post.authorUid || isAdmin) && (
@@ -223,7 +225,7 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
               }`}
             >
               <LikeHeart on={!!isLiked} />
-              <span className="eyebrow tabular">{post.likesCount || 0}</span>
+              <span className="eyebrow"><RollingNumber value={post.likesCount || 0} /></span>
             </button>
             <button
               onClick={() => {
@@ -254,7 +256,7 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
+              exit={{ height: 0, opacity: 0, transition: LEAVE }}
               className="overflow-hidden"
             >
               <div className="mt-4 pt-4 border-t border-border-main space-y-3">

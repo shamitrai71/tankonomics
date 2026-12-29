@@ -1,3 +1,6 @@
+import { Field } from "../components/Field";
+import { dateHint } from "../lib/eventDates";
+import { LEAVE } from "../lib/motion";
 import { useState, useEffect, useMemo } from "react";
 import { SafeImage } from "../components/SafeImage";
 import { CompanyDataTools } from "../components/CompanyDataTools";
@@ -1200,8 +1203,12 @@ const handleEditCompany = async (company: any) => {
           {tabs.map(tab => (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg eyebrow tabular transition-all ${
+              aria-label={tab.label}
+              title={tab.label}
+              aria-pressed={activeTab === tab.id}
+              className={`flex items-center justify-center gap-1.5 min-w-11 min-h-11 lg:min-h-0 px-3 py-2 rounded-lg eyebrow tabular transition-all ${
                 activeTab === tab.id ? "bg-text-heading text-bg-card" : "text-text-body/55 hover:text-text-body hover:bg-bg-main"
               }`}
             >
@@ -1213,7 +1220,7 @@ const handleEditCompany = async (company: any) => {
 
       <AnimatePresence mode="wait">
         {activeTab === "analytics" && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="analytics" className="space-y-8">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} key="analytics" className="space-y-8">
             {/* Match Scoring Weights */}
             <div className="bg-bg-card border border-border-main rounded-2xl p-6 md:p-7">
               <div className="flex items-start justify-between gap-4 mb-5">
@@ -1239,39 +1246,31 @@ const handleEditCompany = async (company: any) => {
                   ["competencies","Competencies"],["standards","Standards"],["industry","Industry"],
                   ["equipment","Equipment"],["seniority","Seniority"],
                 ] as [keyof MatchWeights, string][]).map(([key, label]) => (
-                  <label key={key} className="block">
-                    <span className="eyebrow tabular text-text-body/55 mb-1.5 block">{label}</span>
+                  <Field label={label} key={key}>
                     <input
                       type="number" min="0" max="50"
                       value={matchWeights[key]}
                       onChange={(e) => setMatchWeights({ ...matchWeights, [key]: Number(e.target.value) })}
-                      className="w-full p-2.5 bg-bg-main border border-border-main rounded-lg text-[14px] text-text-heading outline-none focus:border-text-heading transition-all"
                     />
-                  </label>
+                  </Field>
                 ))}
               </div>
 
               <div className="h-px bg-border-main my-5" />
               <p className="eyebrow tabular text-text-body/55 mb-3">PENALTIES & GATING</p>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                <label className="block">
-                  <span className="eyebrow tabular text-text-body/55 mb-1.5 block">Below-min education penalty</span>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Field label="Below-min education penalty">
                   <input type="number" min="0" max="50" value={matchWeights.educationPenalty}
-                    onChange={(e) => setMatchWeights({ ...matchWeights, educationPenalty: Number(e.target.value) })}
-                    className="w-full p-2.5 bg-bg-main border border-border-main rounded-lg text-[14px] text-text-heading outline-none focus:border-text-heading transition-all" />
-                </label>
-                <label className="block">
-                  <span className="eyebrow tabular text-text-body/55 mb-1.5 block">Below-min experience penalty</span>
+                    onChange={(e) => setMatchWeights({ ...matchWeights, educationPenalty: Number(e.target.value) })} />
+                </Field>
+                <Field label="Below-min experience penalty">
                   <input type="number" min="0" max="50" value={matchWeights.experiencePenalty}
-                    onChange={(e) => setMatchWeights({ ...matchWeights, experiencePenalty: Number(e.target.value) })}
-                    className="w-full p-2.5 bg-bg-main border border-border-main rounded-lg text-[14px] text-text-heading outline-none focus:border-text-heading transition-all" />
-                </label>
-                <label className="block">
-                  <span className="eyebrow tabular text-text-body/55 mb-1.5 block">Missing must-have factor (0–1)</span>
+                    onChange={(e) => setMatchWeights({ ...matchWeights, experiencePenalty: Number(e.target.value) })} />
+                </Field>
+                <Field label="Missing must-have factor (0–1)">
                   <input type="number" min="0" max="1" step="0.05" value={matchWeights.mustHaveMissingFactor}
-                    onChange={(e) => setMatchWeights({ ...matchWeights, mustHaveMissingFactor: Number(e.target.value) })}
-                    className="w-full p-2.5 bg-bg-main border border-border-main rounded-lg text-[14px] text-text-heading outline-none focus:border-text-heading transition-all" />
-                </label>
+                    onChange={(e) => setMatchWeights({ ...matchWeights, mustHaveMissingFactor: Number(e.target.value) })} />
+                </Field>
               </div>
               <p className="text-[11px] text-text-body/45 mt-3 leading-relaxed">
                 Must-have factor: when a candidate lacks a job's starred requirement, their score is multiplied by this (0.4 = keep 40%). They're never hidden — just ranked lower with a flag. Penalties are subtracted from the raw score.
@@ -1468,7 +1467,7 @@ const handleEditCompany = async (company: any) => {
         )}
 
         {activeTab === "resumes" && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="resumes" className="space-y-8">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} key="resumes" className="space-y-8">
              <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-card">
                 <div className="flex flex-col md:flex-row md:items-end gap-6 mb-8">
                    <div className="flex-1 space-y-4">
@@ -1479,30 +1478,30 @@ const handleEditCompany = async (company: any) => {
                    </div>
                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 shrink-0">
                       <div className="space-y-1.5">
-                         <label className="eyebrow tabular text-text-body/55 px-1">Functional Domain</label>
-                         <select 
+                         <Field label="Domain">
+                           <select 
                            value={resumeFilter.taxDomainId}
                            onChange={(e) => setResumeFilter({ ...resumeFilter, taxDomainId: e.target.value })}
-                           className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[13px] font-medium focus:border-text-heading outline-none"
                          >
                             <option value="">All Domains</option>
                             {taxonomyNodes.filter((c: any) => c.type === "domain" && !c.parentId).sort((a: any, b: any) => a.name.localeCompare(b.name)).map((c: any) => (
                                <option key={c.id} value={c.id}>{c.name}</option>
                             ))}
                          </select>
+                         </Field>
                       </div>
                       <div className="space-y-1.5">
-                         <label className="eyebrow tabular text-text-body/55 px-1">Role</label>
-                         <select 
+                         <Field label="Role">
+                           <select 
                            value={resumeFilter.taxRole}
                            onChange={(e) => setResumeFilter({ ...resumeFilter, taxRole: e.target.value })}
-                           className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[13px] font-medium focus:border-text-heading outline-none"
                          >
                             <option value="">All Roles</option>
                             {taxonomyNodes.filter((c: any) => c.type === "role").sort((a: any, b: any) => a.name.localeCompare(b.name)).map((c: any) => (
                                <option key={c.id} value={c.id}>{c.name}</option>
                             ))}
                          </select>
+                         </Field>
                       </div>
                    </div>
                 </div>
@@ -1597,7 +1596,7 @@ const handleEditCompany = async (company: any) => {
         )}
 
         {activeTab === "companies" && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="companies" className="space-y-10">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} key="companies" className="space-y-10">
             <SearchIndexTool />
             <CompanyDataTools />
             <TwiSeedTool />
@@ -1643,24 +1642,26 @@ const handleEditCompany = async (company: any) => {
                   <div key={level} className="space-y-4">
                     <p className="eyebrow tabular text-text-body/55 tracking-widest">Level {level} {level === 1 ? 'Categories' : level === 2 ? 'Sub-Categories' : 'Tier 3'}</p>
                     {level > 1 && (
-                      <select 
+                      <Field label="Parent category">
+                        <select 
                         value={newCategory.parentId} 
                         onChange={(e) => setNewCategory({ ...newCategory, parentId: e.target.value, level })}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-[13px] font-medium"
                       >
                         <option value="">Select Parent...</option>
                         {categories.filter((c: any) => c.level === level - 1).map((c: any) => (
                           <option key={c.id} value={c.id}>{c.name}</option>
                         ))}
                       </select>
+                      </Field>
                     )}
                     <div className="flex gap-2">
-                      <input 
-                        placeholder={`Add Level ${level}...`}
+                      <Field label={`Add Level ${level}`} className="flex-1">
+                        <input 
+                       
                         value={newCategory.level === level ? newCategory.name : ""}
                         onChange={(e) => setNewCategory({ name: e.target.value, level, parentId: level === 1 ? "" : newCategory.parentId })}
-                        className="flex-1 p-3 bg-bg-main border border-border-main rounded-xl text-[13px] font-medium"
                       />
+                      </Field>
                       <button 
                         onClick={handleCreateCategory}
                         disabled={newCategory.level !== level || !newCategory.name || (level > 1 && !newCategory.parentId)}
@@ -1701,80 +1702,80 @@ const handleEditCompany = async (company: any) => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <div>
-                    <label className="eyebrow tabular text-text-body/55 mb-1 block">Company Name</label>
-                    <input 
+                    <Field label="Company name">
+                      <input 
                       value={newCompany.name}
                       onChange={(e) => setNewCompany({...newCompany, name: e.target.value, ...(editingCompanyId ? {} : { slug: slugifyName(e.target.value) })})}
-                      className="w-full p-4 bg-bg-main border border-border-main rounded-2xl"
                     />
+                    </Field>
                   </div>
                   <div>
-                    <label className="eyebrow tabular text-text-body/55 mb-1 block">Slug (page address; never changes once saved)</label>
-                    <input
+                    <Field label="Slug" hint="Page address. Never changes once saved.">
+                      <input
                       value={newCompany.slug}
                       disabled={!!editingCompanyId}
                       onChange={(e) => setNewCompany({...newCompany, slug: e.target.value.trim().toLowerCase()})}
-                      className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs font-mono disabled:opacity-60"
                       placeholder="larsen-and-toubro-limited"
                     />
+                    </Field>
                   </div>
                   <div>
-                    <label className="eyebrow tabular text-text-body/55 mb-1 block">Description</label>
-                    <textarea
+                    <Field label="Description">
+                      <textarea
                       value={newCompany.description}
-                      onChange={(e) => setNewCompany({...newCompany, description: e.target.value})}
-                      className="w-full p-4 bg-bg-main border border-border-main rounded-2xl h-32 resize-none"
+                      onChange={(e) => setNewCompany({...newCompany, description: e.target.value})} className="h-32"
                     />
+                    </Field>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Country</label>
-                      <input
+                      <Field label="Country">
+                        <input
                         value={newCompany.country as any}
                         onChange={(e) => setNewCompany({...newCompany, country: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                         placeholder="India"
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Country code (ISO-2)</label>
-                      <input
+                      <Field label="Country code (ISO-2)">
+                        <input
                         value={newCompany.countryCode as any}
                         onChange={(e) => setNewCompany({...newCompany, countryCode: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                         placeholder="IN"
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">HQ city</label>
-                      <input
+                      <Field label="HQ city">
+                        <input
                         value={newCompany.hqCity as any}
                         onChange={(e) => setNewCompany({...newCompany, hqCity: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                         placeholder="Mumbai"
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">HQ state</label>
-                      <input
+                      <Field label="HQ state">
+                        <input
                         value={newCompany.hqState as any}
                         onChange={(e) => setNewCompany({...newCompany, hqState: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                         placeholder="Maharashtra"
                       />
+                      </Field>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Company Logo</label>
+                      <p className="eyebrow tabular text-text-body/55 mb-1 block">Company Logo</p>
                       <div className="flex flex-col gap-2">
                         <div className="flex gap-2">
-                          <input 
-                            placeholder="Logo URL"
+                          <Field label="Logo link" className="flex-1">
+                            <input
                             value={newCompany.logo}
                             onChange={(e) => setNewCompany({...newCompany, logo: e.target.value})}
-                            className="flex-1 p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                           />
+                          </Field>
                           <label className="p-3 bg-accent/10 text-accent rounded-xl hover:bg-accent/10 cursor-pointer transition-colors">
                             <Plus className="w-4 h-4" />
                             <input 
@@ -1799,15 +1800,15 @@ const handleEditCompany = async (company: any) => {
                       </div>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Hero Image URL</label>
+                      <p className="eyebrow tabular text-text-body/55 mb-1 block">Hero Image URL</p>
                       <div className="flex flex-col gap-2">
                         <div className="flex gap-2">
-                          <input 
-                            placeholder="Hero Image URL"
+                          <Field label="Cover image link" className="flex-1">
+                            <input
                             value={newCompany.heroImage}
                             onChange={(e) => setNewCompany({...newCompany, heroImage: e.target.value})}
-                            className="flex-1 p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                           />
+                          </Field>
                           <label className="p-3 bg-accent/10 text-accent rounded-xl hover:bg-accent/10 cursor-pointer transition-colors">
                              <Plus className="w-4 h-4" />
                              <input 
@@ -1833,35 +1834,39 @@ const handleEditCompany = async (company: any) => {
                     </div>
                   </div>
                   <div>
-                    <label className="eyebrow tabular text-text-body/55 mb-1 block">Website</label>
-                    <input 
+                    <Field label="Website">
+                      <input 
                       value={newCompany.website}
                       onChange={(e) => setNewCompany({...newCompany, website: e.target.value})}
-                      className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                     />
+                    </Field>
                   </div>
                   <div className="grid grid-cols-1 gap-4">
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block flex items-center gap-1.5">
-                        <Linkedin className="w-3 h-3 text-blueprint" /> LinkedIn
-                      </label>
-                      <input 
+                      <Field label="LinkedIn">
+                        <input 
                         value={newCompany.linkedin}
                         onChange={(e) => setNewCompany({...newCompany, linkedin: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                         placeholder="LinkedIn Profile URL"
                       />
+                      </Field>
                     </div>
                   </div>
 
                   {/* Product Manager */}
                   <div className="pt-6 border-t border-border-main">
-                    <label className="eyebrow tabular text-text-body/55 mb-4 block">Product Showcase</label>
+                    <p className="eyebrow tabular text-text-body/55 mb-4 block">Product Showcase</p>
                     <div className="space-y-4">
                       <div className="p-4 bg-bg-main rounded-2xl border border-border-main space-y-3">
-                         <input placeholder="Product Name" value={newProduct.name} onChange={(e) => setNewProduct({...newProduct, name: e.target.value})} className="w-full p-3 bg-bg-card border border-border-main rounded-xl text-xs" />
-                         <input placeholder="Image URL" value={newProduct.image} onChange={(e) => setNewProduct({...newProduct, image: e.target.value})} className="w-full p-3 bg-bg-card border border-border-main rounded-xl text-xs" />
-                         <textarea placeholder="Product Description" value={newProduct.description} onChange={(e) => setNewProduct({...newProduct, description: e.target.value})} className="w-full p-3 bg-bg-card border border-border-main rounded-xl text-xs h-20 resize-none" />
+                         <Field label="Product name">
+                           <input value={newProduct.name} onChange={(e) => setNewProduct({...newProduct, name: e.target.value})} />
+                         </Field>
+                         <Field label="Image link">
+                           <input value={newProduct.image} onChange={(e) => setNewProduct({...newProduct, image: e.target.value})} />
+                         </Field>
+                         <Field label="Product description">
+                           <textarea value={newProduct.description} onChange={(e) => setNewProduct({...newProduct, description: e.target.value})} className="h-20" />
+                         </Field>
                          <button 
                            onClick={() => {
                              if (!newProduct.name) return;
@@ -1891,82 +1896,84 @@ const handleEditCompany = async (company: any) => {
                 {/* Locations / multi-site editor */}
                 <div className="space-y-4">
                   <div>
-                    <label className="eyebrow tabular text-text-body/55 mb-1 block">Locations / Sites</label>
+                    <p className="eyebrow tabular text-text-body/55 mb-1 block">Locations / Sites</p>
                     <p className="text-[11px] text-text-body/50 mb-3">Terminals, plants, refineries, offices. Link each to its page on TankBazaar (or leave blank).</p>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 mb-2">
-                      <input
-                        placeholder="Site name"
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 mb-2">
+                      <Field label="Site name">
+                        <input
                         value={newLocation.name}
                         onChange={(e) => setNewLocation({ ...newLocation, name: e.target.value })}
-                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
                       />
-                      <select
+                      </Field>
+                      <Field label="Type">
+                        <select
                         value={newLocation.type}
                         onChange={(e) => setNewLocation({ ...newLocation, type: e.target.value })}
-                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
                       >
                         <option value="">Type…</option>
                         {LOCATION_TYPES.map(([v, l]) => (
                           <option key={v} value={v}>{l}</option>
                         ))}
                       </select>
-                      <input
-                        placeholder="City"
+                      </Field>
+                      <Field label="City">
+                        <input
                         value={newLocation.city}
                         onChange={(e) => setNewLocation({ ...newLocation, city: e.target.value })}
-                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
                       />
-                      <input
-                        placeholder="Country"
+                      </Field>
+                      <Field label="Country">
+                        <input
                         value={newLocation.country}
                         onChange={(e) => setNewLocation({ ...newLocation, country: e.target.value })}
-                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
                       />
-                      <input
-                        placeholder="TankBazaar URL"
+                      </Field>
+                      <Field label="TankBazaar link">
+                        <input
                         value={newLocation.externalUrl}
                         onChange={(e) => setNewLocation({ ...newLocation, externalUrl: e.target.value })}
-                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
                       />
+                      </Field>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 mb-2">
-                      <input
-                        placeholder="Street address"
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 mb-2">
+                      <Field label="Street address" className="md:col-span-2 xl:col-span-1">
+                        <input
                         value={newLocation.address}
                         onChange={(e) => setNewLocation({ ...newLocation, address: e.target.value })}
-                        className="lg:col-span-2 p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
                       />
-                      <input
-                        placeholder="State"
+                      </Field>
+                      <Field label="State">
+                        <input
                         value={newLocation.state}
                         onChange={(e) => setNewLocation({ ...newLocation, state: e.target.value })}
-                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
                       />
-                      <input
-                        placeholder="Latitude"
+                      </Field>
+                      <Field label="Latitude">
+                        <input
                         value={newLocation.lat}
                         onChange={(e) => setNewLocation({ ...newLocation, lat: e.target.value })}
-                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
                       />
-                      <input
-                        placeholder="Longitude"
+                      </Field>
+                      <Field label="Longitude">
+                        <input
                         value={newLocation.lng}
                         onChange={(e) => setNewLocation({ ...newLocation, lng: e.target.value })}
-                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
                       />
-                      <select
+                      </Field>
+                      <Field label="Role at site">
+                        <select
                         value={newLocation.role}
                         onChange={(e) => setNewLocation({ ...newLocation, role: e.target.value })}
-                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
                       >
                         <option value="">Role at site (facilities)…</option>
                         {LOCATION_ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                       </select>
+                      </Field>
                     </div>
                     {/* Richer facility attributes */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
                       <div className="p-2.5 bg-bg-card border border-border-main rounded-lg">
-                        <label className="eyebrow tabular text-[10px] text-text-body/55 mb-1.5 block">Facility class</label>
+                        <p className="eyebrow tabular text-[10px] text-text-body/55 mb-1.5 block">Facility class</p>
                         <div className="flex gap-3">
                           {["storage", "process"].map(fc => (
                             <label key={fc} className="flex items-center gap-1.5 text-[12px] capitalize cursor-pointer">
@@ -1991,7 +1998,7 @@ const handleEditCompany = async (company: any) => {
                         </div>
                       </div>
                       <div className="p-2.5 bg-bg-card border border-border-main rounded-lg">
-                        <label className="eyebrow tabular text-[10px] text-text-body/55 mb-1.5 block">Process type</label>
+                        <p className="eyebrow tabular text-[10px] text-text-body/55 mb-1.5 block">Process type</p>
                         <div className="flex flex-wrap gap-x-3 gap-y-1">
                           {["refineries", "petrochemicals", "chemicals", "gas-processing-lng-lpg"].map(pt => (
                             <label key={pt} className={`flex items-center gap-1.5 text-[12px] cursor-pointer ${newLocation.facilityClass.includes("process") ? "" : "opacity-40"}`}>
@@ -2011,22 +2018,24 @@ const handleEditCompany = async (company: any) => {
                           ))}
                         </div>
                       </div>
-                      <select
+                      <Field label="Primary class">
+                        <select
                         value={newLocation.primaryClass}
                         onChange={(e) => setNewLocation({ ...newLocation, primaryClass: e.target.value })}
-                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
                       >
                         <option value="">Primary class…</option>
                         {newLocation.facilityClass.map(fc => (
                           <option key={fc} value={fc}>{fc === "process" ? "Process (primary)" : "Storage (primary)"}</option>
                         ))}
                       </select>
-                      <input
+                      </Field>
+                      <Field label="Google Place ID" optional>
+                        <input
                         placeholder="Google Place ID (optional)"
                         value={newLocation.googlePlaceId}
                         onChange={(e) => setNewLocation({ ...newLocation, googlePlaceId: e.target.value })}
-                        className="p-2.5 bg-bg-card border border-border-main rounded-lg text-[13px] outline-none focus:border-text-heading"
                       />
+                      </Field>
                     </div>
                     <button
                       onClick={() => {
@@ -2065,7 +2074,7 @@ const handleEditCompany = async (company: any) => {
 
                 <div className="space-y-4">
                   <div>
-                    <label className="eyebrow tabular text-text-body/55 mb-1 block">Classification (Select Multiple)</label>
+                    <p className="eyebrow tabular text-text-body/55 mb-1 block">Classification (Select Multiple)</p>
                     <CategorySelector 
                       categories={categories} 
                       selectedIds={newCompany.categoryIds} 
@@ -2087,7 +2096,7 @@ const handleEditCompany = async (company: any) => {
 
                     {/* Company types (shared TWI / TankBazaar codes) */}
                     <div className="mt-4 p-4 bg-bg-main border border-border-main rounded-2xl">
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Company type</label>
+                      <p className="eyebrow tabular text-text-body/55 mb-1 block">Company type</p>
                       <div className="flex flex-wrap gap-x-4 gap-y-2 mt-1">
                         {COMPANY_TYPES.map(([code, label]) => (
                           <label key={code} className="flex items-center gap-1.5 text-[12px] cursor-pointer">
@@ -2110,95 +2119,92 @@ const handleEditCompany = async (company: any) => {
                     {/* Names */}
                     <div className="mt-4 space-y-3">
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Also known as (separate with ;)</label>
-                      <input
+                      <Field label="Also known as" hint="Separate with ;">
+                        <input
                         value={newCompany.aliases as any}
                         onChange={(e) => setNewCompany({...newCompany, aliases: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                         placeholder="L&T; Larsen & Toubro"
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Former names (separate with ;)</label>
-                      <input
+                      <Field label="Former names" hint="Separate with ;">
+                        <input
                         value={newCompany.formerNames as any}
                         onChange={(e) => setNewCompany({...newCompany, formerNames: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Brands (separate with ;)</label>
-                      <input
+                      <Field label="Brands" hint="Separate with ;">
+                        <input
                         value={newCompany.brands as any}
                         onChange={(e) => setNewCompany({...newCompany, brands: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                     </div>
 
                     {/* Group */}
-                    <div className="mt-4 grid grid-cols-2 gap-3">
+                    <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Parent company slug</label>
-                      <input
+                      <Field label="Parent company slug">
+                        <input
                         value={newCompany.parentSlug as any}
                         onChange={(e) => setNewCompany({...newCompany, parentSlug: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                         placeholder="tata-group"
                       />
+                      </Field>
                     </div>
                       <div>
-                        <label className="eyebrow tabular text-text-body/55 mb-1 block">Relationship</label>
-                        <select
+                        <Field label="Relationship">
+                          <select
                           value={newCompany.parentRelationship}
                           onChange={(e) => setNewCompany({ ...newCompany, parentRelationship: e.target.value })}
-                          className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                         >
                           <option value="">—</option>
                           {RELATIONSHIPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                         </select>
+                        </Field>
                       </div>
                     </div>
 
                     {/* Links to the other apps */}
-                    <div className="mt-4 grid grid-cols-2 gap-3">
+                    <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">TWI id</label>
-                      <input
+                      <Field label="TWI id">
+                        <input
                         value={newCompany.twiId as any}
                         onChange={(e) => setNewCompany({...newCompany, twiId: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">TankBazaar company id</label>
-                      <input
+                      <Field label="TankBazaar company id">
+                        <input
                         value={newCompany.tbCompanyId as any}
                         onChange={(e) => setNewCompany({...newCompany, tbCompanyId: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                         placeholder="CO00013"
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Listing link (TWI or TankBazaar)</label>
-                      <input
+                      <Field label="Listing link (TWI or TankBazaar)">
+                        <input
                         value={newCompany.externalDirectoryUrl as any}
                         onChange={(e) => setNewCompany({...newCompany, externalDirectoryUrl: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                         placeholder="https://…"
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Listing link name</label>
-                      <input
+                      <Field label="Listing link name">
+                        <input
                         value={newCompany.externalDirectoryName as any}
                         onChange={(e) => setNewCompany({...newCompany, externalDirectoryName: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
                         placeholder="TankWorld India"
                       />
+                      </Field>
                     </div>
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 p-4 bg-bg-main border border-border-main rounded-2xl">
@@ -2223,132 +2229,119 @@ const handleEditCompany = async (company: any) => {
                     {/* Admin-only store */}
                     <div className="mt-4 p-4 border-2 border-dashed border-rust/40 rounded-2xl space-y-3">
                       <p className="eyebrow tabular text-rust flex items-center gap-1.5"><Lock className="w-3 h-3" /> Admin only — never shown on the company page</p>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Legal name</label>
-                      <input
+                      <Field label="Legal name">
+                        <input
                         value={companyPrivate.legalName as any}
                         onChange={(e) => setCompanyPrivate({...companyPrivate, legalName: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Legal name source</label>
-                      <input
+                      <Field label="Legal name source">
+                        <input
                         value={companyPrivate.legalNameSource as any}
                         onChange={(e) => setCompanyPrivate({...companyPrivate, legalNameSource: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Registration ID</label>
-                      <input
+                      <Field label="Registration ID">
+                        <input
                         value={companyPrivate.registrationId as any}
                         onChange={(e) => setCompanyPrivate({...companyPrivate, registrationId: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">LEI</label>
-                      <input
+                      <Field label="LEI">
+                        <input
                         value={companyPrivate.lei as any}
                         onChange={(e) => setCompanyPrivate({...companyPrivate, lei: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Legal form</label>
-                      <input
+                      <Field label="Legal form">
+                        <input
                         value={companyPrivate.legalForm as any}
                         onChange={(e) => setCompanyPrivate({...companyPrivate, legalForm: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Jurisdiction</label>
-                      <input
+                      <Field label="Jurisdiction">
+                        <input
                         value={companyPrivate.jurisdiction as any}
                         onChange={(e) => setCompanyPrivate({...companyPrivate, jurisdiction: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Registry status</label>
-                      <input
+                      <Field label="Registry status">
+                        <input
                         value={companyPrivate.registryStatus as any}
                         onChange={(e) => setCompanyPrivate({...companyPrivate, registryStatus: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">MSME category</label>
-                      <input
+                      <Field label="MSME category">
+                        <input
                         value={companyPrivate.msmeCategory as any}
                         onChange={(e) => setCompanyPrivate({...companyPrivate, msmeCategory: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Udyam number</label>
-                      <input
+                      <Field label="Udyam number">
+                        <input
                         value={companyPrivate.udyamNumber as any}
                         onChange={(e) => setCompanyPrivate({...companyPrivate, udyamNumber: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Email</label>
-                      <input
+                      <Field label="Email">
+                        <input
                         value={companyPrivate.email as any}
                         onChange={(e) => setCompanyPrivate({...companyPrivate, email: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Phone dial code</label>
-                      <input
+                      <Field label="Phone dial code">
+                        <input
                         value={companyPrivate.phoneDialCode as any}
                         onChange={(e) => setCompanyPrivate({...companyPrivate, phoneDialCode: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Phone</label>
-                      <input
+                      <Field label="Phone">
+                        <input
                         value={companyPrivate.phone as any}
                         onChange={(e) => setCompanyPrivate({...companyPrivate, phone: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                       </div>
                     <div>
-                      <label className="eyebrow tabular text-text-body/55 mb-1 block">Sectors served (separate with ;)</label>
-                      <input
+                      <Field label="Sectors served" hint="Separate with ;">
+                        <input
                         value={companyPrivate.sectors as any}
                         onChange={(e) => setCompanyPrivate({...companyPrivate, sectors: e.target.value})}
-                        className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs"
-                        placeholder=""
                       />
+                      </Field>
                     </div>
                       <div>
-                        <label className="eyebrow tabular text-text-body/55 mb-1 block">Notes</label>
-                        <textarea
+                        <Field label="Notes">
+                          <textarea
                           value={companyPrivate.notes}
-                          onChange={(e) => setCompanyPrivate({ ...companyPrivate, notes: e.target.value })}
-                          className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs h-20 resize-none"
+                          onChange={(e) => setCompanyPrivate({ ...companyPrivate, notes: e.target.value })} className="h-20"
                         />
+                        </Field>
                       </div>
                     </div>
                     </div>
@@ -2443,7 +2436,7 @@ const handleEditCompany = async (company: any) => {
                     : `${companies.length} companies.`}
               </p>
 
-              <input
+              <input aria-label="Filter by name or slug"
                 type="text"
                 value={companySearch}
                 onChange={(e) => setCompanySearch(e.target.value)}
@@ -2596,7 +2589,7 @@ const handleEditCompany = async (company: any) => {
         )}
 
         {activeTab === "moderation" && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="moderation" className="space-y-6">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} key="moderation" className="space-y-6">
             <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-card flex items-center justify-between">
               <div>
                 <h2 className="font-display text-2xl text-text-heading flex items-center gap-2">
@@ -2627,7 +2620,7 @@ const handleEditCompany = async (company: any) => {
                     <tr key={report.id} className={`hover:bg-bg-main/50 transition-colors ${report.status === 'pending' ? 'bg-bg-card' : 'bg-bg-main/30 opacity-70'}`}>
                       <td className="px-6 py-4">
                         <div className="flex flex-col gap-1">
-                          <p className="font-bold text-text-heading text-xs">ID: {report.targetId.substring(0, 8)}...</p>
+                          <p className="font-bold text-text-heading text-xs">ID: {report.targetId?.substring(0, 8)}...</p>
                           <p className="text-[10px] font-medium text-text-body/55 uppercase tracking-wider">
                             {report.createdAt?.seconds ? format(report.createdAt.seconds * 1000, 'MMM d, h:mm a') : '-'}
                           </p>
@@ -2732,7 +2725,7 @@ const handleEditCompany = async (company: any) => {
         )}
 
         {activeTab === "theme" && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="theme" className="max-w-4xl mx-auto">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} key="theme" className="max-w-4xl mx-auto">
             <div className="bg-bg-card p-8 rounded-2xl border border-border-main shadow-card overflow-hidden relative">
               <h2 className="text-2xl font-medium text-text-heading mb-8 flex items-center gap-3">
                 <Palette className="w-6 h-6 text-accent" /> Visual Identity
@@ -2742,7 +2735,7 @@ const handleEditCompany = async (company: any) => {
                 <div className="space-y-6">
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                       <label className="eyebrow tabular text-text-body/55 block">Brand Logo & Identity</label>
+                       <p className="eyebrow tabular text-text-body/55 block">Brand Logo & Identity</p>
                        <span className="eyebrow tabular text-accent uppercase bg-accent/10 px-2 py-0.5 rounded">Required for Headers</span>
                     </div>
                     
@@ -2779,17 +2772,14 @@ const handleEditCompany = async (company: any) => {
                     </div>
 
                     <div className="relative mb-6">
-                      <label className="eyebrow tabular text-text-body/55 mb-2 block">Or Use Remote Logo URL</label>
-                      <div className="relative">
-                        <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/55" />
+                      <Field label="Logo link" icon={LinkIcon}>
                         <input 
                           type="url" 
                           placeholder="https://yourbrand.com/logo.png"
                           value={themeData.logoUrl}
                           onChange={(e) => setThemeData({...themeData, logoUrl: e.target.value})}
-                          className="w-full pl-12 pr-4 py-4 bg-bg-main border border-border-main rounded-2xl outline-none focus:border-text-heading transition-all font-medium"
                         />
-                      </div>
+                      </Field>
                     </div>
 
                     {/* Dark-background logo — a light/white version shown on dark
@@ -2829,38 +2819,35 @@ const handleEditCompany = async (company: any) => {
                     </div>
 
                     <div className="relative mb-6">
-                      <label className="eyebrow tabular text-text-body/55 mb-2 block">Or Use Remote Dark-Logo URL</label>
-                      <div className="relative">
-                        <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/55" />
+                      <Field label="Logo link for dark backgrounds" icon={LinkIcon}>
                         <input 
                           type="url" 
                           placeholder="https://yourbrand.com/logo-white.png"
                           value={themeData.logoUrlDark || ""}
                           onChange={(e) => setThemeData({...themeData, logoUrlDark: e.target.value})}
-                          className="w-full pl-12 pr-4 py-4 bg-bg-main border border-border-main rounded-2xl outline-none focus:border-text-heading transition-all font-medium"
                         />
-                      </div>
+                      </Field>
                     </div>
                     
-                    <label className="eyebrow tabular text-text-body/55 mb-2 block">Application Site Name</label>
-                    <input 
+                    <Field label="Site name" className="mb-4">
+                      <input 
                       type="text" 
                       placeholder="My Digital Sector"
                       value={themeData.siteName}
                       onChange={(e) => setThemeData({...themeData, siteName: e.target.value})}
-                      className="w-full px-4 py-4 bg-bg-main border border-border-main rounded-2xl outline-none focus:border-text-heading transition-all mb-4"
                     />
+                    </Field>
 
-                    <label className="eyebrow tabular text-text-body/55 mb-2 block">Site Tagline / Headline</label>
-                    <input 
+                    <Field label="Site Tagline / Headline" className="mb-4">
+                      <input 
                       type="text" 
                       placeholder="Process, Tanks & Terminals Industry Network"
                       value={themeData.siteTagline}
                       onChange={(e) => setThemeData({...themeData, siteTagline: e.target.value})}
-                      className="w-full px-4 py-4 bg-bg-main border border-border-main rounded-2xl outline-none focus:border-text-heading transition-all mb-4"
                     />
+                    </Field>
 
-                    <label className="eyebrow tabular text-text-body/55 mb-2 block">Header Display Strategy</label>
+                    <p className="eyebrow tabular text-text-body/55 mb-2 block">Header Display Strategy</p>
                     <div className="grid grid-cols-3 gap-2">
                        {(['image_only', 'text_only', 'both'] as const).map(mode => (
                          <button
@@ -2952,28 +2939,25 @@ const handleEditCompany = async (company: any) => {
 
 
         {activeTab === "news" && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="news" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} key="news" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-1 space-y-6">
               <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-card">
                 <h2 className="font-bold text-text-heading mb-4 flex items-center gap-2">Curate News</h2>
                 <div className="space-y-4">
-                  <div className="relative">
-                    <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/55" />
+                  <Field label="Article link" icon={LinkIcon}>
                     <input 
                       type="url" 
                       value={url}
                       onChange={(e) => setUrl(e.target.value)}
-                      placeholder="Paste article URL..."
-                      className="w-full pl-10 pr-4 py-3 bg-bg-main border border-border-main rounded-xl text-sm outline-none focus:ring-2 focus:ring-slate-900 transition-all shadow-inner"
                     />
-                  </div>
+                  </Field>
                   <button onClick={handleExtract} disabled={extracting || !url.trim()} className="w-full bg-primary text-white py-3 rounded-xl hover:brightness-110 transition-all disabled:opacity-50">
                     {extracting ? <Loader2 className="w-5 h-5 animate-spin mx-auto" /> : "Extract Metadata"}
                   </button>
                   {preview && (
                     <div className="pt-4 border-t border-border-main space-y-4">
-                       <input type="text" value={preview.title} onChange={(e) => setPreview({...preview, title: e.target.value})} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm" />
-                       <textarea value={preview.description} onChange={(e) => setPreview({...preview, description: e.target.value})} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm h-24 resize-none" />
+                       <Field label="Title"><input type="text" value={preview.title} onChange={(e) => setPreview({...preview, title: e.target.value})} /></Field>
+                       <Field label="Summary"><textarea value={preview.description} onChange={(e) => setPreview({...preview, description: e.target.value})} className="h-24" /></Field>
                        <label className="flex items-start gap-2 text-[13px] text-text-body">
                          <input type="checkbox" className="mt-0.5" checked={!!preview.isOfficial} onChange={(e) => setPreview({ ...preview, isOfficial: e.target.checked })} />
                          <span>First-party: published by the company or body the story is about. The story then shows "Official update".</span>
@@ -3026,12 +3010,14 @@ const handleEditCompany = async (company: any) => {
         )}
 
         {activeTab === "forums" && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="forums" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} key="forums" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-1">
               <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-card space-y-4">
                 <h2 className="font-bold text-text-heading mb-4">Start Forum Topic</h2>
-                <input placeholder="Topic Title" value={forumTitle} onChange={(e) => setForumTitle(e.target.value)} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm" />
-                <label className="eyebrow tabular text-text-body/55 block mb-1">Categories</label>
+                <Field label="Topic title">
+                  <input value={forumTitle} onChange={(e) => setForumTitle(e.target.value)} />
+                </Field>
+                <p className="eyebrow tabular text-text-body/55 block mb-1">Categories</p>
                 <CategorySelector 
                   categories={categories} 
                   selectedIds={forumCategoryIds} 
@@ -3070,7 +3056,7 @@ const handleEditCompany = async (company: any) => {
         )}
 
         {activeTab === "events" && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="events" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} key="events" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-1">
               <EventSeedTool />
               <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-card space-y-4">
@@ -3083,20 +3069,23 @@ const handleEditCompany = async (company: any) => {
                   )}
                 </div>
                 <div>
-                  <label className="eyebrow tabular text-text-body/55 mb-1 block">Title</label>
-                  <input placeholder="Event Title" value={eventData.title} onChange={(e) => setEventData({...eventData, title: e.target.value})} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm" />
+                  <Field label="Title">
+                    <input placeholder="Event Title" value={eventData.title} onChange={(e) => setEventData({...eventData, title: e.target.value})} />
+                  </Field>
                 </div>
 
                 <div>
-                  <label className="eyebrow tabular text-text-body/55 mb-1 block">Dates</label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <p className="eyebrow tabular text-text-body/55 mb-1 block">Dates</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
-                      <span className="text-[11px] text-text-body/55 mb-1 block">Start date</span>
-                      <input type="date" value={eventData.date} onChange={(e) => setEventData({...eventData, date: e.target.value})} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm" />
+                      <Field label="Start date" hint={dateHint(eventData.date)}>
+                        <input type="date" value={eventData.date} onChange={(e) => setEventData({...eventData, date: e.target.value})} />
+                      </Field>
                     </div>
                     <div>
-                      <span className="text-[11px] text-text-body/55 mb-1 block">End date <span className="text-text-body/40">(opt.)</span></span>
-                      <input type="date" value={eventData.endDate} min={eventData.date || undefined} onChange={(e) => setEventData({...eventData, endDate: e.target.value})} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm" />
+                      <Field label="End date" optional hint={dateHint(eventData.endDate)}>
+                        <input type="date" value={eventData.endDate} min={eventData.date || undefined} onChange={(e) => setEventData({...eventData, endDate: e.target.value})} />
+                      </Field>
                     </div>
                   </div>
                   {eventData.endDate && eventData.endDate !== eventData.date && (
@@ -3107,23 +3096,27 @@ const handleEditCompany = async (company: any) => {
                 </div>
 
                 <div>
-                  <label className="eyebrow tabular text-text-body/55 mb-1 block">Times <span className="text-text-body/40">(optional)</span></label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <p className="eyebrow tabular text-text-body/55 mb-1 block">Times <span className="text-text-body/40">(optional)</span></p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
-                      <span className="text-[11px] text-text-body/55 mb-1 block">Start</span>
-                      <input type="time" value={eventData.time} onChange={(e) => setEventData({...eventData, time: e.target.value})} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm" />
+                      <Field label="Start time">
+                        <input type="time" value={eventData.time} onChange={(e) => setEventData({...eventData, time: e.target.value})} />
+                      </Field>
                     </div>
                     <div>
-                      <span className="text-[11px] text-text-body/55 mb-1 block">End</span>
-                      <input type="time" value={eventData.endTime} onChange={(e) => setEventData({...eventData, endTime: e.target.value})} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm" />
+                      <Field label="End time">
+                        <input type="time" value={eventData.endTime} onChange={(e) => setEventData({...eventData, endTime: e.target.value})} />
+                      </Field>
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <label className="eyebrow tabular text-text-body/55 mb-1 block">Logistics & Visuals</label>
+                  <p className="eyebrow tabular text-text-body/55 mb-1 block">Logistics & Visuals</p>
                   <div className="space-y-4">
-                    <input placeholder="Location (City, Country or Virtual)" value={eventData.location} onChange={(e) => setEventData({...eventData, location: e.target.value})} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm" />
+                    <Field label="Location">
+                      <input value={eventData.location} onChange={(e) => setEventData({...eventData, location: e.target.value})} />
+                    </Field>
                     
                     <div className="flex items-center gap-4 p-4 bg-bg-main border border-border-main rounded-xl group transition-all hover:bg-bg-main/50 relative overflow-hidden">
                        <div className="w-16 h-12 bg-bg-card border border-border-main rounded-lg flex items-center justify-center shadow-card overflow-hidden relative z-10 group/img">
@@ -3153,10 +3146,9 @@ const handleEditCompany = async (company: any) => {
                        </div>
                     </div>
 
-                    <div className="relative">
-                      <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/55" />
-                      <input placeholder="Cover image link (Cloudinary or any https link)" value={eventData.imageUrl} onChange={(e) => setEventData({...eventData, imageUrl: e.target.value})} className="w-full pl-10 pr-4 py-3 bg-bg-main border border-border-main rounded-xl text-sm outline-none focus:ring-2 focus:ring-slate-900" />
-                    </div>
+                    <Field label="Cover image link" icon={LinkIcon}>
+                      <input value={eventData.imageUrl} onChange={(e) => setEventData({...eventData, imageUrl: e.target.value})} />
+                    </Field>
 
                     <div className="flex items-center gap-4 p-4 bg-bg-main border border-border-main rounded-xl relative overflow-hidden">
                        <div className="w-16 h-16 bg-white border border-border-main rounded-lg flex items-center justify-center shadow-card overflow-hidden relative group/logo shrink-0">
@@ -3186,10 +3178,9 @@ const handleEditCompany = async (company: any) => {
                        </div>
                     </div>
 
-                    <div className="relative">
-                      <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/55" />
-                      <input placeholder="Logo link (Cloudinary or any https link)" value={eventData.logoUrl} onChange={(e) => setEventData({...eventData, logoUrl: e.target.value})} className="w-full pl-10 pr-4 py-3 bg-bg-main border border-border-main rounded-xl text-sm outline-none focus:ring-2 focus:ring-slate-900" />
-                    </div>
+                    <Field label="Logo link" icon={LinkIcon}>
+                      <input value={eventData.logoUrl} onChange={(e) => setEventData({...eventData, logoUrl: e.target.value})} />
+                    </Field>
                   </div>
                 </div>
 
@@ -3198,7 +3189,7 @@ const handleEditCompany = async (company: any) => {
                     <span>Featured event: shows a soft pulsing glow border in the Events list.</span>
                   </label>
                 <div>
-                  <label className="eyebrow tabular text-text-body/55 mb-1 block">Classification (Select Multiple)</label>
+                  <p className="eyebrow tabular text-text-body/55 mb-1 block">Classification (Select Multiple)</p>
                   <CategorySelector 
                     categories={categories} 
                     selectedIds={eventData.categoryIds} 
@@ -3207,14 +3198,20 @@ const handleEditCompany = async (company: any) => {
                 </div>
 
                 <div>
-                  <label className="eyebrow tabular text-text-body/55 mb-1 block">Call to Action (CTA)</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <input placeholder="Button Text" value={eventData.ctaText} onChange={(e) => setEventData({...eventData, ctaText: e.target.value})} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs" />
-                    <input placeholder="Link URL" value={eventData.ctaUrl} onChange={(e) => setEventData({...eventData, ctaUrl: e.target.value})} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-xs" />
+                  <p className="eyebrow tabular text-text-body/55 mb-1 block">Call to Action (CTA)</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <Field label="Button text">
+                      <input value={eventData.ctaText} onChange={(e) => setEventData({...eventData, ctaText: e.target.value})} />
+                    </Field>
+                    <Field label="Button link">
+                      <input value={eventData.ctaUrl} onChange={(e) => setEventData({...eventData, ctaUrl: e.target.value})} />
+                    </Field>
                   </div>
                 </div>
 
-                <textarea placeholder="Full Description..." value={eventData.description} onChange={(e) => setEventData({...eventData, description: e.target.value})} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm h-24 resize-none shadow-inner" />
+                <Field label="Full description">
+                  <textarea value={eventData.description} onChange={(e) => setEventData({...eventData, description: e.target.value})} className="h-24" />
+                </Field>
                 <button onClick={handleCreateEvent} className="w-full bg-primary text-white font-medium py-4 rounded-xl hover:brightness-110 shadow-lg text-xs flex items-center justify-center gap-2">
                   <Calendar className="w-4 h-4" /> {editingEventId ? "Update Event" : "Add to Calendar"}
                 </button>
@@ -3273,20 +3270,24 @@ const handleEditCompany = async (company: any) => {
         )}
 
         {activeTab === "surveys" && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="surveys" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} key="surveys" className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-1">
               <div className="bg-bg-card p-6 rounded-2xl border border-border-main shadow-card space-y-4">
                 <h2 className="font-bold text-text-heading mb-4">Create Pulse Check</h2>
-                <input placeholder="Pulse Question" value={surveyQuestion} onChange={(e) => setSurveyQuestion(e.target.value)} className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm" />
+                <Field label="Question">
+                  <input value={surveyQuestion} onChange={(e) => setSurveyQuestion(e.target.value)} />
+                </Field>
                 <div className="space-y-2">
                    <p className="eyebrow tabular text-text-body/55 tracking-widest mb-2">Options</p>
                    {surveyOptions.map((opt, i) => (
                      <div key={i} className="flex gap-2">
-                       <input value={opt} onChange={(e) => {
+                       <Field label={`Option ${i+1}`} className="flex-1">
+                         <input value={opt} onChange={(e) => {
                           const newOpts = [...surveyOptions];
                           newOpts[i] = e.target.value;
                           setSurveyOptions(newOpts);
-                       }} placeholder={`Option ${i+1}`} className="flex-1 p-2 bg-bg-main border border-border-main rounded-lg text-sm" />
+                       }} />
+                       </Field>
                        {surveyOptions.length > 2 && (
                          <button onClick={() => setSurveyOptions(surveyOptions.filter((_, idx) => idx !== i))} className="p-2 text-rust"><X className="w-4 h-4" /></button>
                        )}
@@ -3357,13 +3358,13 @@ const handleEditCompany = async (company: any) => {
        )}
 
         {activeTab === "members" && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="members" className="space-y-6">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} key="members" className="space-y-6">
             <SecurityUpgradeTool />
             <EmailCheck />
             <div className="bg-bg-card p-4 rounded-2xl border border-border-main shadow-card flex items-center gap-4">
                <div className="relative flex-1">
                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/55" />
-                 <input 
+                 <input aria-label="Search members by name, email, or title" 
                    type="text" 
                    value={searchMember}
                    onChange={(e) => setSearchMember(e.target.value)}
@@ -3576,7 +3577,7 @@ const handleEditCompany = async (company: any) => {
           </motion.div>
         )}
         {activeTab === "groups" && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} key="groups" className="space-y-8">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} key="groups" className="space-y-8">
             <div className="bg-bg-card rounded-2xl border border-border-main shadow-card overflow-hidden">
                <div className="p-8 border-b border-border-main flex items-center justify-between">
                   <div>
@@ -3616,7 +3617,7 @@ const handleEditCompany = async (company: any) => {
                            </div>
                          </td>
                          <td className="px-6 py-4">
-                            <span className="font-bold text-slate-700">{group.creatorName || group.creatorUid.substring(0, 8)}</span>
+                            <span className="font-bold text-slate-700">{group.creatorName || group.creatorUid?.substring(0, 8)}</span>
                          </td>
                          <td className="px-6 py-4">
                             {group.isPrivate ? (
@@ -3683,7 +3684,7 @@ const handleEditCompany = async (company: any) => {
 
       <AnimatePresence>
         {activeTab === "jobs" && (
-          <motion.div key="jobs" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-6">
+          <motion.div key="jobs" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} className="space-y-6">
             {/* Header */}
             <div className="flex items-center justify-between">
               <div>
@@ -3932,12 +3933,12 @@ const handleEditCompany = async (company: any) => {
             <AnimatePresence>
               {confirmMatchResume && matchingJob && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setConfirmMatchResume(null)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={() => setConfirmMatchResume(null)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
                   <motion.div
                     initial={{ opacity: 0, scale: 0.96, y: 12 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96, y: 12 }}
-                    className="bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-md relative z-10 overflow-hidden"
+                    exit={{ opacity: 0, scale: 0.96, y: 12, transition: LEAVE }}
+                    className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-md relative z-10 overflow-hidden"
                   >
                     <div className="p-6 border-b border-border-main">
                       <p className="eyebrow tabular text-accent mb-1">CONFIRM MATCH</p>
@@ -3946,13 +3947,13 @@ const handleEditCompany = async (company: any) => {
                     </div>
                     <div className="p-6 space-y-4">
                       <div>
-                        <label className="eyebrow tabular text-text-body/55 block mb-2">Note to both parties (optional)</label>
-                        <textarea
+                        <Field label="Note to both parties" optional>
+                          <textarea
                           value={matchNote}
                           onChange={(e) => setMatchNote(e.target.value)}
-                          placeholder="e.g. Strong LNG background, 12 years terminal ops experience…"
-                          className="w-full p-3 bg-bg-main border border-border-main rounded-xl text-sm h-20 resize-none outline-none focus:border-text-heading transition-all"
+                          placeholder="e.g. Strong LNG background, 12 years terminal ops experience…" className="h-20"
                         />
+                        </Field>
                       </div>
                       <p className="text-xs text-text-body/55 leading-relaxed">
                         Both <span className="text-text-heading">{confirmMatchResume.fullName}</span> and <span className="text-text-heading">{matchingJob.companyName}</span> will see this suggestion. The candidate can accept or decline.
@@ -3982,7 +3983,7 @@ const handleEditCompany = async (company: any) => {
 
       <AnimatePresence>
         {activeTab === "taxonomy" && (
-          <motion.div key="taxonomy" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-6">
+          <motion.div key="taxonomy" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} className="space-y-6">
             <div className="flex items-center justify-between flex-wrap gap-3">
               <div>
                 <h2 className="font-display text-2xl text-text-heading">Talent Bank Taxonomy</h2>
@@ -4030,12 +4031,12 @@ const handleEditCompany = async (company: any) => {
 
             {/* Add node */}
             <div className="bg-bg-card border border-border-main rounded-2xl p-5">
-              <p className="eyebrow tabular text-text-body/55 mb-3">ADD {taxType.toUpperCase()} NODE</p>
+              <p className="eyebrow tabular text-text-body/55 mb-3">Add a {taxType}</p>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                <input value={newTaxNode.name} onChange={(e) => setNewTaxNode({ ...newTaxNode, name: e.target.value })}
-                  placeholder="Name" className="p-3 bg-bg-main border border-border-main rounded-xl text-sm outline-none focus:border-text-heading" />
-                <select value={newTaxNode.parentId} onChange={(e) => setNewTaxNode({ ...newTaxNode, parentId: e.target.value })}
-                  className="p-3 bg-bg-main border border-border-main rounded-xl text-sm outline-none">
+                <Field label="Name">
+                  <input value={newTaxNode.name} onChange={(e) => setNewTaxNode({ ...newTaxNode, name: e.target.value })} />
+                </Field>
+                <Field label="Parent"><select value={newTaxNode.parentId} onChange={(e) => setNewTaxNode({ ...newTaxNode, parentId: e.target.value })}>
                   <option value="">No parent (top level)</option>
                   {(() => {
                     // A role's parent is a FAMILY (different type); every other
@@ -4049,9 +4050,10 @@ const handleEditCompany = async (company: any) => {
                         <option key={n.id} value={n.id}>{n.name}</option>
                       ));
                   })()}
-                </select>
-                <input value={newTaxNode.aliases} onChange={(e) => setNewTaxNode({ ...newTaxNode, aliases: e.target.value })}
-                  placeholder="Aliases (comma-separated)" className="p-3 bg-bg-main border border-border-main rounded-xl text-sm outline-none focus:border-text-heading" />
+                </select></Field>
+                <Field label="Aliases, separated by commas">
+                  <input value={newTaxNode.aliases} onChange={(e) => setNewTaxNode({ ...newTaxNode, aliases: e.target.value })} />
+                </Field>
                 <button onClick={handleAddTaxNode} disabled={!newTaxNode.name.trim()}
                   className="bg-accent text-white rounded-xl text-sm font-medium hover:brightness-110 disabled:opacity-40 transition-all">
                   Add node
@@ -4084,11 +4086,11 @@ const handleEditCompany = async (company: any) => {
                         <div key={node.id} className={`flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-bg-main group ${indent ? "ml-6" : ""}`}>
                           {editingTaxNode?.id === node.id ? (
                             <>
-                              <input value={editingTaxNode.name} onChange={(e) => setEditingTaxNode({ ...editingTaxNode, name: e.target.value })}
-                                className="flex-1 p-1.5 bg-bg-main border border-accent rounded-lg text-sm outline-none" autoFocus />
-                              <input value={typeof editingTaxNode.aliases === "string" ? editingTaxNode.aliases : (editingTaxNode.aliases || []).join(", ")}
-                                onChange={(e) => setEditingTaxNode({ ...editingTaxNode, aliases: e.target.value })}
-                                placeholder="Aliases" className="flex-1 p-1.5 bg-bg-main border border-border-main rounded-lg text-sm outline-none" />
+                              <Field label="Name" className="flex-1"><input value={editingTaxNode.name} onChange={(e) => setEditingTaxNode({ ...editingTaxNode, name: e.target.value })} autoFocus /></Field>
+                              <Field label="Aliases" className="flex-1">
+                                <input value={typeof editingTaxNode.aliases === "string" ? editingTaxNode.aliases : (editingTaxNode.aliases || []).join(", ")}
+                                onChange={(e) => setEditingTaxNode({ ...editingTaxNode, aliases: e.target.value })} />
+                              </Field>
                               <button onClick={handleSaveTaxNode} className="px-2.5 py-1.5 bg-accent text-white rounded-lg text-[11px] eyebrow tabular">Save</button>
                               <button onClick={() => setEditingTaxNode(null)} className="px-2 py-1.5 text-text-body/55 text-[11px]">Cancel</button>
                             </>
@@ -4149,7 +4151,7 @@ const handleEditCompany = async (company: any) => {
         )}
 
         {activeTab === "batchLogos" && (
-          <motion.div key="batchLogos" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-6">
+          <motion.div key="batchLogos" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} className="space-y-6">
             <div>
               <h2 className="font-display text-2xl text-text-heading">Batch Logo Upload</h2>
               <p className="text-xs text-text-body/55 mt-1 font-medium">
@@ -4169,15 +4171,15 @@ const handleEditCompany = async (company: any) => {
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={{ opacity: 0, transition: LEAVE }}
               onClick={() => setConfirmDeleteCat(null)}
               className="absolute inset-0 bg-primary/40 backdrop-blur-sm"
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-md bg-bg-card rounded-2xl shadow-card overflow-hidden border border-border-main"
+              exit={{ opacity: 0, scale: 0.95, y: 20, transition: LEAVE }}
+              className="dialog-panel relative w-full max-w-md bg-bg-card rounded-2xl shadow-card overflow-hidden border border-border-main"
             >
                <div className="p-8 pb-4 text-center">
                   <div className="w-16 h-16 bg-rust/5 text-rust rounded-2xl flex items-center justify-center mx-auto mb-6">

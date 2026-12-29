@@ -125,7 +125,7 @@ export function CompanyDataTools() {
           <p className="text-[14px] font-semibold text-text-heading">2. Empty company data</p>
           <p className="text-[12px] text-text-body mt-1 mb-3">Deletes all companies with their locations, admin-only data and products, company claims, product recommendations and the sign-up list. Categories stay. Take the backup first.</p>
           <label className="block text-[12px] text-text-body mb-1">Type <b>{PHRASE}</b> to enable</label>
-          <input value={phrase} onChange={(e) => setPhrase(e.target.value)} disabled={!backupTaken || !!busy}
+          <input aria-label={`Type ${PHRASE} to enable`} value={phrase} onChange={(e) => setPhrase(e.target.value)} disabled={!backupTaken || !!busy}
             className="w-full px-3 py-2 bg-bg-main border border-border-main rounded-lg text-[13px] mb-3 disabled:opacity-50" />
           <button onClick={emptyAll} disabled={!backupTaken || phrase !== PHRASE || !!busy}
             className="px-3 py-2 rounded-lg bg-rust text-white text-[13px] font-medium disabled:opacity-40">

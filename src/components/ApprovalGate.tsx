@@ -1,3 +1,4 @@
+import { StatusButton } from "./Effects";
 import { Field, TextField } from "./Field";
 import { useEffect, useMemo, useState } from "react";
 import { Clock, ShieldAlert, LogOut, Search, Building2 } from "lucide-react";
@@ -171,10 +172,8 @@ function CompanyChooser({ uid, profile, onDone, canCancel, onCancel }: { uid?: s
 
       {error && <p role="alert" className="text-[13px] text-rust">{error}</p>}
       <div className="flex gap-2">
-        <button type="button" onClick={submit} disabled={saving}
-          className="px-4 py-2.5 rounded-lg bg-primary text-white text-[14px] font-medium disabled:opacity-50">
-          {saving ? "Saving…" : "Send for approval"}
-        </button>
+        <StatusButton busy={saving} label="Send for approval" busyLabel="Sending…" doneLabel="Sent" onClick={submit}
+          className="px-4 py-2.5 rounded-lg bg-primary text-white text-[14px] font-medium" />
         {canCancel && <button type="button" onClick={onCancel} className="px-4 py-2.5 rounded-lg border border-border-main text-[14px] font-medium text-text-heading">Cancel</button>}
       </div>
     </div>
