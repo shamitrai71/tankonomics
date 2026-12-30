@@ -8,6 +8,8 @@
  *   - Pending connection requests panel
  */
 
+import { PopupHead } from "../components/PopupHead";
+import { EmptyState } from "../components/EmptyState";
 import { LEAVE } from "../lib/motion";
 import { TitlePill } from "../components/PageHeader";
 import { useState, useEffect, useRef } from "react";
@@ -62,7 +64,7 @@ export default function Messages() {
     where("userIds", "array-contains", user?.uid || ""),
   ]);
 
-  const { people: chatUsers } = usePeople(myChats.map((c) => c.participants.find((p: string) => p !== user?.uid)));
+  const { people: chatUsers, loading: loadingUsers } = usePeople(myChats.map((c) => c.participants.find((p: string) => p !== user?.uid)));
   const blocked = useBlocked(user?.uid);
   const [reporting, setReporting] = useState(false);
 
@@ -79,7 +81,7 @@ export default function Messages() {
             const pSnap = await getDoc(doc(db, "users", otherId));
             if (pSnap.exists()) {
               setParticipants([{ ...pSnap.data(), id: pSnap.id }]);
-            }
+            } else setParticipants([{ id: otherId, displayName: "Former member", gone: true }]);
           }
         }
       };
@@ -169,13 +171,13 @@ export default function Messages() {
             </button>
           </div>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-body/40" strokeWidth={1.75} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-soft" strokeWidth={1.75} />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search conversations…"
-              className="w-full bg-bg-main border border-border-main rounded-xl pl-9 pr-3 py-2.5 text-[13px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
+              className="w-full bg-bg-main border border-border-main rounded-xl pl-9 pr-3 py-2.5 text-[13px] text-text-heading placeholder:text-text-soft outline-none focus:border-text-heading transition-all"
             />
           </div>
         </div>
@@ -209,15 +211,9 @@ export default function Messages() {
           )}
 
           {loadingChats ? (
-            <div className="p-8 text-center eyebrow tabular text-text-body/40 animate-pulse">Loading channels…</div>
+            <div className="p-8 text-center eyebrow tabular text-text-soft animate-pulse">Loading channels…</div>
           ) : filteredChats.length === 0 ? (
-            <div className="p-12 text-center">
-              <MessageSquare className="w-10 h-10 text-text-body/25 mx-auto mb-3" strokeWidth={1.5} />
-              <p className="eyebrow tabular text-text-body/55 mb-1">No conversations</p>
-              <p className="text-[13px] text-text-body/65">
-                {searchTerm ? "No results match your search." : "Connect with members to start messaging."}
-              </p>
-            </div>
+            <EmptyState bare icon={MessageSquare} title={searchTerm ? "No matches" : "No conversations yet"} text={searchTerm ? "Try another name." : "Connect with members to start messaging."} />
           ) : (
             <div className="divide-y divide-border-main">
               {filteredChats.map((chat) => {
@@ -244,9 +240,9 @@ export default function Messages() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2 mb-0.5">
                         <p className="text-[14px] font-medium text-text-heading truncate">
-                          {otherUserInList?.displayName || `Member ${otherUid?.slice(0, 5)}`}
+                          {otherUserInList?.displayName || (loadingUsers ? "Loading…" : "Former member")}
                         </p>
-                        <span className="eyebrow tabular text-text-body/45 shrink-0">
+                        <span className="eyebrow tabular text-text-soft shrink-0">
                           {chat.lastMessageAt
                             ? format(
                                 new Date(chat.lastMessageAt?.seconds ? chat.lastMessageAt.seconds * 1000 : chat.lastMessageAt),
@@ -255,7 +251,7 @@ export default function Messages() {
                             : ""}
                         </span>
                       </div>
-                      <p className="text-[12px] text-text-body/60 truncate">
+                      <p className="text-[12px] text-text-soft truncate">
                         {chat.lastMessage || "New conversation…"}
                       </p>
                     </div>
@@ -274,7 +270,7 @@ export default function Messages() {
             <div className="w-16 h-16 bg-bg-card border border-border-main rounded-2xl flex items-center justify-center mx-auto mb-5">
               <ShieldCheck className="w-7 h-7 text-text-heading" strokeWidth={1.75} />
             </div>
-            <h2 className="font-display text-3xl text-text-heading mb-3">Select a conversation</h2>
+            <h2 className="font-display text-xl text-text-heading mb-2">Select a conversation</h2>
             <p className="text-[14px] text-text-body leading-relaxed">
               Choose a conversation from the inbox, or start one with a connection.
             </p>
@@ -284,7 +280,7 @@ export default function Messages() {
             {/* Chat header */}
             <div className="h-20 bg-bg-card border-b border-border-main flex items-center justify-between px-6 z-10">
               <div className="flex items-center gap-4 min-w-0">
-                <button onClick={() => navigate("/messages")} className="md:hidden p-2 text-text-body/60 hover:text-text-heading transition-colors">
+                <button onClick={() => navigate("/messages")} className="md:hidden p-2 text-text-soft hover:text-text-heading transition-colors">
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <div className="w-11 h-11 bg-bg-main rounded-xl border border-border-main overflow-hidden shrink-0">
@@ -297,7 +293,7 @@ export default function Messages() {
                 <div className="min-w-0">
                   <h2 className="text-[15px] font-medium text-text-heading leading-tight truncate">{otherUser?.displayName || "Loading…"}</h2>
                   <div className="flex items-center gap-1.5 mt-1">
-                    <span className="eyebrow tabular text-text-body/55">Direct channel</span>
+                    <span className="eyebrow tabular text-text-soft">Direct channel</span>
                   </div>
                 </div>
               </div>
@@ -305,7 +301,7 @@ export default function Messages() {
                 <button
                   onClick={() => setShowChatOptions(!showChatOptions)}
                   className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
-                    showChatOptions ? "bg-text-heading text-bg-card" : "text-text-body/55 hover:text-text-heading hover:bg-bg-main"
+                    showChatOptions ? "bg-text-heading text-bg-card" : "text-text-soft hover:text-text-heading hover:bg-bg-main"
                   }`}
                   aria-label="Chat options"
                 >
@@ -326,7 +322,7 @@ export default function Messages() {
                           onClick={() => setShowChatOptions(false)}
                           className="w-full text-left px-4 py-2.5 text-[13px] text-text-body hover:bg-bg-main hover:text-text-heading flex items-center gap-2 transition-all"
                         >
-                          <UserIcon className="w-3.5 h-3.5 text-text-body/55" strokeWidth={1.75} /> View profile
+                          <UserIcon className="w-3.5 h-3.5 text-text-soft" strokeWidth={1.75} /> View profile
                         </Link>
                         <button onClick={toggleBlock} className="w-full text-left px-4 py-2.5 text-[13px] text-rust hover:bg-rust/5 flex items-center gap-2 transition-all border-t border-border-main">
                           <X className="w-3.5 h-3.5" strokeWidth={1.75} /> {isBlockedByMe ? "Unblock" : "Block"}
@@ -345,7 +341,7 @@ export default function Messages() {
             <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
               <div className="flex flex-col items-center mb-6">
                 <div className="px-3 py-1 bg-bg-card border border-border-main rounded-full">
-                  <span className="eyebrow tabular text-text-body/45">Conversation opened</span>
+                  <span className="eyebrow tabular text-text-soft">Conversation opened</span>
                 </div>
               </div>
 
@@ -368,7 +364,7 @@ export default function Messages() {
                       >
                         {msg.content}
                       </div>
-                      <span className="eyebrow tabular text-text-body/40 mt-1 px-1">
+                      <span className="eyebrow tabular text-text-soft mt-1 px-1">
                         {msg.createdAt && format(new Date(msg.createdAt.seconds ? msg.createdAt.seconds * 1000 : msg.createdAt), "HH:mm")}
                       </span>
                     </div>
@@ -380,14 +376,16 @@ export default function Messages() {
 
             {/* Message composer */}
             <div className="px-6 py-4 bg-bg-card border-t border-border-main">
-              {isBlockedByMe ? (
+              {otherUser?.gone ? (
+                <p className="text-[14px] text-text-body">This member has left Tankonomics. You can still read the conversation.</p>
+              ) : isBlockedByMe ? (
                 <div className="flex items-center justify-between gap-3 text-[13px] text-text-body">
                   <span>You blocked {otherUser?.displayName}.</span>
                   <button type="button" onClick={toggleBlock} className="font-medium text-text-heading hover:underline">Unblock</button>
                 </div>
               ) : (
               <form onSubmit={handleSendMessage} className="flex items-center gap-2">
-                <button type="button" className="w-10 h-10 text-text-body/40 hover:text-text-heading hover:bg-bg-main rounded-xl flex items-center justify-center transition-all">
+                <button type="button" className="w-10 h-10 text-text-soft hover:text-text-heading hover:bg-bg-main rounded-xl flex items-center justify-center transition-all">
                   <Paperclip className="w-4 h-4" strokeWidth={1.75} />
                 </button>
                 <div className="flex-1 relative">
@@ -396,9 +394,9 @@ export default function Messages() {
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     placeholder="Send a message…"
-                    className="w-full bg-bg-main border border-border-main rounded-xl pl-4 pr-11 py-3 text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
+                    className="w-full bg-bg-main border border-border-main rounded-xl pl-4 pr-11 py-3 text-[14px] text-text-heading placeholder:text-text-soft outline-none focus:border-text-heading transition-all"
                   />
-                  <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-text-body/40 hover:text-accent transition-colors">
+                  <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-text-soft hover:text-accent transition-colors">
                     <Smile className="w-4 h-4" strokeWidth={1.75} />
                   </button>
                 </div>
@@ -436,20 +434,12 @@ export default function Messages() {
               exit={{ opacity: 0, scale: 0.96, y: 12, transition: LEAVE }}
               className="dialog-panel relative w-full max-w-md bg-bg-card border border-border-main rounded-2xl shadow-raised overflow-hidden"
             >
-              <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
-                <div>
-                  <p className="eyebrow tabular text-text-body/55">Preferences</p>
-                  <h2 className="font-display text-2xl text-text-heading mt-1">Inbox settings</h2>
-                </div>
-                <button onClick={() => setShowSettings(false)} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+              <PopupHead title="Inbox settings" onClose={() => setShowSettings(false)} />
               <div className="p-6 space-y-3">
                 <div className="flex items-center justify-between p-4 bg-bg-main rounded-xl border border-border-main">
                   <div>
                     <p className="text-[14px] font-medium text-text-heading">Push notifications</p>
-                    <p className="eyebrow tabular text-text-body/55 mt-0.5">Alerts for new messages</p>
+                    <p className="eyebrow tabular text-text-soft mt-0.5">Alerts for new messages</p>
                   </div>
                   <div className="w-11 h-6 bg-text-heading rounded-full relative">
                     <div className="absolute right-0.5 top-0.5 w-5 h-5 bg-bg-card rounded-full" />
@@ -458,7 +448,7 @@ export default function Messages() {
                 <div className="flex items-center justify-between p-4 bg-bg-main rounded-xl border border-border-main opacity-50">
                   <div>
                     <p className="text-[14px] font-medium text-text-heading">Read receipts</p>
-                    <p className="eyebrow tabular text-text-body/55 mt-0.5">Pro feature</p>
+                    <p className="eyebrow tabular text-text-soft mt-0.5">Pro feature</p>
                   </div>
                   <span className="eyebrow tabular text-accent">Pro</span>
                 </div>

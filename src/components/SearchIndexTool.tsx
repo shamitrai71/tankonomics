@@ -50,7 +50,7 @@ export function SearchIndexTool() {
   };
 
   return (
-    <div className="bg-bg-card p-6 rounded-xl border border-border-main space-y-4">
+    <div className="bg-bg-card p-6 rounded-2xl border border-border-main space-y-4">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h2 className="text-[18px] font-semibold text-text-heading">Site search</h2>
@@ -63,7 +63,7 @@ export function SearchIndexTool() {
         </div>
         {state === "on" && (
           <button onClick={() => rebuild(rows.map((r) => r.collection))} disabled={!!busy}
-            className="px-3 py-2 rounded-lg bg-primary text-white text-[13px] font-medium disabled:opacity-50">
+            className="min-h-11 px-4 rounded-xl bg-primary text-white text-[14px] font-medium disabled:opacity-50">
             {busy ? `Rebuilding ${LABEL[busy] || busy}…` : "Rebuild all"}
           </button>
         )}
@@ -76,7 +76,7 @@ export function SearchIndexTool() {
                 <p className="text-[13px] font-medium text-text-heading">{LABEL[r.collection] || r.type}</p>
                 <p className="text-[12px] text-text-body">{r.count === null ? "Not built" : r.count.toLocaleString("en-IN")}</p>
               </div>
-              <button onClick={() => rebuild([r.collection])} disabled={!!busy} className="text-[12px] font-medium text-primary hover:underline disabled:opacity-50">
+              <button onClick={() => rebuild([r.collection])} disabled={!!busy} className="min-h-11 px-2 text-[13px] font-medium text-primary hover:underline disabled:opacity-50">
                 Rebuild
               </button>
             </div>

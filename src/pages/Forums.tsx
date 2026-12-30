@@ -7,6 +7,7 @@
  *   - Owned-company posting context, multi-category selector
  */
 
+import { EmptyState } from "../components/EmptyState";
 import { LEAVE } from "../lib/motion";
 import { Handoff, SkeletonCards } from "../components/Effects";
 import { Field } from "../components/Field";
@@ -116,7 +117,7 @@ export default function Forums() {
           {/* Sidebar */}
           <aside className={`${showCategories ? "block" : "hidden"} lg:block space-y-6`}>
             <div className="bg-bg-card border border-border-main rounded-2xl p-5">
-              <p className="eyebrow tabular text-text-body/55 mb-4 flex items-center gap-2">
+              <p className="eyebrow tabular text-text-soft mb-4 flex items-center gap-2">
                 <TrendingUp className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                 Categories
               </p>
@@ -159,12 +160,11 @@ export default function Forums() {
                   exit={{ height: 0, opacity: 0, transition: LEAVE }}
                   className="bg-bg-card border border-border-main rounded-2xl overflow-hidden"
                 >
-                  <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
+                  <div className="px-6 py-2 border-b border-border-main flex items-center justify-between">
                     <div>
-                      <p className="eyebrow tabular text-accent">New topic</p>
-                      <h3 className="font-display text-2xl text-text-heading mt-1">Post a topic</h3>
+                      <h2 className="font-display text-lg text-text-heading">Post a topic</h2>
                     </div>
-                    <button onClick={() => setIsCreating(false)} className="text-[13px] text-text-body hover:text-text-heading">
+                    <button onClick={() => setIsCreating(false)} className="min-h-11 text-[14px] font-medium text-text-body hover:text-text-heading">
                       Cancel
                     </button>
                   </div>
@@ -180,7 +180,7 @@ export default function Forums() {
                     </Field>
 
                     <div>
-                      <span className="eyebrow tabular text-text-body/60 mb-2 block">Sectors (select multiple)</span>
+                      <span className="eyebrow tabular text-text-soft mb-2 block">Sectors (select multiple)</span>
                       <CategorySelector
                         categories={categories}
                         selectedIds={newTopic.categoryIds}
@@ -190,7 +190,7 @@ export default function Forums() {
 
                     {ownedCompanies.length > 0 && (
                       <div>
-                        <span className="eyebrow tabular text-text-body/60 mb-2 block">Post as</span>
+                        <span className="eyebrow tabular text-text-soft mb-2 block">Post as</span>
                         <div className="flex flex-wrap gap-2">
                           {isAdmin && <button
                             onClick={() => setNewTopic({ ...newTopic, companyId: "", companyName: "", companyLogo: "" })}
@@ -243,7 +243,7 @@ export default function Forums() {
                     <div className="flex justify-end gap-3 pt-2 border-t border-border-main">
                       <button
                         onClick={() => setIsCreating(false)}
-                        className="px-4 py-2.5 text-[13px] text-text-body hover:text-text-heading"
+                        className="min-h-11 px-4 text-[14px] font-medium text-text-body hover:text-text-heading"
                       >
                         Discard
                       </button>
@@ -264,16 +264,11 @@ export default function Forums() {
             {/* Topics list */}
             <Handoff loading={loading} skeleton={<div className="space-y-3"><SkeletonCards count={3} tile /></div>}>
               {filteredTopics.length === 0 ? (
-              <div className="py-20 text-center bg-bg-card border border-dashed border-border-main rounded-2xl">
-                <MessageSquare className="w-12 h-12 text-text-body/25 mx-auto mb-4" strokeWidth={1.5} />
-                <p className="eyebrow tabular text-text-body/55 mb-1">No topics</p>
-                <h3 className="font-display text-2xl text-text-heading mb-2">No discussions yet.</h3>
-                <p className="text-text-body text-[14px]">
-                  {searchTerm || activeCategory !== "all"
-                    ? "Try adjusting your search or sector filter."
-                    : "Topics started by premium companies show here."}
-                </p>
-              </div>
+              <EmptyState
+                icon={MessageSquare}
+                title={searchTerm || activeCategory !== "all" ? "No matching topics" : "No topics yet"}
+                text={searchTerm || activeCategory !== "all" ? "Try another search or category." : "Topics started by premium companies show here."}
+              />
             ) : (
               <div className="space-y-3">
                 {filteredTopics.map((topic: any) => (
@@ -292,32 +287,32 @@ export default function Forums() {
                             </span>
                           ))}
                           {!(topic.categoryIds || []).some((cid: string) => categories.some((c) => c.id === cid)) && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-bg-main border border-border-main text-text-body/60 eyebrow tabular">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-bg-main border border-border-main text-text-soft eyebrow tabular">
                               {topic.category || "General"}
                             </span>
                           )}
-                          <span className="eyebrow tabular text-text-body/40">·</span>
-                          <span className="eyebrow tabular text-text-body/55 truncate">Started by {topic.authorName}</span>
+                          <span className="eyebrow tabular text-text-soft">·</span>
+                          <span className="eyebrow tabular text-text-soft truncate">Started by {topic.authorName}</span>
                         </div>
                         <h3 className="font-display text-xl text-text-heading leading-tight group-hover:text-accent transition-colors">
                           {topic.title}
                         </h3>
                         <div className="flex items-center gap-4 mt-3 flex-wrap">
-                          <span className="eyebrow tabular text-text-body/55 flex items-center gap-1.5">
+                          <span className="eyebrow tabular text-text-soft flex items-center gap-1.5">
                             <MessageCircle className="w-3 h-3" strokeWidth={1.75} />
                             {topic.replyCount || 0} {(topic.replyCount || 0) === 1 ? "reply" : "replies"}
                           </span>
-                          <span className="eyebrow tabular text-text-body/45 flex items-center gap-1.5">
+                          <span className="eyebrow tabular text-text-soft flex items-center gap-1.5">
                             <Tag className="w-3 h-3" strokeWidth={1.75} />
                             Industry insight
                           </span>
                         </div>
                       </div>
                       <div className="text-right flex flex-col items-end gap-2 shrink-0">
-                        <span className="eyebrow tabular text-text-body/45">
+                        <span className="eyebrow tabular text-text-soft">
                           {topic.createdAt?.seconds ? formatDistanceToNow(topic.createdAt.seconds * 1000) + " ago" : "Just now"}
                         </span>
-                        <div className="w-8 h-8 rounded-lg bg-bg-main border border-border-main flex items-center justify-center text-text-body/50 group-hover:bg-text-heading group-hover:border-text-heading group-hover:text-bg-card group-hover:translate-x-0.5 transition-all">
+                        <div className="w-8 h-8 rounded-lg bg-bg-main border border-border-main flex items-center justify-center text-text-soft group-hover:bg-text-heading group-hover:border-text-heading group-hover:text-bg-card group-hover:translate-x-0.5 transition-all">
                           <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
                         </div>
                       </div>
@@ -330,7 +325,7 @@ export default function Forums() {
                           e.stopPropagation();
                           setSharingTopic(topic);
                         }}
-                        className="p-1.5 rounded-md text-text-body/40 hover:text-text-heading hover:bg-bg-main transition-all"
+                        className="p-1.5 rounded-md text-text-soft hover:text-text-heading hover:bg-bg-main transition-all"
                         title="Share"
                       >
                         <Share2 className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -340,7 +335,7 @@ export default function Forums() {
                           e.stopPropagation();
                           setReportingItem({ item: topic, type: "topic", path: `forum_topics/${topic.id}` });
                         }}
-                        className="p-1.5 rounded-md text-text-body/40 hover:text-rust hover:bg-rust/5 transition-all"
+                        className="p-1.5 rounded-md text-text-soft hover:text-rust hover:bg-rust/5 transition-all"
                         title="Report"
                       >
                         <Flag className="w-3.5 h-3.5" strokeWidth={1.75} />

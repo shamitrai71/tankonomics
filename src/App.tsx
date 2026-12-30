@@ -1,13 +1,15 @@
+import { PopupHead } from "./components/PopupHead";
 import { StatusButton } from "./components/Effects";
 import { LEAVE } from "./lib/motion";
 import { LEGAL_READY } from "./lib/legal";
+import { checkDeadlines } from "./lib/complaintActions";
+import { TermsGate, TermsReminder, needsTerms } from "./components/TermsGate";
 import { FeaturePanels, SiteFooter } from "./components/FrontPage";
 import Legal, { isLegalPath } from "./pages/Legal";
 import { Field } from "./components/Field";
 import { useEffect, useMemo, useState, useRef, createContext, useContext, ReactNode } from "react";
 import { ROLE_LABEL, roleOf, type Role } from "./lib/roles";
-import { companyHqLine } from "./lib/companyFields";
-import { useAllCompanies } from "./lib/companyIndex";
+import { useCompanyNames } from "./lib/companyIndex";
 import { useSiteSearch, type SearchHit } from "./lib/search";
 import { 
   BrowserRouter as Router, 
@@ -49,10 +51,7 @@ import {
   serverTimestamp
 } from "firebase/firestore";
 import { 
-  LayoutDashboard, 
   MessageSquare, 
-  Calendar, 
-  BarChart3, 
   User as UserIcon,
   ChevronDown,
   Settings, 
@@ -62,14 +61,11 @@ import {
   ExternalLink,
   Menu,
   X,
-  ShieldCheck,
   Facebook,
   Mail,
   Lock as LockIcon,
   ChevronRight,
-  Zap,
   Plus,
-  Building2,
   Briefcase,
   Loader2,
   UserPlus,
@@ -230,7 +226,7 @@ function Navbar({ theme }: { theme: any }) {
   // costs one read per company.
   const siteSearch = useSiteSearch(debouncedSearch, searchEnabled);
   const oldSearch = searchEnabled && siteSearch.mode === "old";
-  const { data: searchCompanies } = useAllCompanies(oldSearch);
+  const { data: searchCompanies } = useCompanyNames(oldSearch);
   const { data: searchJobs } = useCollection<any>("jobs", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
   const { data: searchGroups } = useCollection<any>("groups", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
   const { data: searchTopics } = useCollection<any>("forum_topics", [orderBy("createdAt", "desc"), limit(300)], oldSearch);
@@ -289,10 +285,10 @@ function Navbar({ theme }: { theme: any }) {
     ? siteSearch.hits.map((h) => ({ type: h.type, id: h.id, title: h.doc.title, subtitle: hitSubtitle(h), go: () => openHit(h) }))
     : [
     ...searchCompanies
-      .filter((c: any) => matchesAll(c.name, c.description, companyHqLine(c), ...(c.aliases || []), ...(c.formerNames || []), ...(c.brands || [])))
+      .filter((c: any) => matchesAll(c.name, c.city, c.country, c.aka))
       .sort(byRelevance((c: any) => c.name))
       .slice(0, 5)
-      .map((c: any) => ({ type: "Company", id: c.id, title: c.name, subtitle: companyHqLine(c), go: () => navigate(`/business/${c.id}`) })),
+      .map((c: any) => ({ type: "Company", id: c.id, title: c.name, subtitle: [c.city, c.country].filter(Boolean).join(", "), go: () => navigate(`/business/${c.id}`) })),
     ...searchJobs
       .filter((j: any) => matchesAll(j.title, j.companyName, j.description))
       .sort(byRelevance((j: any) => j.title))
@@ -444,7 +440,7 @@ function Navbar({ theme }: { theme: any }) {
                 </div>
               ) : searchResults.length === 0 ? (
                 <div className="p-6 text-center">
-                  <p className="eyebrow tabular text-text-body/50 mb-1">NO RESULTS</p>
+                  <p className="eyebrow tabular text-text-soft mb-1">NO RESULTS</p>
                   <p className="text-[13px] text-text-body">Nothing matches "{debouncedSearch}"</p>
                 </div>
               ) : (
@@ -456,7 +452,7 @@ function Navbar({ theme }: { theme: any }) {
                     }, {})
                   ).map(([type, items]) => (
                     <div key={type} className="mb-1 last:mb-0">
-                      <p className="eyebrow tabular text-text-body/40 px-4 pt-2 pb-1">{RESULT_HEADING[type] || type}</p>
+                      <p className="eyebrow tabular text-text-soft px-4 pt-2 pb-1">{RESULT_HEADING[type] || type}</p>
                       {items.map((r) => (
                         <button
                           key={`${r.type}-${r.id}`}
@@ -465,9 +461,9 @@ function Navbar({ theme }: { theme: any }) {
                         >
                           <span className="flex flex-col min-w-0">
                             <span className="text-[13px] text-text-heading truncate">{r.title}</span>
-                            {r.subtitle && <span className="text-[11px] text-text-body/50 truncate">{r.subtitle}</span>}
+                            {r.subtitle && <span className="text-[12px] text-text-soft truncate">{r.subtitle}</span>}
                           </span>
-                          {r.type === "News" && <ExternalLink className="w-3 h-3 text-text-body/40 shrink-0 mt-0.5" strokeWidth={1.75} />}
+                          {r.type === "News" && <ExternalLink className="w-3 h-3 text-text-soft shrink-0 mt-0.5" strokeWidth={1.75} />}
                         </button>
                       ))}
                     </div>
@@ -552,7 +548,7 @@ function Navbar({ theme }: { theme: any }) {
                       {notifications.length > 0 && (
                         <button
                           onClick={markAllAsRead}
-                          className="text-[11px] font-medium text-text-body hover:text-text-heading transition-colors"
+                          className="text-[12px] font-medium text-text-body hover:text-text-heading transition-colors"
                         >
                           Mark all read
                         </button>
@@ -562,8 +558,8 @@ function Navbar({ theme }: { theme: any }) {
                       {notifications.length === 0 ? (
                         <div className="p-12 text-center">
                           <Bell className="w-7 h-7 text-text-body/25 mx-auto mb-3" strokeWidth={1.5} />
-                          <p className="eyebrow tabular text-text-body/50">No alerts yet</p>
-                          <p className="text-xs text-text-body/40 mt-2">You're all caught up.</p>
+                          <p className="eyebrow tabular text-text-soft">No alerts yet</p>
+                          <p className="text-xs text-text-soft mt-2">You're all caught up.</p>
                         </div>
                       ) : (
                         <div className="divide-y divide-border-main">
@@ -588,7 +584,7 @@ function Navbar({ theme }: { theme: any }) {
                                         notify({ event: "connection", connectionId: n.metadata.connectionId });
                                         await updateDocument("notifications", n.id, { read: true });
                                       }}
-                                      className="px-3 py-1.5 bg-text-heading text-bg-card text-[11px] font-medium rounded-lg hover:brightness-110 flex items-center gap-1.5"
+                                      className="px-3 py-1.5 bg-text-heading text-bg-card text-[12px] font-medium rounded-lg hover:brightness-110 flex items-center gap-1.5"
                                     >
                                       <Check className="w-3 h-3" strokeWidth={2.5} />
                                       Accept
@@ -599,19 +595,19 @@ function Navbar({ theme }: { theme: any }) {
                                         await updateDocument("connections", n.metadata.connectionId, { status: "rejected" });
                                         await updateDocument("notifications", n.id, { read: true });
                                       }}
-                                      className="px-3 py-1.5 bg-bg-main text-text-body text-[11px] font-medium rounded-lg hover:bg-border-main"
+                                      className="px-3 py-1.5 bg-bg-main text-text-body text-[12px] font-medium rounded-lg hover:bg-border-main"
                                     >
                                       Decline
                                     </button>
                                   </div>
                                 )}
-                                <p className="eyebrow tabular text-text-body/40 mt-2">
+                                <p className="eyebrow tabular text-text-soft mt-2">
                                   {n.createdAt && formatDistanceToNow(n.createdAt?.seconds ? new Date(n.createdAt.seconds * 1000) : new Date(n.createdAt), { addSuffix: true })}
                                 </p>
                               </div>
                               <button
                                 onClick={() => deleteNotification(n.id)}
-                                className="p-1.5 opacity-0 group-hover:opacity-100 hover:bg-bg-card hover:text-rust rounded-lg transition-all text-text-body/40"
+                                className="p-1.5 opacity-0 group-hover:opacity-100 hover:bg-bg-card hover:text-rust rounded-lg transition-all text-text-soft"
                                 aria-label="Dismiss"
                               >
                                 <X className="w-3.5 h-3.5" />
@@ -696,7 +692,7 @@ function Navbar({ theme }: { theme: any }) {
           className="fixed inset-0 z-[80] bg-bg-main lg:hidden flex flex-col"
         >
           <div className="h-14 bg-bg-card border-b border-border-main px-4 flex items-center gap-3 shrink-0">
-            <Search className="w-4 h-4 text-text-body/50 shrink-0" />
+            <Search className="w-4 h-4 text-text-soft shrink-0" />
             <input
               ref={mobileSearchInputRef}
               type="text"
@@ -704,7 +700,7 @@ function Navbar({ theme }: { theme: any }) {
               aria-label="Search Tankonomics"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="bg-transparent border-none flex-1 text-[15px] text-text-heading placeholder:text-text-body/45 outline-none"
+              className="bg-transparent border-none flex-1 text-[15px] text-text-heading placeholder:text-text-soft outline-none"
             />
             <button
               onClick={() => { setMobileSearchOpen(false); setSearchTerm(""); }}
@@ -717,14 +713,14 @@ function Navbar({ theme }: { theme: any }) {
 
           <div className="flex-1 overflow-y-auto">
             {debouncedSearch.length < 2 ? (
-              <p className="p-6 text-center text-[13px] text-text-body/50">Keep typing to search…</p>
+              <p className="p-6 text-center text-[13px] text-text-soft">Keep typing to search…</p>
             ) : searchLoading ? (
               <div className="p-4 space-y-2">
                 {[1, 2, 3].map(i => <div key={i} className="h-11 bg-bg-card rounded-lg animate-pulse" />)}
               </div>
             ) : searchResults.length === 0 ? (
               <div className="p-6 text-center">
-                <p className="eyebrow tabular text-text-body/50 mb-1">NO RESULTS</p>
+                <p className="eyebrow tabular text-text-soft mb-1">NO RESULTS</p>
                 <p className="text-[13px] text-text-body">Nothing matches "{debouncedSearch}"</p>
               </div>
             ) : (
@@ -736,7 +732,7 @@ function Navbar({ theme }: { theme: any }) {
                   }, {})
                 ).map(([type, items]) => (
                   <div key={type} className="mb-1 last:mb-0">
-                    <p className="eyebrow tabular text-text-body/40 px-4 pt-3 pb-1">{RESULT_HEADING[type] || type}</p>
+                    <p className="eyebrow tabular text-text-soft px-4 pt-3 pb-1">{RESULT_HEADING[type] || type}</p>
                     {items.map((r) => (
                       <button
                         key={`${r.type}-${r.id}`}
@@ -745,9 +741,9 @@ function Navbar({ theme }: { theme: any }) {
                       >
                         <span className="flex flex-col min-w-0">
                           <span className="text-[14px] text-text-heading truncate">{r.title}</span>
-                          {r.subtitle && <span className="text-[12px] text-text-body/50 truncate">{r.subtitle}</span>}
+                          {r.subtitle && <span className="text-[12px] text-text-soft truncate">{r.subtitle}</span>}
                         </span>
-                        {r.type === "News" && <ExternalLink className="w-3.5 h-3.5 text-text-body/40 shrink-0 mt-0.5" strokeWidth={1.75} />}
+                        {r.type === "News" && <ExternalLink className="w-3.5 h-3.5 text-text-soft shrink-0 mt-0.5" strokeWidth={1.75} />}
                       </button>
                     ))}
                   </div>
@@ -797,25 +793,20 @@ export function NewChatModal({ isOpen, onClose }: { isOpen: boolean, onClose: ()
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-ink/60 backdrop-blur-sm overflow-y-auto">
           <motion.div 
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20, transition: LEAVE }}
             className="dialog-panel w-full max-w-md bg-bg-card rounded-2xl shadow-raised overflow-hidden flex flex-col my-4 sm:my-12 border border-border-main max-h-[90vh]"
           >
-            <div className="p-5 border-b border-border-main">
-               <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-[18px] font-semibold text-text-heading">New message</h2>
-                  <button onClick={onClose} className="p-2 hover:bg-bg-main rounded-xl transition-colors">
-                     <X className="w-5 h-5 text-text-body/40" />
-                  </button>
-               </div>
+            <PopupHead title="New message" onClose={onClose} line={false} />
+            <div className="px-6 pb-5 border-b border-border-main">
                <div className="relative">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/40" />
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-soft" />
                   <input 
                     type="text"
-                    placeholder="Search by name or title..."
+                    placeholder="Search by name or title"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className="w-full pl-12 pr-4 py-3 bg-bg-main border border-border-main rounded-xl text-[15px] outline-none focus:border-primary text-text-heading"
@@ -951,7 +942,7 @@ function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promis
           >
             <GoogleGlyph />
             <span>Continue with Google</span>
-            <ChevronRight className="w-4 h-4 text-text-body/40 group-hover:translate-x-0.5 group-hover:text-text-heading transition-all ml-auto" />
+            <ChevronRight className="w-4 h-4 text-text-soft group-hover:translate-x-0.5 group-hover:text-text-heading transition-all ml-auto" />
           </button>
 
           {/* Secondary providers */}
@@ -982,7 +973,7 @@ function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promis
           {/* Divider */}
           <div className="relative my-8 flex items-center">
             <div className="flex-1 h-px bg-border-main" />
-            <span className="px-4 eyebrow tabular text-text-body/50">or with email</span>
+            <span className="px-4 eyebrow tabular text-text-soft">or with email</span>
             <div className="flex-1 h-px bg-border-main" />
           </div>
 
@@ -1420,6 +1411,14 @@ export default function App() {
     }
   };
 
+  // The server sends deadline warnings while the site is in use, so a visit wakes it.
+  useEffect(() => {
+    if (!user) return;
+    checkDeadlines();
+    const t = setInterval(checkDeadlines, 10 * 60_000);
+    return () => clearInterval(t);
+  }, [user?.uid]);
+
   const logout = async () => {
     await signOut(auth);
     // Reset the URL to root. logout() lives outside the Router, so useNavigate
@@ -1477,8 +1476,10 @@ export default function App() {
           <LegalOr theme={theme}>
           {!user ? (
             <AuthPanel onSignIn={signIn} theme={theme} />
+          ) : needsTerms(privateProfile) ? (
+            <TermsGate uid={user.uid} email={user.email || ""} before={!!privateProfile?.termsVersion} onSignOut={logout} />
           ) : REQUIRE_APPROVAL_TO_VIEW && !isAdmin && profile?.status === "rejected" ? (
-            <ApprovalGate status="rejected" email={user.email} onSignOut={logout} />
+            <ApprovalGate status="rejected" email={user.email} onSignOut={logout} suspended={!!profile?.suspendedAt} />
           ) : REQUIRE_APPROVAL_TO_VIEW && !isAdmin &&
             // Grandfather clause: an existing account from before this gate
             // existed has profile.status === undefined, not "pending" — that
@@ -1494,6 +1495,7 @@ export default function App() {
               <Navbar theme={theme} />
               <BottomBar />
               <div className="min-h-[calc(100vh-var(--header-h,65px))] pb-[var(--bottom-h)]">
+                <TermsReminder uid={user.uid} email={user.email || ""} mine={privateProfile} />
                 <main>
                   <AnimatePresence mode="wait">
                     <Routes>

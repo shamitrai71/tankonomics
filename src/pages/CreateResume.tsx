@@ -249,8 +249,8 @@ export default function CreateResume() {
           <Icon className="w-4 h-4" strokeWidth={1.75} />
         </div>
         <div>
-          <p className="eyebrow tabular text-text-body/55">{eyebrow}</p>
-          <h3 className="font-display text-xl text-text-heading leading-tight">{title}</h3>
+          <p className="eyebrow tabular text-text-soft">{eyebrow}</p>
+          <h3 className="font-display text-lg text-text-heading leading-tight">{title}</h3>
         </div>
       </div>
       {action}
@@ -267,11 +267,11 @@ export default function CreateResume() {
 
   return (
     <div className="min-h-screen bg-bg-main pb-24">
-      <div className="max-w-5xl mx-auto px-4 md:px-6 py-8 md:py-12">
+      <div className="max-w-5xl mx-auto px-4 md:px-6 py-4 md:py-8">
         {/* Back chip */}
         <button
           onClick={() => navigate("/profile")}
-          className="inline-flex items-center gap-2 text-text-body/55 hover:text-text-heading transition-colors mb-8 group"
+          className="inline-flex items-center gap-2 text-text-soft hover:text-text-heading transition-colors mb-4 min-h-11 group"
         >
           <span className="w-8 h-8 rounded-lg bg-bg-card border border-border-main flex items-center justify-center group-hover:bg-text-heading group-hover:text-bg-card group-hover:border-text-heading transition-all">
             <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
@@ -280,16 +280,16 @@ export default function CreateResume() {
         </button>
 
         {/* Hero strip */}
-        <header className="relative mb-10">
+        <header className="relative mb-6">
           <div className="relative">
             <div className="eyebrow tabular text-accent inline-flex items-center gap-2 mb-3">
               {existingResumes.length > 0 ? "Update your record" : "Career blueprint"}
             </div>
             <h1 className="font-display text-[clamp(2.25rem,5vw,4rem)] text-text-heading leading-[0.98]">
-              {existingResumes.length > 0 ? "Refine your blueprint." : "Build your career blueprint."}
+              {existingResumes.length > 0 ? "Refine your blueprint" : "Build your career blueprint"}
             </h1>
             <p className="text-text-body text-[15px] mt-3 max-w-2xl">
-              Your career record for job applications here. Our team also uses it to suggest jobs that may suit you. All fields support recruitment matching — the more complete, the better the match.
+              Your career record for job applications here. Our team also uses it to suggest jobs that may suit you. The more you fill in, the better the match.
             </p>
           </div>
         </header>
@@ -305,11 +305,10 @@ export default function CreateResume() {
                 <span className="w-1.5 h-1.5 rounded-full bg-white" />
                 Required
               </span>
-              <p className="eyebrow tabular text-accent">Domain experience</p>
             </div>
-            <h3 className="font-display text-2xl text-text-heading mb-2 leading-tight">Domain experience</h3>
+            <h3 className="font-display text-lg text-text-heading mb-1">Domain experience</h3>
             <p className="text-[13px] text-text-body mb-6 max-w-xl leading-relaxed">
-              This drives every recruitment search and job match on the platform. Be specific — employers filter by domain and specialisation first.
+              This drives every recruitment search and job match on the platform. Be specific: employers filter by domain and specialisation first.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -389,7 +388,7 @@ export default function CreateResume() {
         <section className="bg-bg-card border border-border-main rounded-2xl p-6 md:p-7 mb-8">
           <div className="mb-6">
             <p className="eyebrow tabular text-accent mb-2">Technical profile</p>
-            <h3 className="font-display text-2xl text-text-heading mb-2 leading-tight">Standards, skills & equipment</h3>
+            <h3 className="font-display text-lg text-text-heading mb-1">Standards, skills & equipment</h3>
             <p className="text-[13px] text-text-body max-w-xl leading-relaxed">
               Optional, but every item you add sharpens your job matches. Employers search on these directly.
             </p>
@@ -444,13 +443,13 @@ export default function CreateResume() {
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="eyebrow tabular text-text-body/60">Preferred work locations</span>
-                  <button onClick={() => handleAddField("preferredLocations")} className="text-accent text-[11px] font-medium hover:underline inline-flex items-center gap-1">
+                  <span className="eyebrow tabular text-text-soft">Preferred work locations</span>
+                  <button onClick={() => handleAddField("preferredLocations")} className="min-h-11 -my-2 px-3 -mr-3 rounded-lg text-accent text-[13px] font-medium hover:bg-accent/10 inline-flex items-center gap-1">
                     + Add location
                   </button>
                 </div>
-                <p className="text-[11px] text-text-body/50 mb-2 leading-relaxed">
-                  Used for job matching — listings in these cities score higher for you.
+                <p className="text-[12px] text-text-soft mb-2 leading-relaxed">
+                  Jobs in these cities rank higher for you.
                 </p>
                 <datalist id="location-suggestions">
                   {LOCATION_SUGGESTIONS.map((city) => (
@@ -458,7 +457,7 @@ export default function CreateResume() {
                   ))}
                 </datalist>
                 {formData.preferredLocations.length === 0 && (
-                  <button onClick={() => handleAddField("preferredLocations")} className="text-[13px] text-text-body/50 italic">
+                  <button onClick={() => handleAddField("preferredLocations")} className="w-full min-h-11 px-4 rounded-xl border border-dashed border-border-main text-left text-[14px] text-text-soft hover:border-accent hover:text-accent transition-colors">
                     e.g. Rotterdam, Singapore, Fujairah…
                   </button>
                 )}
@@ -532,10 +531,10 @@ export default function CreateResume() {
 
               <div className="pt-2">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="eyebrow tabular text-text-body/60">Key technical skills</span>
+                  <span className="eyebrow tabular text-text-soft">Key technical skills</span>
                   <button
                     onClick={() => handleAddField("additionalSkills")}
-                    className="inline-flex items-center gap-1 eyebrow tabular text-accent hover:underline"
+                    className="min-h-11 -my-2 px-3 -mr-3 rounded-lg text-accent text-[13px] font-medium hover:bg-accent/10 inline-flex items-center gap-1"
                   >
                     <Plus className="w-3 h-3" strokeWidth={1.75} /> Add
                   </button>
@@ -551,14 +550,15 @@ export default function CreateResume() {
                       />
                       <button
                         onClick={() => handleRemoveField("additionalSkills", idx)}
-                        className="w-4 h-4 rounded-full hover:bg-accent/20 flex items-center justify-center transition-colors"
+                        aria-label="Remove skill"
+                        className="w-11 h-11 lg:w-7 lg:h-7 -my-2 -mr-2 rounded-full hover:bg-accent/20 flex items-center justify-center transition-colors"
                       >
-                        <X className="w-2.5 h-2.5" />
+                        <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   ))}
                   {formData.additionalSkills.length === 0 && (
-                    <button onClick={() => handleAddField("additionalSkills")} className="text-[13px] text-text-body/50 italic">
+                    <button onClick={() => handleAddField("additionalSkills")} className="w-full min-h-11 px-4 rounded-xl border border-dashed border-border-main text-left text-[14px] text-text-soft hover:border-accent hover:text-accent transition-colors">
                       Add your first skill…
                     </button>
                   )}
@@ -600,12 +600,12 @@ export default function CreateResume() {
 
             {/* Past roles */}
             <div>
-              <p className="eyebrow tabular text-text-body/55 mb-3">Past engagements</p>
+              <p className="eyebrow tabular text-text-soft mb-3">Past engagements</p>
               <div className="space-y-2">
                 {formData.pastJobs.length === 0 ? (
                   <button
                     onClick={handleAddJob}
-                    className="w-full py-8 bg-bg-main border border-dashed border-border-main rounded-xl text-[13px] text-text-body/55 hover:border-text-heading hover:text-text-heading transition-all flex items-center justify-center gap-2"
+                    className="w-full py-8 bg-bg-main border border-dashed border-border-main rounded-xl text-[13px] text-text-soft hover:border-text-heading hover:text-text-heading transition-all flex items-center justify-center gap-2"
                   >
                     <Plus className="w-4 h-4" strokeWidth={1.75} />
                     Add a previous role
@@ -653,17 +653,17 @@ const list = [...formData.pastJobs];
             {/* Academic */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <p className="eyebrow tabular text-text-body/55 flex items-center gap-1.5">
+                <p className="eyebrow tabular text-text-soft flex items-center gap-1.5">
                   <GraduationCap className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                   Academic
                 </p>
-                <button onClick={() => handleAddField("qualifications")} className="text-accent text-[11px] font-medium hover:underline inline-flex items-center gap-1">
+                <button onClick={() => handleAddField("qualifications")} className="min-h-11 -my-2 px-3 -mr-3 rounded-lg text-accent text-[13px] font-medium hover:bg-accent/10 inline-flex items-center gap-1">
                   <Plus className="w-3 h-3" strokeWidth={1.75} /> Add
                 </button>
               </div>
               <div className="space-y-2">
                 {formData.qualifications.length === 0 ? (
-                  <p className="text-[13px] text-text-body/45 italic px-3 py-2">No qualifications added.</p>
+                  <p className="text-[13px] text-text-soft px-4 min-h-11 flex items-center rounded-xl bg-bg-main">No qualifications added.</p>
                 ) : (
                   formData.qualifications.map((item: string, idx: number) => (
                     <div key={idx} className="flex items-center gap-1.5 group">
@@ -683,17 +683,17 @@ const list = [...formData.pastJobs];
             {/* Certifications */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <p className="eyebrow tabular text-text-body/55 flex items-center gap-1.5">
+                <p className="eyebrow tabular text-text-soft flex items-center gap-1.5">
                   <Award className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                   Certifications
                 </p>
-                <button onClick={() => handleAddField("certifications")} className="text-accent text-[11px] font-medium hover:underline inline-flex items-center gap-1">
+                <button onClick={() => handleAddField("certifications")} className="min-h-11 -my-2 px-3 -mr-3 rounded-lg text-accent text-[13px] font-medium hover:bg-accent/10 inline-flex items-center gap-1">
                   <Plus className="w-3 h-3" strokeWidth={1.75} /> Add
                 </button>
               </div>
               <div className="space-y-2">
                 {formData.certifications.length === 0 ? (
-                  <p className="text-[13px] text-text-body/45 italic px-3 py-2">e.g. API 653, NEBOSH, ISO 9001 lead auditor</p>
+                  <p className="text-[13px] text-text-soft px-4 min-h-11 flex items-center rounded-xl bg-bg-main">e.g. API 653, NEBOSH, ISO 9001 lead auditor</p>
                 ) : (
                   formData.certifications.map((item: string, idx: number) => (
                     <div key={idx} className="flex items-center gap-1.5 group">
@@ -713,17 +713,17 @@ const list = [...formData.pastJobs];
             {/* Additional courses */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <p className="eyebrow tabular text-text-body/55 flex items-center gap-1.5">
+                <p className="eyebrow tabular text-text-soft flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                   Additional courses
                 </p>
-                <button onClick={() => handleAddField("additionalCourses")} className="text-accent text-[11px] font-medium hover:underline inline-flex items-center gap-1">
+                <button onClick={() => handleAddField("additionalCourses")} className="min-h-11 -my-2 px-3 -mr-3 rounded-lg text-accent text-[13px] font-medium hover:bg-accent/10 inline-flex items-center gap-1">
                   <Plus className="w-3 h-3" strokeWidth={1.75} /> Add
                 </button>
               </div>
               <div className="space-y-2">
                 {formData.additionalCourses.length === 0 ? (
-                  <p className="text-[13px] text-text-body/45 italic px-3 py-2">Workshops, trade shows, short courses</p>
+                  <p className="text-[13px] text-text-soft px-4 min-h-11 flex items-center rounded-xl bg-bg-main">Workshops, trade shows, short courses</p>
                 ) : (
                   formData.additionalCourses.map((item: string, idx: number) => (
                     <div key={idx} className="flex items-center gap-1.5 group">
@@ -750,17 +750,17 @@ const list = [...formData.pastJobs];
             {/* Travel */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <p className="eyebrow tabular text-text-body/55 flex items-center gap-1.5">
+                <p className="eyebrow tabular text-text-soft flex items-center gap-1.5">
                   <Globe className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                   Countries travelled
                 </p>
-                <button onClick={() => handleAddField("countriesTravelled")} className="text-accent text-[11px] font-medium hover:underline inline-flex items-center gap-1">
+                <button onClick={() => handleAddField("countriesTravelled")} className="min-h-11 -my-2 px-3 -mr-3 rounded-lg text-accent text-[13px] font-medium hover:bg-accent/10 inline-flex items-center gap-1">
                   <Plus className="w-3 h-3" strokeWidth={1.75} /> Add
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {formData.countriesTravelled.length === 0 && (
-                  <p className="text-[13px] text-text-body/45 italic">No travel logged yet.</p>
+                  <p className="w-full text-[13px] text-text-soft px-4 min-h-11 flex items-center rounded-xl bg-bg-main">No travel logged yet.</p>
                 )}
                 {formData.countriesTravelled.map((item: string, idx: number) => (
                   <div key={idx} className="flex items-center gap-1 bg-bg-main border border-border-main rounded-full eyebrow tabular pl-2.5 pr-1 py-1 group">
@@ -772,9 +772,9 @@ const list = [...formData.pastJobs];
                     />
                     <button
                       onClick={() => handleRemoveField("countriesTravelled", idx)}
-                      className="w-4 h-4 rounded-full hover:bg-border-main flex items-center justify-center text-text-body/50 transition-colors"
+                      className="w-4 h-4 rounded-full hover:bg-border-main flex items-center justify-center text-text-soft transition-colors"
                     >
-                      <X className="w-2.5 h-2.5" />
+                      <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 ))}
@@ -784,17 +784,17 @@ const list = [...formData.pastJobs];
             {/* Hobbies */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <p className="eyebrow tabular text-text-body/55 flex items-center gap-1.5">
+                <p className="eyebrow tabular text-text-soft flex items-center gap-1.5">
                   <Heart className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                   Lifestyle &amp; hobbies
                 </p>
-                <button onClick={() => handleAddField("hobbies")} className="text-accent text-[11px] font-medium hover:underline inline-flex items-center gap-1">
+                <button onClick={() => handleAddField("hobbies")} className="min-h-11 -my-2 px-3 -mr-3 rounded-lg text-accent text-[13px] font-medium hover:bg-accent/10 inline-flex items-center gap-1">
                   <Plus className="w-3 h-3" strokeWidth={1.75} /> Add
                 </button>
               </div>
               <div className="space-y-2">
                 {formData.hobbies.length === 0 ? (
-                  <p className="text-[13px] text-text-body/45 italic">Adds personal context for cultural fit.</p>
+                  <p className="w-full text-[13px] text-text-soft px-4 min-h-11 flex items-center rounded-xl bg-bg-main">Optional: anything that says more about you.</p>
                 ) : (
                   formData.hobbies.map((item: string, idx: number) => (
                     <div key={idx} className="flex items-center gap-1.5 group">
@@ -820,7 +820,7 @@ const list = [...formData.pastJobs];
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setFormData({ ...formData, isLocked: !formData.isLocked })}
-              className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-[12px] font-medium transition-all border ${
+              className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl min-h-11 text-left leading-tight text-[13px] font-medium transition-all border ${
                 formData.isLocked
                   ? "bg-rust/5 text-rust border-rust/20"
                   : "bg-accent/10 text-accent border-accent/20"
@@ -858,7 +858,7 @@ const list = [...formData.pastJobs];
               ) : (
                 <Save className="w-4 h-4" strokeWidth={1.75} />
               )}
-              {existingResumes.length > 0 ? "Update blueprint" : "Save blueprint"}
+              {existingResumes.length > 0 ? "Update" : "Save"}<span className="hidden sm:inline -ml-1">blueprint</span>
             </button>
           </div>
         </div>

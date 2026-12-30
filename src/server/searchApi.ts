@@ -46,19 +46,33 @@ export function scopedKey(parentKey: string, params: Record<string, any>): strin
   return Buffer.from(digest + parentKey.slice(0, 4) + body).toString("base64");
 }
 
+const typesense = (config: SearchConfig) => async (path: string, init: RequestInit = {}, okStatus: number[] = []) => {
+  const res = await fetch(config.host + path, {
+    ...init,
+    headers: { "X-TYPESENSE-API-KEY": config.adminKey, "Content-Type": "application/json", ...(init.headers || {}) },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!res.ok && !okStatus.includes(res.status)) throw new Error(`Typesense ${res.status} on ${path.split("?")[0]}: ${(await res.text()).slice(0, 300)}`);
+  return res;
+};
+
+/** Copy one record into the index again, or take it out when it is gone. */
+export async function syncRecord(config: SearchConfig, deps: Pick<SearchDeps, "getDoc">, collection: string, id: string): Promise<boolean> {
+  const def = INDEX_BY_COLLECTION.get(collection);
+  if (!def) return false;
+  const ts = typesense(config), snap = await deps.getDoc(collection, id);
+  const doc = snap.exists ? def.toDoc(id, snap.data) : null;
+  // 404 is fine in both cases: nothing to remove, or the index is not built yet.
+  if (doc) await ts(`/collections/${collection}/documents?action=upsert`, { method: "POST", body: JSON.stringify(doc) }, [404]);
+  else await ts(`/collections/${collection}/documents/${encodeURIComponent(id)}`, { method: "DELETE" }, [404]);
+  return !!doc;
+}
+
 export function createSearchRouter(config: SearchConfig | null, deps: SearchDeps): Router {
   const router = Router();
   router.use(json({ limit: "10kb" }));
 
-  const ts = async (path: string, init: RequestInit = {}, okStatus: number[] = []) => {
-    const res = await fetch(config!.host + path, {
-      ...init,
-      headers: { "X-TYPESENSE-API-KEY": config!.adminKey, "Content-Type": "application/json", ...(init.headers || {}) },
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (!res.ok && !okStatus.includes(res.status)) throw new Error(`Typesense ${res.status} on ${path.split("?")[0]}: ${(await res.text()).slice(0, 300)}`);
-    return res;
-  };
+  const ts: ReturnType<typeof typesense> = (...a) => typesense(config!)(...a);
 
   const caller = (req: Request, res: Response) => approvedCaller(deps, req, res);
 
@@ -99,12 +113,7 @@ export function createSearchRouter(config: SearchConfig | null, deps: SearchDeps
     const id = String(req.body?.id || "");
     if (!def || !/^[A-Za-z0-9_-]{1,200}$/.test(id)) return res.status(400).json({ error: "Unknown record." });
     if (!me.admin && tooMany(me.uid)) return res.status(429).json({ error: "Too many updates. Try again in a minute." });
-    const snap = await deps.getDoc(def.collection, id);
-    const doc = snap.exists ? def.toDoc(id, snap.data) : null;
-    // 404 is fine in both cases: nothing to remove, or the index is not built yet.
-    if (doc) await ts(`/collections/${def.collection}/documents?action=upsert`, { method: "POST", body: JSON.stringify(doc) }, [404]);
-    else await ts(`/collections/${def.collection}/documents/${encodeURIComponent(id)}`, { method: "DELETE" }, [404]);
-    res.json({ enabled: true, indexed: !!doc });
+    res.json({ enabled: true, indexed: await syncRecord(config, deps, def.collection, id) });
   }));
 
   router.get("/status", run(async (req, res) => {

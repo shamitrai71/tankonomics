@@ -20,7 +20,7 @@ export function SafeImage({
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
-      <div className={`flex items-center justify-center bg-bg-main text-text-body/40 ${className}`} aria-hidden="true">
+      <div className={`flex items-center justify-center bg-bg-main text-text-soft ${className}`} aria-hidden="true">
         {fallback ?? <ImageOff className="w-6 h-6" strokeWidth={1.5} />}
       </div>
     );

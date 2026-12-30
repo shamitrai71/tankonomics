@@ -159,8 +159,11 @@ test("13 blocking works both ways", () => {
   no(can("get", "blocks/ann_bob", bob, undefined, w), "learning who blocked you"); no(can("delete", "blocks/ann_bob", bob, undefined, w), "unblocking yourself"); yes(can("delete", "blocks/ann_bob", ann, undefined, w), "unblocking");
   const w2 = world({ "blocks/cat_ann": { blockerUid: "cat", blockedUid: "ann" } });
   no(can("create", "connections/ann_cat", ann, { userIds: ["ann", "cat"], status: "pending", requesterId: "ann", createdAt: now }, w2), "request to someone who blocked you");
-  yes(can("create", "reports/x", ann, { targetId: "bob", targetType: "profile", targetPath: "users/bob", reason: "spam", reporterUid: "ann", createdAt: now }), "reporting a person");
-  yes(can("create", "reports/x", ann, { targetId: "t", targetType: "topic", reason: "spam", reporterUid: "ann", createdAt: now }), "reporting a topic");
+  no(can("create", "reports/x", ann, { targetId: "bob", targetType: "profile", targetPath: "users/bob", reason: "spam", reporterUid: "ann", createdAt: now }), "a complaint without a deadline, straight from the browser");
+  const w3 = world({ "reports/o": { status: "pending" }, "reports/d": { status: "resolved" }, "removed_content/r": { path: "posts/x" } });
+  no(can("update", "reports/o", boss, { status: "dismissed" }, w3), "settling without telling anyone"); no(can("delete", "reports/o", boss, undefined, w3), "deleting an open complaint"); yes(can("delete", "reports/d", boss, undefined, w3), "deleting a settled one");
+  yes(can("get", "reports/o", boss, undefined, w3), "admin"); no(can("get", "reports/o", ann, undefined, w3), "member");
+  yes(can("get", "removed_content/r", boss, undefined, w3), "admin reads a copy"); no(can("get", "removed_content/r", ann, undefined, w3), "member reads a copy"); no(can("delete", "removed_content/r", boss, undefined, w3), "deleting a copy early");
 });
 
 test("14 only the server counts votes", () => {
@@ -266,4 +269,13 @@ test("21 likes in groups", () => {
   w.set(P, { ...w.get(P), likes: ["ann", "own"], likesCount: 2 });
   yes(can("update", P, ann, { likes: ["own"], likesCount: 1 }, w), "taking it back"); no(can("update", P, ann, { likes: ["ann"], likesCount: 1 }, w), "removing another person"); no(can("update", P, ann, { likes: ["ann", "own", "ann"], likesCount: 3 }, w), "listed twice");
   yes(can("update", P, ann, { commentsCount: 1 }, w), "commenting");
+});
+
+test("agreement to the terms carries the server's time, and closed accounts are for admins", () => {
+  yes(can("update", "user_private/ann", ann, { termsVersion: "26 January 2027", termsAcceptedAt: now, updatedAt: now }), "agreeing");
+  no(can("update", "user_private/ann", ann, { termsVersion: "26 January 2027", termsAcceptedAt: old }), "backdating"); no(can("update", "user_private/ann", ann, { termsVersion: "26 January 2027" }), "no date");
+  no(can("update", "user_private/ann", bob, { termsVersion: "x", termsAcceptedAt: now }), "for someone else");
+  const w = world({ "user_private/ann": { email: "ann@x.com", termsVersion: "v1", termsAcceptedAt: old }, "closed_accounts/z": { name: "Z", email: "z@x.com" } });
+  yes(can("update", "user_private/ann", ann, { savedJobs: ["j"], updatedAt: now }, w), "saving a job later"); yes(can("update", "user_private/ann", ann, { termsRemindedAt: now }, w), "seen the reminder"); no(can("update", "user_private/ann", ann, { termsAcceptedAt: now, termsVersion: null }, w), "removing the version");
+  yes(can("get", "closed_accounts/z", boss, undefined, w), "admin"); no(can("get", "closed_accounts/z", ann, undefined, w), "member"); no(can("create", "closed_accounts/y", boss, { name: "Y" }, w), "written by a browser");
 });

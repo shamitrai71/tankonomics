@@ -38,7 +38,7 @@ export function TierGate({
         {icon}
       </div>
       <p className="text-[14px] font-medium text-text-heading mb-1">{title}</p>
-      <p className="text-[12px] text-text-body/70 leading-relaxed max-w-sm mx-auto">{body}</p>
+      <p className="text-[12px] text-text-soft leading-relaxed max-w-sm mx-auto">{body}</p>
       {cta && (
         <button
           onClick={cta.onClick}

@@ -99,6 +99,17 @@ export function formatEventRange(event: { date: string; endDate?: string }): Eve
   };
 }
 
+/** "Starts in 19 days", "Starts tomorrow", "On now"; nothing once it is over. */
+export function startsIn(event: { date: string; endDate?: string }, now = new Date()): string {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const first = parseDay(event.date);
+  const last = event.endDate ? parseDay(event.endDate) : first;
+  const days = Math.round((first.getTime() - today.getTime()) / 86400000);
+  if (Number.isNaN(days) || last < today) return "";
+  if (days <= 0) return "On now";
+  return days === 1 ? "Starts tomorrow" : `Starts in ${days} days`;
+}
+
 /** Google Calendar deep-link, respecting multi-day endDate. */
 export function getGoogleCalendarLink(event: any): string {
   const title = encodeURIComponent(event.title || "");

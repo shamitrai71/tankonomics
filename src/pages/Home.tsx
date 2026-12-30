@@ -19,6 +19,8 @@
  * Items carry type "post" or "news"; both take reactions, comments and shares.
  */
 
+import { PopupHead } from "../components/PopupHead";
+import { EmptyState } from "../components/EmptyState";
 import { LEAVE } from "../lib/motion";
 import { Handoff, HoldButton, LikeHeart, ProgressButton, RollingNumber, SkeletonCards } from "../components/Effects";
 import { saveReaction, useMyReactions, withReaction, type Reaction } from "../lib/reactions";
@@ -37,10 +39,10 @@ import { TierGate } from "../components/TierGate";
 import { useCollection, createDocument, updateDocument, removeDocument } from "../hooks/useFirestore";
 import { increment, orderBy, serverTimestamp, where } from "firebase/firestore";
 import { uploadImage, isInlineImage, migrateDataUrlToStorage } from "../lib/uploadImage";
+import { IMAGE_LEFT, removeContent } from "../lib/complaintActions";
 import ReportModal from "../components/ReportModal";
 import {
   Globe,
-  Heart,
   Users,
   MessageCircle,
   Share2,
@@ -53,21 +55,18 @@ import {
   Check,
   Flag,
   Play,
-  User,
   Building2,
   Trash2,
   Sparkles,
   Loader2,
   Quote,
   Newspaper,
-  Clock,
   ExternalLink,
-  ShieldCheck,
 } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { notify, technicalTip } from "../lib/actions";
-import { toast, confirmDialog } from "../lib/dialogs";
+import { toast, confirmDialog, promptDialog } from "../lib/dialogs";
 
 const getVideoInfo = (content: string) => {
   const youtubeRegex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
@@ -129,17 +128,9 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
       <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20, transition: LEAVE }} className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-lg relative z-10 overflow-hidden flex flex-col max-h-[80vh]">
-        <div className="px-5 py-4 border-b border-border-main flex items-center justify-between sticky top-0 bg-bg-card z-20">
-          <div>
-            <p className="eyebrow tabular text-text-body/55">Thread</p>
-            <h2 className="font-display text-xl text-text-heading">Discussion</h2>
-          </div>
-          <button onClick={onClose} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
-            <CloseIcon className="w-4 h-4" />
-          </button>
-        </div>
+        <PopupHead title="Comments" onClose={onClose} />
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar">
           {/* Original post */}
           {isNews ? (
           <div className="pb-5 border-b border-border-main">
@@ -152,7 +143,7 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
             <img src={post.authorPhoto || `https://api.dicebear.com/7.x/initials/svg?seed=${post.authorName}`} className="w-9 h-9 rounded-lg border border-border-main shrink-0" alt="" />
             <div className="min-w-0">
               <p className="text-[13px] font-medium text-text-heading leading-tight">{post.authorName}</p>
-              {post.authorJobTitle && <p className="eyebrow tabular text-text-body/55 mt-0.5">{post.authorJobTitle}</p>}
+              {post.authorJobTitle && <p className="eyebrow tabular text-text-soft mt-0.5">{post.authorJobTitle}</p>}
               <p className="text-[14px] text-text-body leading-relaxed mt-2">{post.content}</p>
             </div>
           </div>
@@ -160,11 +151,11 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
 
           {/* Comments */}
           {loading ? (
-            <p className="text-center py-10 eyebrow tabular text-text-body/40 animate-pulse">Loading contributions…</p>
+            <p className="text-center py-10 eyebrow tabular text-text-soft animate-pulse">Loading contributions…</p>
           ) : comments.length === 0 ? (
             <div className="text-center py-10">
               <MessageCircle className="w-8 h-8 text-text-body/25 mx-auto mb-3" strokeWidth={1.5} />
-              <p className="text-text-body/50 text-[14px]">No comments yet. Start the conversation.</p>
+              <p className="text-text-soft text-[14px]">No comments yet. Start the conversation.</p>
             </div>
           ) : (
             comments.map((comment: any) => (
@@ -174,9 +165,9 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
                   <div className="flex items-start justify-between mb-1.5 gap-2">
                     <div className="min-w-0">
                       <p className="text-[13px] font-medium text-text-heading leading-tight truncate">{comment.authorName}</p>
-                      {comment.authorJobTitle && <p className="eyebrow tabular text-text-body/55 mt-0.5">{comment.authorJobTitle}</p>}
+                      {comment.authorJobTitle && <p className="eyebrow tabular text-text-soft mt-0.5">{comment.authorJobTitle}</p>}
                     </div>
-                    <p className="eyebrow tabular text-text-body/40 shrink-0">
+                    <p className="eyebrow tabular text-text-soft shrink-0">
                       {comment.createdAt?.seconds ? formatDistanceToNow(comment.createdAt.seconds * 1000) + " ago" : "Just now"}
                     </p>
                   </div>
@@ -187,13 +178,13 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
                         <Quote className="w-3 h-3" strokeWidth={1.75} />
                         {comment.quote.authorName} wrote
                       </p>
-                      <p className="text-[12px] italic text-text-body/75 line-clamp-2 leading-relaxed">"{comment.quote.content}"</p>
+                      <p className="text-[12px] italic text-text-soft line-clamp-2 leading-relaxed">"{comment.quote.content}"</p>
                     </div>
                   )}
                   <p className="text-[14px] text-text-body leading-relaxed">{comment.content}</p>
 
                   <div className="mt-2 flex justify-end gap-2">
-                    <button onClick={() => setQuotingComment(comment)} className="eyebrow tabular text-text-body/40 hover:text-text-heading transition-colors flex items-center gap-1">
+                    <button onClick={() => setQuotingComment(comment)} className="eyebrow tabular text-text-soft hover:text-text-heading transition-colors flex items-center gap-1">
                       <Quote className="w-2.5 h-2.5" /> Quote
                     </button>
                     <button onClick={() => setReportingItem({ item: comment, type: "comment", path: `${basePath}/${post.id}/comments/${comment.id}` })} className="eyebrow tabular text-text-body/30 hover:text-rust transition-colors flex items-center gap-1">
@@ -216,26 +207,27 @@ function CommentsModal({ post, onClose, setReportingItem }: { post: any; onClose
                 <div className="flex-1 overflow-hidden">
                   <div className="flex items-center justify-between mb-1">
                     <p className="eyebrow tabular text-accent">REPLYING TO {quotingComment.authorName}</p>
-                    <button onClick={() => setQuotingComment(null)} className="p-1 hover:bg-bg-main rounded text-text-body/50">
+                    <button onClick={() => setQuotingComment(null)} className="p-1 hover:bg-bg-main rounded text-text-soft">
                       <CloseIcon className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <p className="text-[12px] text-text-body/70 italic line-clamp-2">"{quotingComment.content}"</p>
+                  <p className="text-[12px] text-text-soft italic line-clamp-2">"{quotingComment.content}"</p>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
           <div className="flex gap-2">
             <img src={user?.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${user?.displayName || "U"}`} className="w-9 h-9 rounded-lg border border-border-main shrink-0" alt="" />
-            <div className="flex-1 flex gap-2">
+            <div className="flex-1 min-w-0 flex gap-2">
               <input
+                aria-label="Write a comment"
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
                 placeholder="Write a comment…"
-                className="flex-1 bg-bg-card border border-border-main rounded-xl px-4 py-2.5 text-[14px] focus:border-text-heading outline-none transition-colors"
+                className="flex-1 min-w-0 min-h-11 bg-bg-card border border-border-main rounded-xl px-4 text-[14px] focus:border-text-heading outline-none transition-colors"
                 onKeyDown={(e) => { if (e.key === "Enter") handleAddComment(); }}
               />
-              <button onClick={handleAddComment} disabled={!commentText.trim() || isSubmitting} className="bg-text-heading text-bg-card p-2.5 rounded-xl disabled:opacity-40 hover:brightness-110 transition-all" aria-label="Send comment">
+              <button onClick={handleAddComment} disabled={!commentText.trim() || isSubmitting} className="bg-text-heading text-bg-card w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-xl disabled:opacity-40 hover:brightness-110 transition-all" aria-label="Send comment">
                 <Send className="w-4 h-4" strokeWidth={1.75} />
               </button>
             </div>
@@ -317,30 +309,22 @@ function RepostModal({ post, onClose }: { post: any; onClose: () => void }) {
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
       <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20, transition: LEAVE }} className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-md relative z-10 overflow-hidden">
-        <div className="px-5 py-4 border-b border-border-main flex items-center justify-between">
-          <div>
-            <p className="eyebrow tabular text-text-body/55">Distribute</p>
-            <h2 className="font-display text-xl text-text-heading">{isNews ? "Share this story" : "Share this post"}</h2>
-          </div>
-          <button onClick={onClose} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
-            <CloseIcon className="w-4 h-4" />
-          </button>
-        </div>
+        <PopupHead title={isNews ? "Share this story" : "Share this post"} onClose={onClose} />
 
-        <div className="p-5 space-y-5">
+        <div className="p-6 space-y-5">
           {/* Repost */}
           <div>
-            <p className="eyebrow tabular text-text-body/55 mb-2 flex items-center gap-2">
+            <p className="eyebrow tabular text-text-soft mb-2 flex items-center gap-2">
               <Repeat2 className="w-3.5 h-3.5" strokeWidth={1.75} /> Repost to your feed
             </p>
             <textarea
               value={repostText}
               onChange={(e) => setRepostText(e.target.value)}
               placeholder="Add a comment (optional)…"
-              className="w-full bg-bg-main border border-border-main rounded-xl p-3 text-[14px] focus:border-text-heading outline-none h-20 resize-none transition-colors text-text-body placeholder:text-text-body/40"
+              className="w-full bg-bg-main border border-border-main rounded-xl p-3 text-[14px] focus:border-text-heading outline-none h-20 resize-none transition-colors text-text-body placeholder:text-text-soft"
             />
-            <div className="mt-2 p-3 bg-bg-main border border-border-main rounded-lg italic text-[12px] text-text-body/65 line-clamp-2">
-              "{summary}"
+            <div className="mt-2 p-3 bg-bg-main border border-border-main rounded-lg">
+              <p className="text-[13px] text-text-body line-clamp-2">{summary}</p>
             </div>
             <button onClick={handleRepost} disabled={isReposting} className="mt-3 w-full inline-flex items-center justify-center gap-2 bg-text-heading text-bg-card py-3 rounded-xl text-[14px] font-medium hover:brightness-110 disabled:opacity-50 transition-all">
               {isReposting ? <><Loader2 className="w-4 h-4 animate-spin" /> Sharing…</> : <>Repost <Send className="w-4 h-4" strokeWidth={1.75} /></>}
@@ -349,13 +333,13 @@ function RepostModal({ post, onClose }: { post: any; onClose: () => void }) {
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border-main" /></div>
-            <p className="relative flex justify-center bg-bg-card eyebrow tabular text-text-body/40 px-3">OR</p>
+            <p className="relative w-fit mx-auto bg-bg-card text-[13px] text-text-body px-3">or</p>
           </div>
 
           {/* External share */}
           <div>
-            <p className="eyebrow tabular text-text-body/55 mb-2 flex items-center gap-2">
-              <LinkIcon className="w-3.5 h-3.5" strokeWidth={1.75} /> Share externally
+            <p className="eyebrow tabular text-text-soft mb-2 flex items-center gap-2">
+              <LinkIcon className="w-3.5 h-3.5" strokeWidth={1.75} /> Outside Tankonomics
             </p>
             <div className="grid grid-cols-2 gap-2">
               <button onClick={copyLink} className="col-span-2 border border-border-main py-3 rounded-xl flex items-center justify-center gap-2 hover:border-text-heading hover:bg-bg-main transition-all text-text-heading">
@@ -366,7 +350,7 @@ function RepostModal({ post, onClose }: { post: any; onClose: () => void }) {
                   </>
                 ) : (
                   <>
-                    <LinkIcon className="w-4 h-4 text-text-body/50" strokeWidth={1.75} />
+                    <LinkIcon className="w-4 h-4 text-text-soft" strokeWidth={1.75} />
                     <span className="text-[13px] font-medium">Copy link</span>
                   </>
                 )}
@@ -381,7 +365,7 @@ function RepostModal({ post, onClose }: { post: any; onClose: () => void }) {
                 <div className="w-6 h-6 bg-ink rounded-md flex items-center justify-center">
                   <svg className="w-3.5 h-3.5 text-white fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
                 </div>
-                <span className="eyebrow tabular text-text-heading">Twitter</span>
+                <span className="eyebrow tabular text-text-heading">X</span>
               </button>
             </div>
           </div>
@@ -790,7 +774,7 @@ export default function Home() {
                 onChange={(e) => setNewPost(e.target.value.slice(0, MAX_POST_CHARS))}
                 placeholder="Share an update…"
                 aria-label="Post text"
-                className="w-full bg-bg-card border border-border-main rounded-lg p-3 pb-8 text-[15px] text-text-heading focus:border-primary outline-none resize-none h-28 md:h-32 placeholder:text-text-body/60"
+                className="w-full bg-bg-card border border-border-main rounded-lg p-3 pb-8 text-[15px] text-text-heading focus:border-primary outline-none resize-none h-28 md:h-32 placeholder:text-text-soft"
               />
               <div
                 className={`absolute bottom-3 right-3 text-[12px] tabular px-1.5 rounded ${
@@ -991,7 +975,7 @@ export default function Home() {
                     <div className="relative">
                       <button
                         onClick={() => setActiveMenu(activeMenu === item.id ? null : item.id)}
-                        className="p-2 text-text-body/45 hover:text-text-heading hover:bg-bg-main rounded-lg transition-all"
+                        className="p-2 text-text-soft hover:text-text-heading hover:bg-bg-main rounded-lg transition-all"
                         aria-label="More"
                       >
                         <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} />
@@ -1023,7 +1007,12 @@ export default function Home() {
                                   onConfirm={async () => {
                                     setActiveMenu(null);
                                     try {
-                                      await removeDocument("posts", item.id);
+                                      if (user?.uid === item.authorUid) await removeDocument("posts", item.id);
+                                      else {
+                                        const why = await promptDialog("Why are you removing this post? The author will see your reason.");
+                                        if (!why?.trim()) return;
+                                        if ((await removeContent(`posts/${item.id}`, why)).imageLeft) toast(IMAGE_LEFT, "error");
+                                      }
                                       if (item.audience !== "everyone") circle.reload();
                                     } catch (err) {
                                       console.error("Delete error:", err);
@@ -1069,9 +1058,9 @@ export default function Home() {
                     {item.reactions && Object.values(item.reactions).some((v) => (v as number) > 0) && (
                       <div className="flex items-center gap-2">
                         <div className="flex -space-x-1.5">
-                          {item.reactions.like > 0 && <span className="bg-bg-card border border-border-main rounded-full px-1 py-0.5 text-[10px] z-10">❤️</span>}
-                          {item.reactions.celebrate > 0 && <span className="bg-bg-card border border-border-main rounded-full px-1 py-0.5 text-[10px] z-[5]">🎉</span>}
-                          {item.reactions.insightful > 0 && <span className="bg-bg-card border border-border-main rounded-full px-1 py-0.5 text-[10px]">💡</span>}
+                          {item.reactions.like > 0 && <span className="bg-bg-card border border-border-main rounded-full px-1 py-0.5 text-[12px] z-10">❤️</span>}
+                          {item.reactions.celebrate > 0 && <span className="bg-bg-card border border-border-main rounded-full px-1 py-0.5 text-[12px] z-[5]">🎉</span>}
+                          {item.reactions.insightful > 0 && <span className="bg-bg-card border border-border-main rounded-full px-1 py-0.5 text-[12px]">💡</span>}
                         </div>
                         <p className="text-[13px] text-text-body">
                           {Object.entries(item.reactions)
@@ -1090,12 +1079,11 @@ export default function Home() {
         </Handoff>
 
         {!loading && !loadFailed && combinedFeed.length === 0 && (
-          <div className="bg-bg-card border border-border-main rounded-lg px-5 py-6">
-            <p className="text-[15px] font-medium text-text-heading">{show === "news" ? "No news yet" : "No posts yet"}</p>
-            <p className="text-[14px] text-text-body mt-0.5">
-              {show === "news" ? "Industry stories will appear here." : "Posts from members and companies will appear here."}
-            </p>
-          </div>
+          <EmptyState
+            icon={show === "news" ? Newspaper : MessageCircle}
+            title={show === "news" ? "No news yet" : "No posts yet"}
+            text={show === "news" ? "Industry stories will show here." : "Posts from your connections and companies will show here."}
+          />
         )}
 
         {!loading && hasMore && (

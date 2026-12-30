@@ -3,6 +3,8 @@
  * every screen size; the calendar has its own day picker, so it hides them.
  */
 
+import { EmptyState } from "../components/EmptyState";
+import { EventPreview } from "../components/EventPreview";
 import { LEAVE } from "../lib/motion";
 import { Handoff, RollingNumber, SkeletonCards } from "../components/Effects";
 import { premiumCompanies } from "../lib/publishing";
@@ -15,7 +17,7 @@ import { orderBy, where, serverTimestamp } from "firebase/firestore";
 import { Bell, Building2, Calendar as CalendarIcon, CalendarDays, ChevronRight, List, X } from "lucide-react";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { CategorySelector } from "../components/CategorySelector";
 import { DateField, Field, TextField } from "../components/Field";
@@ -34,6 +36,19 @@ const FILTERS: { id: FilterId; label: string }[] = [
   { id: "range", label: "Choose dates" },
   { id: "all", label: "All dates" },
 ];
+
+/** True from 1280 px up, on devices with a real pointer. */
+function useWide() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(min-width: 1280px) and (hover: hover)");
+    const set = () => setWide(m.matches);
+    set();
+    m.addEventListener("change", set);
+    return () => m.removeEventListener("change", set);
+  }, []);
+  return wide;
+}
 
 export default function Events() {
   const copy = usePageCopy("events");
@@ -177,6 +192,18 @@ export default function Events() {
   const counts: Partial<Record<FilterId, number>> = {};
   if (!loading) for (const f of FILTERS) if (f.id !== "range") counts[f.id] = found.filter((e: any) => matches(e, f.id)).length;
 
+  // Wide screens: the preview follows the pointer after a short pause, so
+  // crossing other cards on the way to it doesn't change it.
+  const wide = useWide();
+  const [previewId, setPreviewId] = useState("");
+  const pause = useRef(0);
+  useEffect(() => () => clearTimeout(pause.current), []);
+  const previewSoon = (id: string) => {
+    clearTimeout(pause.current);
+    pause.current = window.setTimeout(() => setPreviewId(id), 120);
+  };
+  const previewed = wide && view === "list" ? shown.find((e: any) => e.id === previewId) || shown[0] : undefined;
+
   const openEvent = (event: any) => navigate(`/events/${event.id}`);
   const renderEvent = (event: any) => (
     <EventCard
@@ -187,6 +214,8 @@ export default function Events() {
       reminded={isReminded(event.id)}
       onOpen={() => openEvent(event)}
       onRemind={() => toggleReminder(event)}
+      onPreview={previewed && (() => previewSoon(event.id))}
+      previewed={previewed?.id === event.id}
     />
   );
 
@@ -219,9 +248,9 @@ export default function Events() {
                 >
                   <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
                     <div>
-                      <h2 className="font-display text-xl text-text-heading">Add an event</h2>
+                      <h2 className="font-display text-lg text-text-heading">Add an event</h2>
                     </div>
-                    <button onClick={() => setIsCreating(false)} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
+                    <button onClick={() => setIsCreating(false)} aria-label="Close" className="w-11 h-11 -my-2 -mr-3 inline-flex items-center justify-center hover:bg-bg-main rounded-xl transition-colors text-text-soft">
                       <X className="w-4 h-4" />
                     </button>
                   </div>
@@ -284,7 +313,7 @@ export default function Events() {
 
                     {ownedCompanies.length > 0 && (
                       <div>
-                        <span className="eyebrow tabular text-text-body/60 mb-2 block">Hosting on behalf of</span>
+                        <span className="eyebrow tabular text-text-soft mb-2 block">Hosting on behalf of</span>
                         <div className="flex flex-wrap gap-2">
                           {ownedCompanies.map((company) => (
                             <button
@@ -316,7 +345,7 @@ export default function Events() {
                     )}
 
                     <div>
-                      <span className="eyebrow tabular text-text-body/60 mb-2 block">Sectors</span>
+                      <span className="eyebrow tabular text-text-soft mb-2 block">Sectors</span>
                       <CategorySelector
                         categories={categories}
                         selectedIds={newEvent.categoryIds}
@@ -333,7 +362,7 @@ export default function Events() {
                     </Field>
 
                     <div className="flex justify-end gap-3 pt-3 border-t border-border-main">
-                      <button onClick={() => setIsCreating(false)} className="px-4 py-2.5 text-[13px] text-text-body hover:text-text-heading">
+                      <button onClick={() => setIsCreating(false)} className="min-h-11 px-4 text-[14px] font-medium text-text-body hover:text-text-heading">
                         Cancel
                       </button>
                       <button
@@ -375,21 +404,20 @@ export default function Events() {
                   </div>
                 )}
 
+                <div className={previewed ? "grid grid-cols-[minmax(0,1fr)_360px] gap-5" : ""} onMouseLeave={() => clearTimeout(pause.current)}>
                 <Handoff loading={loading} skeleton={<SkeletonCards count={4} />} className="space-y-3">
                   {shown.length === 0 ? (
-                  <div className="bg-bg-card border border-dashed border-border-main rounded-2xl py-14 px-6 text-center">
-                    <CalendarIcon className="w-10 h-10 text-steel mx-auto mb-3" strokeWidth={1.5} />
-                    <h3 className="font-display text-lg text-text-heading mb-1">
-                      {dateFilter === "saved" ? "No reminders yet" : searchTerm ? "No matching events" : "No events on these dates"}
-                    </h3>
-                    <p className="text-text-body text-[14px]">
-                      {dateFilter === "saved" ? "Tap the bell on an event to keep it here." : "Try other dates or search words."}
-                    </p>
-                  </div>
+                  <EmptyState
+                    icon={dateFilter === "saved" ? Bell : CalendarDays}
+                    title={dateFilter === "saved" ? "No reminders yet" : searchTerm ? "No matching events" : "No events on these dates"}
+                    text={dateFilter === "saved" ? "Tap the bell on an event to keep it here." : "Try other dates or search words."}
+                  />
                 ) : (
                   shown.map(renderEvent)
                 )}
                 </Handoff>
+                {previewed && !loading && <EventPreview event={previewed} reminded={isReminded(previewed.id)} onOpen={() => openEvent(previewed)} onRemind={() => toggleReminder(previewed)} />}
+                </div>
               </>
             )}
         </div>

@@ -10,6 +10,8 @@
  *   - RequestCard, MemberCard subcomponents (restyled, same handlers)
  */
 
+import { XLogo } from "../components/XLogo";
+import { PopupHead } from "../components/PopupHead";
 import ReportModal from "../components/ReportModal";
 import { LEAVE } from "../lib/motion";
 import { Handoff, ProgressButton, SkeletonCards, StatusButton, Switch } from "../components/Effects";
@@ -38,13 +40,9 @@ import {
   Sparkles,
   User,
   Play,
-  Flag,
   LogOut,
-  Settings as SettingsIcon,
   ArrowLeft,
-  Twitter,
   Linkedin,
-  Facebook,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../App";
@@ -402,20 +400,21 @@ export default function GroupDetail() {
   return (
     <div className="min-h-screen bg-bg-main pb-20">
       {/* HERO */}
-      <div className="relative h-[260px] md:h-[320px] w-full overflow-hidden">
+      {/* No cover picture: a slim band, so the group starts near the top. */}
+      <div className={`relative w-full overflow-hidden ${group.coverUrl ? "h-[200px] md:h-[280px]" : "h-[168px] md:h-[152px]"}`}>
         {group.coverUrl ? (
           <img src={group.coverUrl} className="w-full h-full object-cover" alt={`${group.name} cover`} />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-blueprint via-primary to-ink" />
+          <div className="w-full h-full bg-gradient-to-br from-primary to-accent" />
         )}
         {/* Fixed near-black scrim — see CompanyProfile.tsx for why not `primary`. */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
+        {group.coverUrl && <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-black/30" />}
 
         {/* Back to groups */}
-        <div className="absolute top-6 left-4 md:left-8 z-10">
+        <div className="absolute top-3 left-4 md:left-8 z-10">
           <Link
             to="/groups"
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-bg-card/10 backdrop-blur-md border border-white/20 rounded-xl eyebrow tabular text-white hover:bg-bg-card/20 transition-all"
+            className="inline-flex items-center gap-2 px-3.5 min-h-11 bg-black/20 backdrop-blur-md border border-white/20 rounded-xl eyebrow tabular text-white hover:bg-bg-card/20 transition-all"
           >
             <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
             All groups
@@ -423,14 +422,14 @@ export default function GroupDetail() {
         </div>
 
         {/* Visibility chip in hero */}
-        <div className="absolute top-6 right-4 md:right-8 z-10">
+        <div className="absolute top-3 right-4 md:right-8 z-10 min-h-11 flex items-center">
           {group.isPrivate ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-bg-card/10 backdrop-blur-md border border-white/20 rounded-xl eyebrow tabular text-white">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black/20 backdrop-blur-md border border-white/20 rounded-xl eyebrow tabular text-white">
               <Lock className="w-3 h-3" strokeWidth={2} />
               Private
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white rounded-xl eyebrow tabular shadow-lg">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black/20 backdrop-blur-md border border-white/20 rounded-xl eyebrow tabular text-white">
               <Globe className="w-3 h-3" strokeWidth={2} />
               Public
             </span>
@@ -450,7 +449,7 @@ export default function GroupDetail() {
       </div>
 
       {/* IDENTITY CARD — overlaps hero */}
-      <div className="page-frame -mt-16 md:-mt-20 relative z-10">
+      <div className="page-frame -mt-14 md:-mt-16 relative z-10">
         <div className="bg-bg-card border border-border-main rounded-2xl p-5 md:p-7 shadow-card">
           <div className="flex flex-col md:flex-row md:items-end gap-5 md:gap-7">
             {/* Icon */}
@@ -483,7 +482,7 @@ export default function GroupDetail() {
               {group.description && (
                 <p className="text-text-body text-[14px] mt-2 max-w-2xl leading-relaxed">{group.description}</p>
               )}
-              <p className="eyebrow tabular text-text-body/55 mt-3 inline-flex items-center gap-1.5">
+              <p className="eyebrow tabular text-text-soft mt-3 inline-flex items-center gap-1.5">
                 <Users className="w-3 h-3" strokeWidth={1.75} />
                 {approvedMembers.length} {approvedMembers.length === 1 ? "member" : "members"}
               </p>
@@ -528,8 +527,8 @@ export default function GroupDetail() {
       </div>
 
       {/* TABS */}
-      <div className="page-frame mt-8">
-        <div className="flex gap-7 border-b border-border-main mb-8 overflow-x-auto">
+      <div className="page-frame mt-5">
+        <div className="flex gap-6 border-b border-border-main mb-5 overflow-x-auto">
           {([
             { key: "feed", label: "Feed", count: posts.length },
             { key: "members", label: "Members", count: approvedMembers.length },
@@ -538,13 +537,13 @@ export default function GroupDetail() {
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`pb-4 eyebrow tabular relative whitespace-nowrap transition-colors inline-flex items-center gap-2 ${
-                activeTab === tab.key ? "text-text-heading" : "text-text-body/55 hover:text-text-body"
+              className={`min-h-11 text-[14px] font-medium tabular relative whitespace-nowrap transition-colors inline-flex items-center gap-2 ${
+                activeTab === tab.key ? "text-text-heading" : "text-text-soft hover:text-text-body"
               }`}
             >
               {tab.label}
               {tab.count !== null && tab.count !== undefined && (
-                <span className={`px-1.5 py-0.5 rounded eyebrow tabular ${activeTab === tab.key ? "bg-text-heading text-bg-card" : "bg-bg-main border border-border-main text-text-body/60"}`}>
+                <span className={`px-1.5 py-0.5 rounded eyebrow tabular ${activeTab === tab.key ? "bg-text-heading text-bg-card" : "bg-bg-main border border-border-main text-text-soft"}`}>
                   {tab.count}
                 </span>
               )}
@@ -567,8 +566,8 @@ export default function GroupDetail() {
                       <div className="flex items-center gap-1 p-1 bg-bg-main rounded-xl border border-border-main w-fit mb-4">
                         <button
                           onClick={() => setPostAsCompanyId(null)}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg eyebrow tabular transition-all ${
-                            !postAsCompanyId ? "bg-text-heading text-bg-card" : "text-text-body/55 hover:text-text-body"
+                          className={`flex items-center gap-1.5 px-3 min-h-11 lg:min-h-9 rounded-lg eyebrow tabular transition-all ${
+                            !postAsCompanyId ? "bg-text-heading text-bg-card" : "text-text-soft hover:text-text-body"
                           }`}
                         >
                           <User className="w-3 h-3" strokeWidth={1.75} />
@@ -578,8 +577,8 @@ export default function GroupDetail() {
                           <button
                             key={co.id}
                             onClick={() => setPostAsCompanyId(co.id)}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg eyebrow tabular transition-all ${
-                              postAsCompanyId === co.id ? "bg-text-heading text-bg-card" : "text-text-body/55 hover:text-text-body"
+                            className={`flex items-center gap-1.5 px-3 min-h-11 lg:min-h-9 rounded-lg eyebrow tabular transition-all ${
+                              postAsCompanyId === co.id ? "bg-text-heading text-bg-card" : "text-text-soft hover:text-text-body"
                             }`}
                           >
                             {co.logo ? <img src={co.logo} className="w-3 h-3 rounded-sm object-contain" alt="" /> : <Building2 className="w-3 h-3" strokeWidth={1.75} />}
@@ -602,11 +601,11 @@ export default function GroupDetail() {
                               value={newPost}
                               onChange={(e) => setNewPost(e.target.value.slice(0, MAX_POST_CHARS))}
                               placeholder="Share a technical update with the group…"
-                              className="w-full bg-bg-main border border-border-main rounded-xl p-4 text-[14px] focus:bg-bg-card focus:border-text-heading outline-none transition-all resize-none h-24 placeholder:text-text-body/40 leading-relaxed"
+                              className="w-full bg-bg-main border border-border-main rounded-xl p-4 text-[14px] focus:bg-bg-card focus:border-text-heading outline-none transition-all resize-none h-24 placeholder:text-text-soft leading-relaxed"
                             />
                             <div
                               className={`absolute bottom-3 right-3 eyebrow tabular px-2 py-0.5 rounded ${
-                                newPost.length > MAX_POST_CHARS * 0.9 ? "bg-rust/10 text-rust" : "bg-bg-card text-text-body/45"
+                                newPost.length > MAX_POST_CHARS * 0.9 ? "bg-rust/10 text-rust" : "bg-bg-card text-text-soft"
                               }`}
                             >
                               {MAX_POST_CHARS - newPost.length}
@@ -652,7 +651,7 @@ export default function GroupDetail() {
                       {/* Composer footer */}
                       <div className="flex items-center justify-between mt-5 pt-4 border-t border-border-main">
                         <div className="flex items-center gap-1">
-                          <label className="flex items-center gap-2 eyebrow tabular text-text-body/65 hover:text-text-heading px-2.5 py-2 hover:bg-bg-main rounded-lg cursor-pointer transition-all">
+                          <label className="flex items-center gap-2 eyebrow tabular text-text-soft hover:text-text-heading px-2.5 min-h-11 lg:min-h-9 hover:bg-bg-main rounded-lg cursor-pointer transition-all">
                             <ImageIcon className="w-4 h-4 text-accent" strokeWidth={1.75} />
                             <span>Media</span>
                             <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
@@ -661,7 +660,7 @@ export default function GroupDetail() {
                             type="button"
                             onClick={handleTechnicalTip}
                             disabled={!newPost.trim() || isGeneratingTip}
-                            className="flex items-center gap-2 eyebrow tabular text-text-body/65 hover:text-text-heading px-2.5 py-2 hover:bg-bg-main rounded-lg transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                            className="flex items-center gap-2 eyebrow tabular text-text-soft hover:text-text-heading px-2.5 min-h-11 lg:min-h-9 hover:bg-bg-main rounded-lg transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                           >
                             {isGeneratingTip ? <Loader2 className="w-4 h-4 animate-spin text-accent" /> : <Sparkles className="w-4 h-4 text-accent" strokeWidth={1.75} />}
                             <span>Insight</span>
@@ -687,7 +686,7 @@ export default function GroupDetail() {
                   {posts.length === 0 ? (
                   <div className="text-center py-16 bg-bg-card border border-dashed border-border-main rounded-2xl">
                     <Building2 className="w-10 h-10 text-text-body/25 mx-auto mb-4" strokeWidth={1.5} />
-                    <p className="eyebrow tabular text-text-body/55 mb-1">Quiet channel</p>
+                    <p className="eyebrow tabular text-text-soft mb-1">Quiet channel</p>
                     <p className="text-text-body text-[14px]">No posts in this group yet.</p>
                   </div>
                 ) : (
@@ -708,11 +707,11 @@ export default function GroupDetail() {
               {/* Sidebar — sort + group info */}
               <aside className="space-y-6">
                 <div className="bg-bg-card border border-border-main rounded-2xl p-5">
-                  <p className="eyebrow tabular text-text-body/55 mb-3">Sort posts by</p>
+                  <p className="eyebrow tabular text-text-soft mb-3">Sort posts by</p>
                   <div className="flex gap-2">
                     <button
                       onClick={() => setPostSortOrder("createdAt")}
-                      className={`flex-1 px-3 py-2 rounded-lg eyebrow tabular text-center transition-all ${
+                      className={`flex-1 px-3 min-h-11 lg:min-h-9 rounded-lg eyebrow tabular text-center transition-all ${
                         postSortOrder === "createdAt" ? "bg-text-heading text-bg-card" : "bg-bg-main border border-border-main text-text-body hover:border-text-heading"
                       }`}
                     >
@@ -720,7 +719,7 @@ export default function GroupDetail() {
                     </button>
                     <button
                       onClick={() => setPostSortOrder("likesCount")}
-                      className={`flex-1 px-3 py-2 rounded-lg eyebrow tabular text-center transition-all ${
+                      className={`flex-1 px-3 min-h-11 lg:min-h-9 rounded-lg eyebrow tabular text-center transition-all ${
                         postSortOrder === "likesCount" ? "bg-text-heading text-bg-card" : "bg-bg-main border border-border-main text-text-body hover:border-text-heading"
                       }`}
                     >
@@ -730,9 +729,9 @@ export default function GroupDetail() {
                 </div>
 
                 <div className="bg-bg-card border border-border-main rounded-2xl p-5">
-                  <p className="eyebrow tabular text-text-body/55 mb-3">Recent members</p>
+                  <p className="eyebrow tabular text-text-soft mb-3">Recent members</p>
                   {approvedMembers.length === 0 ? (
-                    <p className="text-[13px] text-text-body/55 italic">No members yet.</p>
+                    <p className="text-[13px] text-text-soft italic">No members yet.</p>
                   ) : (
                     <div className="space-y-2">
                       {approvedMembers.slice(0, 6).map((m) => (
@@ -744,7 +743,7 @@ export default function GroupDetail() {
                           />
                           <div className="min-w-0">
                             <p className="text-[13px] font-medium text-text-heading truncate group-hover/m:text-accent transition-colors">{m.userName}</p>
-                            <p className="eyebrow tabular text-text-body/55 truncate">{m.userJobTitle || "Member"}</p>
+                            <p className="eyebrow tabular text-text-soft truncate">{m.userJobTitle || "Member"}</p>
                           </div>
                         </Link>
                       ))}
@@ -769,7 +768,7 @@ export default function GroupDetail() {
                   <div className="flex items-baseline justify-between mb-4">
                     <div>
                       <p className="eyebrow tabular text-accent">Review pending</p>
-                      <h2 className="font-display text-2xl text-text-heading mt-1">{pendingRequests.length} {pendingRequests.length === 1 ? "request" : "requests"} awaiting approval</h2>
+                      <h2 className="font-display text-lg text-text-heading mt-1">{pendingRequests.length} {pendingRequests.length === 1 ? "request" : "requests"} awaiting approval</h2>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -783,15 +782,15 @@ export default function GroupDetail() {
               <section>
                 <div className="flex items-baseline justify-between mb-4">
                   <div>
-                    <p className="eyebrow tabular text-text-body/55">{approvedMembers.length} {approvedMembers.length === 1 ? "member" : "members"}</p>
-                    <h2 className="font-display text-2xl text-text-heading mt-1">Group roster</h2>
+                    <p className="eyebrow tabular text-text-soft">{approvedMembers.length} {approvedMembers.length === 1 ? "member" : "members"}</p>
+                    <h2 className="font-display text-lg text-text-heading mt-1">Group roster</h2>
                   </div>
                 </div>
                 <Handoff loading={loadingMembers} skeleton={<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><SkeletonCards count={3} /></div>}>
                   {approvedMembers.length === 0 ? (
                   <div className="text-center py-16 bg-bg-card border border-dashed border-border-main rounded-2xl">
                     <Users className="w-10 h-10 text-text-body/25 mx-auto mb-4" strokeWidth={1.5} />
-                    <p className="text-text-body/55 text-[14px]">No members yet.</p>
+                    <p className="text-text-soft text-[14px]">No members yet.</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -809,8 +808,7 @@ export default function GroupDetail() {
             <motion.div key="settings" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: LEAVE }} className="max-w-2xl">
               <div className="bg-bg-card border border-border-main rounded-2xl overflow-hidden">
                 <div className="px-6 py-5 border-b border-border-main">
-                  <p className="eyebrow tabular text-accent">Group settings</p>
-                  <h2 className="font-display text-2xl text-text-heading mt-1">Configure this group</h2>
+                  <h2 className="font-display text-lg text-text-heading">Group settings</h2>
                 </div>
                 <form onSubmit={handleSaveSettings} className="p-6 space-y-5">
                   <Field label="Group name">
@@ -858,14 +856,14 @@ export default function GroupDetail() {
                       </div>
                       <div>
                         <p className="text-[14px] font-medium text-text-heading">{settingsForm.isPrivate ? "Private network" : "Public network"}</p>
-                        <p className="eyebrow tabular text-text-body/55 mt-0.5">{settingsForm.isPrivate ? "Invite or approval required" : "Open to all members"}</p>
+                        <p className="eyebrow tabular text-text-soft mt-0.5">{settingsForm.isPrivate ? "Invite or approval required" : "Open to all members"}</p>
                       </div>
                     </div>
                     <Switch label="Private group" checked={settingsForm.isPrivate} onChange={(isPrivate) => setSettingsForm({ ...settingsForm, isPrivate })} />
                   </div>
 
                   <div className="flex justify-end gap-3 pt-3 border-t border-border-main">
-                    <button type="button" onClick={() => setActiveTab("feed")} className="px-4 py-2.5 text-[13px] text-text-body hover:text-text-heading">
+                    <button type="button" onClick={() => setActiveTab("feed")} className="min-h-11 px-4 text-[14px] font-medium text-text-body hover:text-text-heading">
                       Cancel
                     </button>
                     <StatusButton type="submit" icon={Check} busy={savingSettings} done={settingsSaved} label="Save settings" busyLabel="Saving…" doneLabel="Saved" className="bg-text-heading text-bg-card px-5 py-2.5 rounded-xl text-[14px] font-medium hover:brightness-110 transition-all" />
@@ -895,29 +893,21 @@ export default function GroupDetail() {
               exit={{ opacity: 0, scale: 0.96, y: 12, transition: LEAVE }}
               className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-md relative z-10 overflow-hidden"
             >
-              <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
-                <div>
-                  <p className="eyebrow tabular text-text-body/55">Distribute</p>
-                  <h2 className="font-display text-2xl text-text-heading mt-1">Share this post</h2>
-                </div>
-                <button onClick={() => setShareModalOpen(false)} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+              <PopupHead title="Share this post" onClose={() => setShareModalOpen(false)} />
               <div className="p-6 space-y-5">
                 {/* Internal share */}
                 {myGroups.length > 0 && (
                   <div>
-                    <p className="eyebrow tabular text-text-body/55 mb-2 flex items-center gap-2">
+                    <p className="eyebrow tabular text-text-soft mb-2 flex items-center gap-2">
                       <Share2 className="w-3.5 h-3.5" strokeWidth={1.75} />
-                      Share to one of your groups
+                      In one of your groups
                     </p>
                     <select
                       value={sharingToGroup || ""}
                       onChange={(e) => setSharingToGroup(e.target.value || null)}
                       className="w-full px-4 py-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-text-heading transition-all mb-3"
                     >
-                      <option value="">— Choose a group —</option>
+                      <option value="">Choose a group</option>
                       {myGroups.filter((g: any) => g.id !== groupId).map((g: any) => (
                         <option key={g.id} value={g.id}>{g.name}</option>
                       ))}
@@ -928,20 +918,20 @@ export default function GroupDetail() {
                       className="w-full inline-flex items-center justify-center gap-2 bg-text-heading text-bg-card py-3 rounded-xl text-[14px] font-medium hover:brightness-110 disabled:opacity-50 transition-all"
                     >
                       {isSharing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" strokeWidth={1.75} />}
-                      Cross-post
+                      Share to the group
                     </button>
                   </div>
                 )}
 
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border-main" /></div>
-                  <p className="relative flex justify-center bg-bg-card eyebrow tabular text-text-body/40 px-3">OR</p>
+                  <p className="relative w-fit mx-auto bg-bg-card text-[13px] text-text-body px-3">or</p>
                 </div>
 
                 <div>
-                  <p className="eyebrow tabular text-text-body/55 mb-2 flex items-center gap-2">
+                  <p className="eyebrow tabular text-text-soft mb-2 flex items-center gap-2">
                     <Link2 className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    Share externally
+                    Outside Tankonomics
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     <button onClick={() => handleCopyLink(sharePost.id)} className="col-span-2 border border-border-main py-3 rounded-xl flex items-center justify-center gap-2 hover:border-text-heading hover:bg-bg-main transition-all text-text-heading">
@@ -952,7 +942,7 @@ export default function GroupDetail() {
                         </>
                       ) : (
                         <>
-                          <Link2 className="w-4 h-4 text-text-body/50" strokeWidth={1.75} />
+                          <Link2 className="w-4 h-4 text-text-soft" strokeWidth={1.75} />
                           <span className="text-[13px] font-medium">Copy link</span>
                         </>
                       )}
@@ -962,8 +952,8 @@ export default function GroupDetail() {
                       <span className="eyebrow tabular text-text-heading">LinkedIn</span>
                     </button>
                     <button onClick={() => shareOnSocial("twitter")} className="bg-bg-main border border-border-main p-3 rounded-xl flex items-center justify-center gap-2 hover:border-text-heading transition-all">
-                      <Twitter className="w-4 h-4 text-text-heading" strokeWidth={1.75} />
-                      <span className="eyebrow tabular text-text-heading">Twitter</span>
+                      <XLogo className="w-4 h-4 text-text-heading" strokeWidth={1.75} />
+                      <span className="eyebrow tabular text-text-heading">X</span>
                     </button>
                   </div>
                 </div>
@@ -1024,7 +1014,7 @@ function RequestCard({ request, groupId, onAction }: { request: any; groupId: st
         </span>
       </div>
       <h3 className="font-display text-lg text-text-heading leading-tight mb-1 truncate w-full">{request.userName}</h3>
-      <p className="eyebrow tabular text-text-body/55 mb-1 truncate w-full">{request.userJobTitle || "Member"}</p>
+      <p className="eyebrow tabular text-text-soft mb-1 truncate w-full">{request.userJobTitle || "Member"}</p>
       <p className="eyebrow tabular text-accent mb-5 truncate w-full">{request.userCompany || "—"}</p>
 
       <div className="w-full flex items-center gap-2 mt-auto">
@@ -1106,14 +1096,14 @@ function MemberCard({ uid, role, groupId, isCurrentUserAdmin }: { uid: string; r
           ) : role === "admin" ? (
             <ShieldAlert className="w-4 h-4 text-rust" strokeWidth={2} />
           ) : (
-            <Users className="w-4 h-4 text-text-body/40" strokeWidth={2} />
+            <Users className="w-4 h-4 text-text-soft" strokeWidth={2} />
           )}
         </span>
       </Link>
 
       <h3 className="font-display text-lg text-text-heading leading-tight mb-1 truncate w-full">{memberProfile.displayName}</h3>
-      {memberProfile.jobTitle && <p className="text-[12px] text-text-body/65 mb-1 truncate w-full">{memberProfile.jobTitle}</p>}
-      <p className="eyebrow tabular text-text-body/55 mb-5 truncate w-full">{memberProfile.company || "Independent"}</p>
+      {memberProfile.jobTitle && <p className="text-[12px] text-text-soft mb-1 truncate w-full">{memberProfile.jobTitle}</p>}
+      <p className="eyebrow tabular text-text-soft mb-5 truncate w-full">{memberProfile.company || "Independent"}</p>
 
       <div className="w-full flex items-center gap-2 mt-auto">
         {isCurrentUserAdmin && role !== "creator" && (
@@ -1130,7 +1120,7 @@ function MemberCard({ uid, role, groupId, isCurrentUserAdmin }: { uid: string; r
             <button
               onClick={handleRemoveMember}
               disabled={updating}
-              className="w-9 h-9 bg-bg-main border border-border-main rounded-xl text-text-body/40 hover:text-rust hover:border-rust/30 flex items-center justify-center transition-all"
+              className="w-9 h-9 bg-bg-main border border-border-main rounded-xl text-text-soft hover:text-rust hover:border-rust/30 flex items-center justify-center transition-all"
               title="Remove from group"
             >
               <Trash2 className="w-4 h-4" strokeWidth={1.75} />

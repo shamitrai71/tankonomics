@@ -2,8 +2,8 @@
  * Every company, read once and shared.
  *
  * Firestore can't search inside text, so search reads the whole companies
- * collection and filters it in the browser. The read is shared by the header
- * search and the directory page, and reused for 10 minutes, so one visitor
+ * collection and filters it in the browser. The read is used by the
+ * directory page, and reused for 10 minutes, so one visitor
  * searching several times costs one read per company, not one per keystroke.
  *
  * No orderBy: Firestore leaves out any document missing the ordered field,
@@ -47,6 +47,29 @@ export function useAllCompanies(enabled: boolean) {
     return () => { cancelled = true; };
   }, [enabled]);
   return { data, loading };
+}
+
+/**
+ * Names, cities and other names of every company, for the header search while
+ * Typesense is off. It reads the sign-up list, one document per country, so a
+ * search costs about 75 reads and not one per company.
+ */
+let names: Promise<any[]> | null = null, namesAt = 0;
+export function useCompanyNames(enabled: boolean) {
+  const [data, setData] = useState<any[]>([]);
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    if (!names || Date.now() - namesAt > MAX_AGE_MS) {
+      namesAt = Date.now();
+      names = getDocs(collection(db, "companyPicker"))
+        .then((s) => s.docs.flatMap((d) => ((d.data() as any).items || []).map((x: any) => ({ ...x, country: (d.data() as any).country }))))
+        .catch((e) => { names = null; throw e; });
+    }
+    names.then((r) => { if (!cancelled) setData(r); }).catch((e) => console.error("Company names failed to load:", e));
+    return () => { cancelled = true; };
+  }, [enabled]);
+  return { data };
 }
 
 /** Milliseconds from a Firestore timestamp (or nothing), for sorting. */

@@ -20,10 +20,10 @@ export function FeatureToggle({ collectionName, id, isFeatured, onDark = false }
     catch (err: any) { toast(`Could not update: ${err?.message || "unknown error"}.`); }
     finally { setBusy(false); }
   };
-  const idle = onDark ? "text-white/60 hover:text-white" : "text-text-body/40 hover:text-accent";
+  const idle = onDark ? "text-white/60 hover:text-white" : "text-text-soft hover:text-accent hover:bg-accent/10";
   return (
-    <button onClick={toggle} disabled={busy} title={on ? "Remove from featured" : "Feature"} aria-pressed={on}
-      className={`p-2 rounded-xl transition-colors disabled:opacity-50 ${on ? (onDark ? "text-white" : "text-accent") : idle}`}>
+    <button onClick={toggle} disabled={busy} title={on ? "Featured. Select to remove" : "Feature"} aria-label="Featured" aria-pressed={on}
+      className={`w-11 h-11 lg:w-9 lg:h-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-colors disabled:opacity-50 ${on ? (onDark ? "text-white" : "text-accent") : idle}`}>
       <Star className="w-4 h-4" strokeWidth={1.75} fill={on ? "currentColor" : "none"} />
     </button>
   );

@@ -9,6 +9,7 @@
  *   - ShareModal preserved
  */
 
+import { IMAGE_LEFT, removeContent } from "../lib/complaintActions";
 import { LEAVE } from "../lib/motion";
 import { HoldButton, LikeHeart, RollingNumber } from "./Effects";
 import { useState } from "react";
@@ -41,7 +42,7 @@ import {
 import { useAuth } from "../App";
 import { useCollection } from "../hooks/useFirestore";
 import ShareModal from "./ShareModal";
-import { toast } from "../lib/dialogs";
+import { promptDialog, toast } from "../lib/dialogs";
 
 interface GroupPostCardProps {
   post: any;
@@ -88,7 +89,12 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
   const handleDelete = async () => {
     setActiveMenu(false);
     try {
-      await deleteDoc(doc(db, `groups/${groupId}/posts`, post.id));
+      if (user?.uid === post.authorUid) await deleteDoc(doc(db, `groups/${groupId}/posts`, post.id));
+      else {
+        const why = await promptDialog("Why are you removing this post? The author will see your reason.");
+        if (!why?.trim()) return;
+        if ((await removeContent(`groups/${groupId}/posts/${post.id}`, why)).imageLeft) toast(IMAGE_LEFT, "error");
+      }
     } catch (err) {
       console.error("Delete error:", err);
       toast("The post wasn't deleted. Try again in a moment.", "error");
@@ -141,10 +147,10 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
             </div>
             <div className="flex items-center gap-2 mt-1">
               {post.authorJobTitle && (
-                <p className="eyebrow tabular text-text-body/65">{post.authorJobTitle}</p>
+                <p className="eyebrow tabular text-text-soft">{post.authorJobTitle}</p>
               )}
-              <span className="eyebrow tabular text-text-body/40">·</span>
-              <p className="eyebrow tabular text-text-body/45">
+              <span className="eyebrow tabular text-text-soft">·</span>
+              <p className="eyebrow tabular text-text-soft">
                 {post.createdAt?.seconds ? formatDistanceToNow(post.createdAt.seconds * 1000) + " ago" : "Just now"}
               </p>
             </div>
@@ -154,7 +160,7 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
         <div className="relative">
           <button
             onClick={() => setActiveMenu(!activeMenu)}
-            className="p-2 text-text-body/45 hover:text-text-heading hover:bg-bg-main rounded-lg transition-all"
+            className="w-11 h-11 lg:w-9 lg:h-9 flex items-center justify-center text-text-soft hover:text-text-heading hover:bg-bg-main rounded-lg transition-all"
             aria-label="More options"
           >
             <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} />
@@ -221,7 +227,7 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
               aria-label="Like"
               disabled={isLiking}
               className={`flex items-center gap-2 min-h-11 transition-colors ${
-                isLiked ? "text-rust" : "text-text-body/65 hover:text-text-heading"
+                isLiked ? "text-rust" : "text-text-soft hover:text-text-heading"
               }`}
             >
               <LikeHeart on={!!isLiked} />
@@ -232,7 +238,8 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
                 setShowComments(!showComments);
                 onCommentsToggle();
               }}
-              className="flex items-center gap-2 text-text-body/65 hover:text-text-heading transition-colors"
+              aria-label={`Comments, ${post.commentsCount || 0}`}
+              className="flex items-center gap-2 min-h-11 px-2 -mx-2 text-text-soft hover:text-text-heading transition-colors"
             >
               <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
               <span className="eyebrow tabular">{post.commentsCount || 0}</span>
@@ -243,8 +250,9 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
               e.stopPropagation();
               setSharingPost(post);
             }}
-            className="text-text-body/45 hover:text-text-heading transition-colors"
+            className="w-11 h-11 -mr-3 flex items-center justify-center text-text-soft hover:text-text-heading transition-colors"
             title="Share"
+            aria-label="Share"
           >
             <Share2 className="w-4 h-4" strokeWidth={1.75} />
           </button>
@@ -261,9 +269,9 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
             >
               <div className="mt-4 pt-4 border-t border-border-main space-y-3">
                 {loadingComments ? (
-                  <p className="py-3 text-center eyebrow tabular text-text-body/40 animate-pulse">Loading thread…</p>
+                  <p className="py-3 text-center eyebrow tabular text-text-soft animate-pulse">Loading thread…</p>
                 ) : comments?.length === 0 ? (
-                  <p className="py-3 text-center text-[13px] text-text-body/50 italic">No contributions yet — start the thread.</p>
+                  <p className="py-3 text-center text-[13px] text-text-soft italic">No contributions yet — start the thread.</p>
                 ) : (
                   comments.map((comment: any) => (
                     <div key={comment.id} className="flex gap-3 text-left">
@@ -277,10 +285,10 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
                           <div className="min-w-0">
                             <p className="text-[13px] font-medium text-text-heading leading-tight truncate">{comment.authorName}</p>
                             {comment.authorJobTitle && (
-                              <p className="eyebrow tabular text-text-body/55 mt-0.5">{comment.authorJobTitle}</p>
+                              <p className="eyebrow tabular text-text-soft mt-0.5">{comment.authorJobTitle}</p>
                             )}
                           </div>
-                          <span className="eyebrow tabular text-text-body/40 shrink-0">
+                          <span className="eyebrow tabular text-text-soft shrink-0">
                             {comment.createdAt?.seconds ? formatDistanceToNow(comment.createdAt.seconds * 1000) + " ago" : "Just now"}
                           </span>
                         </div>
@@ -302,7 +310,7 @@ export default function GroupPostCard({ post, groupId, isAdmin, onCommentsToggle
                       value={newComment}
                       onChange={(e) => setNewComment(e.target.value)}
                       placeholder="Contribute to this discussion…"
-                      className="w-full bg-bg-card border border-border-main rounded-xl px-4 py-2.5 pr-11 text-[13px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
+                      className="w-full bg-bg-card border border-border-main rounded-xl px-4 py-2.5 pr-11 text-[13px] text-text-heading placeholder:text-text-soft outline-none focus:border-text-heading transition-all"
                       disabled={postingComment}
                     />
                     <button

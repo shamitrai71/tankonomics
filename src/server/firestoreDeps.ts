@@ -2,10 +2,13 @@
 import { applicationDefault, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldPath, FieldValue, getFirestore } from "firebase-admin/firestore";
+import { getStorage } from "firebase-admin/storage";
+import type { ComplaintDeps } from "./complaintsApi";
 import type { SearchDeps } from "./searchApi";
 import type { Db } from "./actionsApi";
+import type { AccountDb, AccountDeps } from "./accountApi";
 
-export function firestoreDeps(projectId: string): SearchDeps & { db: Db } {
+export function firestoreDeps(projectId: string): SearchDeps & { db: Db; account: AccountDb; verifyToken: AccountDeps["verifyToken"]; deleteLogin: AccountDeps["deleteLogin"]; images: ComplaintDeps["images"] } {
   // Created on first use, so a missing credential can't stop the site starting.
   const app = () => getApps()[0] || initializeApp({ credential: applicationDefault(), projectId });
   const fs = () => getFirestore(app());
@@ -55,7 +58,39 @@ export function firestoreDeps(projectId: string): SearchDeps & { db: Db } {
     },
     now: () => FieldValue.serverTimestamp(),
   };
+  const recs = (s: FirebaseFirestore.QuerySnapshot) => s.docs.map((d) => ({ path: d.ref.path, data: d.data() }));
+  const account: AccountDb = {
+    get: db.get, batch: db.batch, now: db.now,
+    where: async (collection, field, value, inList) => recs(await fs().collection(collection).where(field, inList ? "array-contains" : "==", value).get()),
+    everywhere: async (name, field, value, inList) => recs(await fs().collectionGroup(name).where(field, inList ? "array-contains" : "==", value).get()),
+    inside: async (collection) => recs(await fs().collection(collection).get()),
+  };
+  // Pictures taken down move to removed/{day}/, which storage.rules keeps closed.
+  const bucket = () => getStorage(app()).bucket(`${projectId}.firebasestorage.app`);
+  const TOKEN = "firebaseStorageDownloadTokens";
+  const images: ComplaintDeps["images"] = {
+    hide: async (url, id) => {
+      const from = decodeURIComponent(new URL(url).pathname.split("/o/")[1] || "");
+      if (!from.startsWith("users/")) return null;
+      const file = bucket().file(from), token = String((await file.getMetadata())[0].metadata?.[TOKEN] || "");
+      const to = `removed/${new Date().toISOString().slice(0, 10)}/${id}`;
+      await file.move(to);
+      await bucket().file(to).setMetadata({ metadata: { [TOKEN]: null } });
+      return { from, to, token };
+    },
+    show: async ({ from, to, token }) => {
+      await bucket().file(to).move(from);
+      await bucket().file(from).setMetadata({ metadata: { [TOKEN]: token } });
+    },
+    clean: async () => {
+      const oldest = new Date(Date.now() - 180 * 86_400_000).toISOString().slice(0, 10);
+      const [files] = await bucket().getFiles({ prefix: "removed/" });
+      for (const f of files) if (f.name.split("/")[1] < oldest) await f.delete();
+    },
+  };
   return {
+    account, images,
+    deleteLogin: (uid) => getAuth(app()).deleteUser(uid),
     verifyToken: (token) => getAuth(app()).verifyIdToken(token),
     getDoc: async (collection, id) => {
       const s = await fs().collection(collection).doc(id).get();

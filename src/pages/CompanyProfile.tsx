@@ -15,6 +15,8 @@
  *     company-news composer + employee verification controls
  */
 
+import { PopupHead } from "../components/PopupHead";
+import { ReportLink } from "../components/ReportModal";
 import { LEAVE } from "../lib/motion";
 import { IconSwap, LikeHeart, MorphText } from "../components/Effects";
 import { Field } from "../components/Field";
@@ -31,7 +33,6 @@ import {
   Building2,
   Globe,
   ShieldCheck,
-  AlertCircle,
   ArrowLeft,
   Share2,
   ExternalLink,
@@ -43,7 +44,6 @@ import {
   Linkedin,
   ThumbsUp,
   Users,
-  Heart,
   Plus,
   Loader2,
   Send,
@@ -94,40 +94,26 @@ function ClaimModal({ company, onClose }: { company: any; onClose: () => void })
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={onClose} className="absolute inset-0 bg-ink/70 backdrop-blur-sm" />
-      <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12, transition: LEAVE }} className="dialog-panel bg-bg-card border border-border-main rounded-2xl p-7 w-full max-w-lg relative z-10 shadow-raised">
-        <div className="flex justify-between items-start mb-6">
-          <div className="w-12 h-12 bg-bg-main border border-border-main rounded-xl flex items-center justify-center text-text-heading">
-            <ShieldCheck className="w-5 h-5" strokeWidth={1.75} />
-          </div>
-          <button onClick={onClose} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+      <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12, transition: LEAVE }} className="dialog-panel bg-bg-card border border-border-main rounded-2xl w-full max-w-lg relative z-10 shadow-raised max-h-[90dvh] overflow-y-auto">
+        <PopupHead title={submitted ? "Claim sent" : `Claim ${company.name}`} onClose={onClose} />
 
         {submitted ? (
-          <div className="text-center py-6">
+          <div className="text-center p-8">
             <div className="w-14 h-14 bg-accent/10 text-accent rounded-full flex items-center justify-center mx-auto mb-4 border border-accent/20">
               <Check className="w-6 h-6" strokeWidth={2} />
             </div>
-            <p className="eyebrow text-accent mb-2">Claim under review</p>
-            <h3 className="font-display text-2xl text-text-heading mb-2">Claim submitted</h3>
             <p className="text-text-body text-[14px]">An administrator will review it. You will get management access only after it is approved.</p>
           </div>
         ) : (
-          <div className="space-y-5">
-            <div>
-              <h2 className="font-display text-2xl text-text-heading mb-2 leading-tight">Claim {company.name}</h2>
-              <p className="text-text-body text-[14px]">
-                Claim this page if you represent the company and want to manage it.
-              </p>
-            </div>
+          <div className="p-6 space-y-5">
+            <p className="text-text-body text-[14px]">Claim this page if you represent the company and want to manage it.</p>
 
-            <ol className="p-4 bg-bg-main rounded-xl border border-border-main text-[13px] text-text-body leading-relaxed space-y-1.5 list-decimal list-inside">
+            <ol className="p-4 bg-bg-main rounded-xl border border-border-main text-[14px] text-text-body leading-relaxed space-y-1.5 list-decimal list-inside">
               <li>You submit proof that you represent the company, such as your work email or a profile link.</li>
               <li>An administrator reviews the claim.</li>
               <li>Management access is given only after it is approved.</li>
             </ol>
-            <p className="text-[12px] text-text-body/70 -mt-2">If your account email isn't on the company's website domain, we'll check with you another way.</p>
+            <p className="text-[13px] text-text-body -mt-2">If your account email isn't on the company's website domain, we'll check with you another way.</p>
 
             <Field label="Your role and proof of affiliation">
               <textarea
@@ -306,9 +292,8 @@ export default function CompanyProfile() {
       <div className="min-h-screen bg-bg-main flex items-center justify-center p-6 text-center">
         <div>
           <Building2 className="w-12 h-12 text-text-body/30 mx-auto mb-4" strokeWidth={1.5} />
-          <p className="eyebrow tabular text-text-body/55 mb-2">Not found</p>
-          <h2 className="font-display text-3xl text-text-heading mb-2">Business not found</h2>
-          <p className="text-text-body mb-6 text-[14px]">This profile doesn't exist or has been removed.</p>
+          <h2 className="font-display text-xl text-text-heading mb-2">Company not found</h2>
+          <p className="text-text-body mb-6 text-[14px]">This page doesn't exist or has been removed.</p>
           <Link to={backTo} className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-5 py-3 rounded-xl text-[14px] font-medium">
             <ArrowLeft className="w-4 h-4" />
             Back to {backLabel.toLowerCase()}
@@ -323,23 +308,20 @@ export default function CompanyProfile() {
          HERO — full-bleed image with deep-petrol gradient overlay,
                  blueprint grid texture, identity card overlapping.
          ============================================================ */}
-      <div className={`relative w-full overflow-hidden ${company.heroImage ? "h-[360px] md:h-[440px]" : "h-[200px] md:h-[240px]"}`}>
+      <div className={`relative w-full overflow-hidden ${company.heroImage ? "h-[240px] md:h-[340px]" : "h-[168px] md:h-[152px]"}`}>
         {company.heroImage ? (
           <img src={company.heroImage} className="w-full h-full object-cover" alt="" />
         ) : (
-          <div className="w-full h-full bg-primary" />
+          <div className="w-full h-full bg-gradient-to-br from-primary to-accent" />
         )}
-        {/* Fixed near-black scrim, not the theme's `primary` color — `primary`
-            flips to a warm orange (#f0a868) in dark mode, which washed this
-            gradient into a hazy orange fog instead of a clean vignette. A
-            photo-legibility scrim should read the same in both themes. */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
+        {/* A light shade over a cover picture, so the back link stays readable. */}
+        {company.heroImage && <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-black/30" />}
 
         {/* Back to directory pill */}
-        <div className="absolute top-6 left-4 md:left-8 z-10">
+        <div className="absolute top-3 left-4 md:left-8 z-10">
           <Link
             to={backTo}
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-bg-card/10 backdrop-blur-md border border-white/20 rounded-xl eyebrow tabular text-white hover:bg-bg-card/20 transition-all"
+            className="inline-flex items-center gap-2 px-3.5 min-h-11 bg-black/20 backdrop-blur-md border border-white/20 rounded-xl eyebrow tabular text-white hover:bg-bg-card/20 transition-all"
           >
             <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
             {backLabel}
@@ -347,9 +329,9 @@ export default function CompanyProfile() {
         </div>
 
         {/* Sector chip in the hero header strip */}
-        <div className="absolute top-6 right-4 md:right-8 flex flex-wrap gap-2 justify-end z-10">
+        <div className="absolute top-3 right-4 md:right-8 min-h-11 items-center flex flex-wrap gap-2 justify-end z-10">
           {categories.find((c: any) => c.id === company.categoryId) && (
-            <span className="px-3 py-1.5 bg-bg-card/10 backdrop-blur-md border border-white/20 rounded-xl eyebrow tabular text-white">
+            <span className="px-3 py-1.5 bg-black/20 backdrop-blur-md border border-white/20 rounded-xl eyebrow tabular text-white">
               {categories.find((c: any) => c.id === company.categoryId)?.name}
             </span>
           )}
@@ -357,8 +339,8 @@ export default function CompanyProfile() {
       </div>
 
       {/* Identity card — overlaps the hero */}
-      <div className="page-frame -mt-20 md:-mt-24 relative z-10">
-        <div className={`bg-bg-card border border-border-main rounded-2xl p-5 md:p-7 shadow-xl ${status === "managed" ? "glow-ring" : ""}`}>
+      <div className="page-frame -mt-14 md:-mt-16 relative z-10">
+        <div className={`bg-bg-card border border-border-main rounded-2xl p-5 md:p-7 shadow-card ${status === "managed" ? "glow-ring" : ""}`}>
           <div className="flex flex-col md:flex-row md:items-end gap-5 md:gap-7">
             {/* Logo */}
             <div className="relative shrink-0 -mt-14 md:-mt-12">
@@ -405,7 +387,7 @@ export default function CompanyProfile() {
               <button
                 onClick={handleFollow}
                 disabled={engagementLoading || !user}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-medium transition-all ${
+                className={`inline-flex items-center gap-2 px-4 min-h-11 rounded-xl text-[13px] font-medium transition-all ${
                   isFollowing
                     ? "bg-bg-main border border-border-main text-text-heading"
                     : "bg-text-heading text-bg-card hover:brightness-110"
@@ -419,7 +401,7 @@ export default function CompanyProfile() {
                 aria-pressed={!!isLiked}
                 aria-label="Like this company"
                 disabled={engagementLoading || !user}
-                className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-[13px] font-medium transition-all ${
+                className={`inline-flex items-center gap-1.5 px-4 min-h-11 rounded-xl text-[13px] font-medium transition-all ${
                   isLiked ? "bg-rust/10 border border-rust/30 text-rust" : "bg-bg-card border border-border-main text-text-body hover:border-text-heading"
                 }`}
               >
@@ -467,11 +449,13 @@ export default function CompanyProfile() {
               )}
               <button
                 onClick={handleShare}
-                className="p-2.5 bg-bg-card border border-border-main text-text-body rounded-xl hover:border-text-heading transition-all"
+                className="w-11 h-11 flex items-center justify-center bg-bg-card border border-border-main text-text-body rounded-xl hover:border-text-heading transition-all"
                 title="Share"
+                aria-label="Share"
               >
                 <Share2 className="w-4 h-4" strokeWidth={1.75} />
               </button>
+              {!isOwner && <ReportLink type="company" path={`companies/${company.id || id}`} className="px-2" />}
             </div>
           </div>
         </div>
@@ -488,16 +472,16 @@ export default function CompanyProfile() {
                 <div className="flex items-center justify-between gap-3 mb-5">
                   <div>
                     <p className="eyebrow tabular text-blueprint mb-1">Premium · talent dashboard</p>
-                    <h3 className="font-display text-2xl text-text-heading leading-tight">Applications & matches</h3>
+                    <h3 className="font-display text-lg text-text-heading leading-tight">Applications and matches</h3>
                   </div>
                   <div className="text-right">
-                    <p className="font-display text-3xl text-text-heading leading-none">{companyJobMatches.filter((m: any) => companyJobs.some((j: any) => j.id === m.jobId)).length}</p>
-                    <p className="eyebrow tabular text-text-body/55 mt-1">total candidates</p>
+                    <p className="font-display text-lg text-text-heading leading-none">{companyJobMatches.filter((m: any) => companyJobs.some((j: any) => j.id === m.jobId)).length}</p>
+                    <p className="eyebrow tabular text-text-soft mt-1">total candidates</p>
                   </div>
                 </div>
 
                 {companyJobs.length === 0 ? (
-                  <p className="text-[13px] text-text-body/60 py-4 text-center">No jobs posted yet. Post a job to start receiving applications and matches.</p>
+                  <p className="text-[13px] text-text-soft py-4 text-center">No jobs posted yet. Post a job to start receiving applications and matches.</p>
                 ) : (
                   <div className="space-y-4">
                     {companyJobs.map((job: any) => {
@@ -509,13 +493,13 @@ export default function CompanyProfile() {
                             <p className="text-[14px] font-bold text-text-heading">{job.title}</p>
                             <div className="flex items-center gap-2 shrink-0">
                               {applied.length > 0 && (
-                                <span className="eyebrow tabular text-[9px] px-2 py-0.5 rounded-full bg-blueprint/10 text-blueprint">{applied.length} applied</span>
+                                <span className="eyebrow tabular text-[12px] px-2 py-0.5 rounded-full bg-blueprint/10 text-blueprint">{applied.length} applied</span>
                               )}
-                              <span className="eyebrow tabular text-[9px] px-2 py-0.5 rounded-full bg-bg-main text-text-body/60">{jm.length} total</span>
+                              <span className="eyebrow tabular text-[12px] px-2 py-0.5 rounded-full bg-bg-main text-text-soft">{jm.length} total</span>
                             </div>
                           </div>
                           {jm.length === 0 ? (
-                            <p className="text-[11px] text-text-body/45 italic">No candidates yet.</p>
+                            <p className="text-[12px] text-text-soft italic">No candidates yet.</p>
                           ) : (
                             <div className="space-y-1.5 mt-2">
                               {jm
@@ -529,15 +513,15 @@ export default function CompanyProfile() {
                                   </div>
                                   <div className="flex items-center gap-2 shrink-0">
                                     {m.score != null && (
-                                      <span className={`eyebrow tabular text-[9px] px-1.5 py-0.5 rounded-full ${
-                                        m.score >= 70 ? "bg-emerald-100 text-emerald-700" : m.score >= 40 ? "bg-accent/10 text-accent" : "bg-bg-card text-text-body/55"
+                                      <span className={`eyebrow tabular text-[12px] px-1.5 py-0.5 rounded-full ${
+                                        m.score >= 70 ? "bg-emerald-100 text-emerald-700" : m.score >= 40 ? "bg-accent/10 text-accent" : "bg-bg-card text-text-soft"
                                       }`}>{m.score}/100</span>
                                     )}
-                                    <span className="eyebrow tabular text-[9px] text-text-body/50">{m.status}</span>
+                                    <span className="eyebrow tabular text-[12px] text-text-soft">{m.status}</span>
                                   </div>
                                 </div>
                               ))}
-                              {jm.length > 5 && <p className="text-[10px] text-text-body/40 text-center pt-1">+{jm.length - 5} more</p>}
+                              {jm.length > 5 && <p className="text-[12px] text-text-soft text-center pt-1">+{jm.length - 5} more</p>}
                             </div>
                           )}
                         </div>
@@ -549,8 +533,8 @@ export default function CompanyProfile() {
             ) : (
               <div className="bg-bg-card border border-border-main rounded-2xl p-6 text-center">
                 <p className="eyebrow tabular text-accent mb-2">Talent dashboard</p>
-                <h3 className="font-display text-xl text-text-heading mb-1">Unlock the talent dashboard</h3>
-                <p className="text-[13px] text-text-body/70 max-w-md mx-auto leading-relaxed">
+                <h3 className="font-display text-lg text-text-heading mb-1">Unlock the talent dashboard</h3>
+                <p className="text-[13px] text-text-soft max-w-md mx-auto leading-relaxed">
                   Premium companies see every application and ranked match for their jobs in one place, with candidate match scores. Contact the platform team to enable premium.
                 </p>
               </div>
@@ -562,7 +546,7 @@ export default function CompanyProfile() {
           {/* Main column */}
           <div>
             {/* Tab bar */}
-            <div className="flex gap-7 border-b border-border-main mb-8 overflow-x-auto">
+            <div className="flex gap-6 border-b border-border-main mb-6 overflow-x-auto">
               {([
                 { key: "about", label: "About" },
                 ...(company.products?.length > 0 ? [{ key: "products", label: `Products · ${company.products.length}` }] : []),
@@ -573,8 +557,8 @@ export default function CompanyProfile() {
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`pb-4 eyebrow tabular relative whitespace-nowrap transition-colors ${
-                    activeTab === tab.key ? "text-text-heading" : "text-text-body/55 hover:text-text-body"
+                  className={`min-h-11 text-[14px] font-medium tabular relative whitespace-nowrap transition-colors ${
+                    activeTab === tab.key ? "text-text-heading" : "text-text-soft hover:text-text-body"
                   }`}
                 >
                   {tab.label}
@@ -588,8 +572,7 @@ export default function CompanyProfile() {
               {activeTab === "about" && (
                 <motion.div key="about" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8, transition: LEAVE }} className="space-y-8">
                   <section>
-                    <p className="eyebrow tabular text-text-body/55 mb-3">Organisational summary</p>
-                    <h2 className="font-display text-3xl text-text-heading mb-5 leading-tight">About {company.name}</h2>
+                    <h2 className="font-display text-lg text-text-heading mb-3">About</h2>
                     <p className="text-text-body leading-relaxed whitespace-pre-wrap text-[15px]">
                       {companyDescription(company) || "No description has been added for this company yet."}
                     </p>
@@ -604,7 +587,7 @@ export default function CompanyProfile() {
                     const Row = ({ label, items, chips }: { label: string; items: string[]; chips?: boolean }) =>
                       items.length ? (
                         <div className="py-3 first:pt-0 last:pb-0">
-                          <p className="eyebrow tabular text-text-body/55 mb-2">{label}</p>
+                          <p className="eyebrow tabular text-text-soft mb-2">{label}</p>
                           {chips ? (
                             <div className="flex flex-wrap gap-1.5">
                               {items.map((t) => (
@@ -654,7 +637,7 @@ export default function CompanyProfile() {
                     if (names.length === 0) return null;
                     return (
                       <div className="mb-6">
-                        <p className="eyebrow tabular text-text-body/55 mb-2">
+                        <p className="eyebrow tabular text-text-soft mb-2">
                           Classification{names.length > 1 ? ` (${names.length})` : ""}
                         </p>
                         <div className="flex flex-wrap gap-1.5">
@@ -670,19 +653,19 @@ export default function CompanyProfile() {
 
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                     <div className="p-4 bg-bg-card border border-border-main rounded-xl">
-                      <p className="eyebrow tabular text-text-body/55 mb-1">Members</p>
+                      <p className="eyebrow tabular text-text-soft mb-1">Members</p>
                       <p className="text-[14px] font-medium text-text-heading">
-                        <span className="font-display tabular text-2xl text-text-heading">{employees.length}</span> linked
+                        <span className="font-medium tabular-nums text-[14px] text-text-heading">{employees.length}</span> linked
                       </p>
                     </div>
                     <div className="p-4 bg-bg-card border border-border-main rounded-xl">
-                      <p className="eyebrow tabular text-text-body/55 mb-1">Status</p>
+                      <p className="eyebrow tabular text-text-soft mb-1">Status</p>
                       <p className={`text-[14px] font-medium ${status === "managed" ? "text-accent" : status === "under-review" ? "text-primary" : "text-rust"}`}>
                         {STATUS_LABEL[status]}
                       </p>
                     </div>
                     <div className="p-4 bg-bg-card border border-border-main rounded-xl">
-                      <p className="eyebrow tabular text-text-body/55 mb-1">Location</p>
+                      <p className="eyebrow tabular text-text-soft mb-1">Location</p>
                       <p className="text-[14px] font-medium text-text-heading truncate">
                         {companyHqLine(company) || "Not listed"}
                       </p>
@@ -714,7 +697,7 @@ export default function CompanyProfile() {
                           </button>
                         </div>
                         <div className="p-5 flex-1 flex flex-col">
-                          <h4 className="font-display text-xl text-text-heading mb-2 leading-tight">{product.name}</h4>
+                          <h4 className="font-display text-lg text-text-heading mb-2 leading-tight">{product.name}</h4>
                           <p className="text-[13px] text-text-body leading-relaxed line-clamp-3 mb-5">{product.description}</p>
 
                           <div className="mt-auto pt-4 border-t border-border-main flex items-center justify-between gap-3">
@@ -729,7 +712,7 @@ export default function CompanyProfile() {
                                   </div>
                                 ))}
                                 {productRecs.length > 3 && (
-                                  <div className="w-6 h-6 rounded-md border border-bg-card bg-text-heading text-bg-card flex items-center justify-center text-[9px] font-mono">
+                                  <div className="w-6 h-6 rounded-md border border-bg-card bg-text-heading text-bg-card flex items-center justify-center text-[12px] font-mono">
                                     +{productRecs.length - 3}
                                   </div>
                                 )}
@@ -768,18 +751,18 @@ export default function CompanyProfile() {
 
                   {locations.length > 6 && (
                     <div className="relative w-full md:w-80">
-                      <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-body/40" strokeWidth={1.75} />
+                      <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-soft" strokeWidth={1.75} />
                       <input
                         type="text"
                         placeholder="Search locations…"
                         value={locationSearch}
                         onChange={(e) => setLocationSearch(e.target.value)}
-                        className="w-full pl-11 pr-10 py-3 bg-bg-card border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-body/40 outline-none focus:border-text-heading transition-all"
+                        className="w-full pl-11 pr-10 py-3 bg-bg-card border border-border-main rounded-xl text-[14px] text-text-heading placeholder:text-text-soft outline-none focus:border-text-heading transition-all"
                       />
                       {locationSearch && (
                         <button
                           onClick={() => setLocationSearch("")}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md hover:bg-bg-main flex items-center justify-center text-text-body/50"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md hover:bg-bg-main flex items-center justify-center text-text-soft"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -802,7 +785,7 @@ export default function CompanyProfile() {
                       : locations;
                     if (q && filteredLocations.length === 0) {
                       return (
-                        <p className="text-[14px] text-text-body/50 py-8 text-center">
+                        <p className="text-[14px] text-text-soft py-8 text-center">
                           No locations match "{locationSearch}".
                         </p>
                       );
@@ -824,39 +807,39 @@ export default function CompanyProfile() {
                           <div className="min-w-0">
                             <h4 className="font-display text-lg text-text-heading leading-tight truncate">{loc.name}</h4>
                             {(loc.city || loc.state || loc.country) && (
-                              <p className="eyebrow tabular text-text-body/55 mt-1 flex items-center gap-1.5">
+                              <p className="eyebrow tabular text-text-soft mt-1 flex items-center gap-1.5">
                                 <MapPin className="w-3 h-3 shrink-0" strokeWidth={1.75} />
                                 {[loc.city, loc.state, loc.country].filter(Boolean).join(", ")}
                               </p>
                             )}
                             {loc.address && (
-                              <p className="text-[12px] text-text-body/70 mt-1.5 leading-snug">{loc.address}</p>
+                              <p className="text-[12px] text-text-soft mt-1.5 leading-snug">{loc.address}</p>
                             )}
                             {normaliseLocationType(loc.type) === "pipeline" && (loc.origin || loc.destination || loc.lengthKm) && (
-                              <p className="text-[12px] text-text-body/70 mt-1.5 leading-snug">
+                              <p className="text-[12px] text-text-soft mt-1.5 leading-snug">
                                 {[loc.origin && loc.destination ? `${loc.origin} → ${loc.destination}` : (loc.origin || loc.destination),
                                   loc.lengthKm ? `${Number(loc.lengthKm).toLocaleString()} km` : ""].filter(Boolean).join(" · ")}
                               </p>
                             )}
                             {loc.role && LOCATION_ROLE_LABEL[loc.role] && (
-                              <p className="eyebrow tabular text-text-body/45 mt-1">{LOCATION_ROLE_LABEL[loc.role]}</p>
+                              <p className="eyebrow tabular text-text-soft mt-1">{LOCATION_ROLE_LABEL[loc.role]}</p>
                             )}
                             {Array.isArray(loc.processType) && loc.processType.length > 0 && (
-                              <p className="eyebrow tabular text-text-body/45 mt-1 capitalize">{loc.processType.join(" · ")}</p>
+                              <p className="eyebrow tabular text-text-soft mt-1 capitalize">{loc.processType.join(" · ")}</p>
                             )}
                           </div>
                           <div className="flex flex-col items-end gap-1 shrink-0">
                             {(Array.isArray(loc.facilityClass) ? loc.facilityClass : []).map((fc: string) => (
                               <span
                                 key={fc}
-                                className="eyebrow tabular text-[9px] px-2 py-1 rounded-full whitespace-nowrap"
+                                className="eyebrow tabular text-[12px] px-2 py-1 rounded-full whitespace-nowrap"
                                 style={fc === "process" ? { background: "#FAEEDA", color: "#854F0B" } : { background: "#E6F1FB", color: "#0C447C" }}
                               >
                                 {fc === "process" ? "Process" : "Storage"}
                               </span>
                             ))}
                             {loc.type && (
-                              <span className="eyebrow tabular text-[9px] px-2 py-1 rounded-full bg-bg-main text-text-body/55 whitespace-nowrap">{locationTypeLabel(loc.type)}</span>
+                              <span className="eyebrow tabular text-[12px] px-2 py-1 rounded-full bg-bg-main text-text-soft whitespace-nowrap">{locationTypeLabel(loc.type)}</span>
                             )}
                           </div>
                         </div>
@@ -898,11 +881,11 @@ export default function CompanyProfile() {
                 <motion.div key="feed" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8, transition: LEAVE }} className="space-y-6">
                   {isOwner && (
                     <div className="bg-bg-card border border-border-main rounded-2xl p-5">
-                      <p className="eyebrow tabular text-text-body/55 mb-2 flex items-center gap-2">
+                      <p className="eyebrow tabular text-text-soft mb-2 flex items-center gap-2">
                         <Building2 className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                         Company announcement
                       </p>
-                      <h3 className="font-display text-xl text-text-heading mb-4">Post to the feed</h3>
+                      <h3 className="font-display text-lg text-text-heading mb-4">Post to the feed</h3>
                       <textarea
                         value={newsContent}
                         onChange={(e) => setNewsContent(e.target.value)}
@@ -947,7 +930,7 @@ export default function CompanyProfile() {
                   {companyPosts.length === 0 ? (
                     <div className="text-center py-16 border border-dashed border-border-main rounded-2xl bg-bg-card">
                       <Building2 className="w-10 h-10 text-text-body/25 mx-auto mb-4" strokeWidth={1.5} />
-                      <p className="text-text-body/50 text-[14px]">No recent announcements from {company.name}.</p>
+                      <p className="text-text-soft text-[14px]">No recent announcements from {company.name}.</p>
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -957,7 +940,7 @@ export default function CompanyProfile() {
                             <img src={post.companyLogo} className="w-10 h-10 rounded-lg border border-border-main object-contain bg-bg-main" alt={post.companyName} />
                             <div>
                               <p className="text-[14px] font-medium text-text-heading leading-tight">{post.companyName}</p>
-                              <p className="eyebrow tabular text-text-body/55 mt-0.5">
+                              <p className="eyebrow tabular text-text-soft mt-0.5">
                                 {post.createdAt?.seconds ? formatDistanceToNow(post.createdAt.seconds * 1000) + " ago" : "Just now"}
                               </p>
                             </div>
@@ -980,7 +963,7 @@ export default function CompanyProfile() {
                   {employees.length === 0 ? (
                     <div className="col-span-full text-center py-16 bg-bg-card border border-dashed border-border-main rounded-2xl">
                       <Users className="w-10 h-10 text-text-body/25 mx-auto mb-4" strokeWidth={1.5} />
-                      <p className="text-text-body/50 text-[14px]">No members have linked themselves to this company yet.</p>
+                      <p className="text-text-soft text-[14px]">No members have linked themselves to this company yet.</p>
                     </div>
                   ) : (
                     employees.map((emp: any) => (
@@ -1000,13 +983,13 @@ export default function CompanyProfile() {
                                 </span>
                               )}
                             </div>
-                            <p className="eyebrow tabular text-text-body/55 truncate">{emp.jobTitle || "Technical specialist"}</p>
+                            <p className="eyebrow tabular text-text-soft truncate">{emp.jobTitle || "Technical specialist"}</p>
                             {isConfirmed(emp) ? (
                               <p className="eyebrow tabular text-accent mt-0.5 inline-flex items-center gap-1">
                                 <ShieldCheck className="w-2.5 h-2.5" strokeWidth={2} /> Confirmed by the company
                               </p>
                             ) : (
-                              <p className="eyebrow tabular text-text-body/45 mt-0.5 inline-flex items-center gap-1">
+                              <p className="eyebrow tabular text-text-soft mt-0.5 inline-flex items-center gap-1">
                                 <Clock className="w-2.5 h-2.5" strokeWidth={1.75} /> Pending
                               </p>
                             )}
@@ -1087,7 +1070,7 @@ export default function CompanyProfile() {
                                 }
                               }
                             }}
-                            className="ml-2 w-8 h-8 rounded-lg hover:bg-rust/10 hover:text-rust flex items-center justify-center text-text-body/40 opacity-0 group-hover:opacity-100 transition-all"
+                            className="ml-2 w-8 h-8 rounded-lg hover:bg-rust/10 hover:text-rust flex items-center justify-center text-text-soft opacity-0 group-hover:opacity-100 transition-all"
                             title="Remove confirmation"
                           >
                             <X className="w-3.5 h-3.5" />
@@ -1106,7 +1089,7 @@ export default function CompanyProfile() {
             {/* Claim or Manage card */}
             {!company.isClaimed ? (
               <div className={`bg-bg-card border border-border-main rounded-2xl p-6 ${hasPendingClaim ? "" : "glow-comet"}`}>
-                <h3 className="font-display text-xl text-text-heading mb-2 leading-tight">
+                <h3 className="font-display text-lg text-text-heading mb-2 leading-tight">
                   {hasPendingClaim ? "Claim under review" : "Is this your company?"}
                 </h3>
                 <p className="text-text-body text-[13px] mb-5 leading-relaxed">
@@ -1129,7 +1112,7 @@ export default function CompanyProfile() {
                 <div className="w-10 h-10 rounded-xl bg-accent/10 border border-accent/30 flex items-center justify-center text-accent mb-4">
                   <ShieldCheck className="w-5 h-5" strokeWidth={1.75} />
                 </div>
-                <h3 className="font-display text-xl text-text-heading mb-2 leading-tight">Managed by the company</h3>
+                <h3 className="font-display text-lg text-text-heading mb-2 leading-tight">Managed by the company</h3>
                 <p className="text-text-body text-[13px] mb-5 leading-relaxed">
                   The company has claimed this page and manages its details.
                 </p>
@@ -1143,9 +1126,9 @@ export default function CompanyProfile() {
             )}
 
             {/* Parent company (T3 §13) */}
-            {parentSlug && (
+            {(parentSlug || company.parentName) && (
               <div className="bg-bg-card border border-border-main rounded-2xl p-6">
-                <p className="eyebrow tabular text-text-body/55 mb-2">
+                <p className="eyebrow tabular text-text-soft mb-2">
                   {RELATIONSHIP_LABEL[company.parentRelationship] || "Part of"}
                 </p>
                 {parentCompany ? (
@@ -1153,14 +1136,14 @@ export default function CompanyProfile() {
                     {parentCompany.name}
                   </Link>
                 ) : (
-                  <p className="text-[15px] font-medium text-text-heading capitalize">{parentSlug.replace(/-/g, " ")}</p>
+                  <p className={`text-[15px] font-medium text-text-heading ${company.parentName ? "" : "capitalize"}`}>{company.parentName || parentSlug.replace(/-/g, " ")}</p>
                 )}
               </div>
             )}
 
             {/* Taxonomy */}
             <div className="bg-bg-card border border-border-main rounded-2xl p-6">
-              <p className="eyebrow tabular text-text-body/55 mb-4">Directory taxonomy</p>
+              <p className="eyebrow tabular text-text-soft mb-4">Directory taxonomy</p>
               {(() => {
                 // Full multi-tag breakdown. Earlier this panel read only the
                 // legacy single categoryId/subCategoryId fields, so a company
@@ -1175,13 +1158,13 @@ export default function CompanyProfile() {
                 const sectors = resolved.filter((c: any) => c.level === 1);
                 const specializations = resolved.filter((c: any) => c.level !== 1);
                 if (resolved.length === 0) {
-                  return <p className="text-[14px] text-text-body/50">Not yet classified.</p>;
+                  return <p className="text-[14px] text-text-soft">Not yet classified.</p>;
                 }
                 return (
                   <div className="divide-y divide-border-main">
                     {sectors.length > 0 && (
                       <div className="pb-3">
-                        <p className="eyebrow tabular text-text-body/45 mb-2">
+                        <p className="eyebrow tabular text-text-soft mb-2">
                           Sector{sectors.length > 1 ? "s" : ""}
                         </p>
                         <div className="flex flex-wrap gap-1.5">
@@ -1195,7 +1178,7 @@ export default function CompanyProfile() {
                     )}
                     {specializations.length > 0 && (
                       <div className="pt-3">
-                        <p className="eyebrow tabular text-text-body/45 mb-2">
+                        <p className="eyebrow tabular text-text-soft mb-2">
                           Specialization{specializations.length > 1 ? "s" : ""} ({specializations.length})
                         </p>
                         <div className="flex flex-wrap gap-1.5">
@@ -1218,10 +1201,10 @@ export default function CompanyProfile() {
                 <MessageSquare className="w-4 h-4" strokeWidth={1.75} />
               </div>
               <div className="min-w-0">
-                <p className="eyebrow tabular text-text-body/55">Direct enquiry</p>
+                <p className="eyebrow tabular text-text-soft">Direct enquiry</p>
                 <p className="text-[14px] font-medium text-text-heading">Contact office</p>
               </div>
-              <ChevronRight className="w-4 h-4 text-text-body/40 ml-auto group-hover:translate-x-0.5 transition-transform" strokeWidth={1.75} />
+              <ChevronRight className="w-4 h-4 text-text-soft ml-auto group-hover:translate-x-0.5 transition-transform" strokeWidth={1.75} />
             </button>
           </aside>
         </div>
@@ -1233,18 +1216,10 @@ export default function CompanyProfile() {
         {selectedProductForEndorsers && (
           <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={() => setSelectedProductForEndorsers(null)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
-            <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12, transition: LEAVE }} className="dialog-panel bg-bg-card border border-border-main rounded-2xl p-6 w-full max-w-md relative z-10 shadow-raised max-h-[80vh] overflow-hidden flex flex-col">
-              <div className="flex justify-between items-start mb-5">
-                <div>
-                  <p className="eyebrow tabular text-text-body/55">Endorsements</p>
-                  <h3 className="font-display text-xl text-text-heading mt-1">Recommended by</h3>
-                </div>
-                <button onClick={() => setSelectedProductForEndorsers(null)} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+            <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12, transition: LEAVE }} className="dialog-panel bg-bg-card border border-border-main rounded-2xl w-full max-w-md relative z-10 shadow-raised max-h-[80vh] overflow-hidden flex flex-col">
+              <PopupHead title="Recommended by" text={selectedProductForEndorsers} onClose={() => setSelectedProductForEndorsers(null)} />
 
-              <div className="overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+              <div className="overflow-y-auto space-y-2 p-3 custom-scrollbar">
                 {productRecommendations
                   .filter((r: any) => r.productName === selectedProductForEndorsers)
                   .map((rec: any, idx: number) => (
@@ -1260,7 +1235,6 @@ export default function CompanyProfile() {
                       />
                       <div className="flex-1 min-w-0">
                         <p className="text-[14px] font-medium text-text-heading truncate">{rec.userName}</p>
-                        <p className="eyebrow tabular text-text-body/55">Technical member</p>
                       </div>
                       <ExternalLink className="w-4 h-4 text-text-body/30 group-hover:text-text-heading transition-colors" strokeWidth={1.75} />
                     </Link>

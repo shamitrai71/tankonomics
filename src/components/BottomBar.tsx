@@ -117,7 +117,7 @@ export function BottomBar() {
                   <Link key={s.path} to={s.path} aria-current={active(s.path) ? "page" : undefined} className={`${row} ${active(s.path) ? "font-semibold" : ""}`}>
                     <s.icon className="w-5 h-5 text-text-body" strokeWidth={1.75} />
                     {s.name}
-                    <ChevronRight className="w-4 h-4 ml-auto text-text-body/50" />
+                    <ChevronRight className="w-4 h-4 ml-auto text-text-soft" />
                   </Link>
                 ))}
                 <button

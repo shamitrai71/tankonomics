@@ -10,7 +10,8 @@
 import { collection, doc, getDoc, getDocs, writeBatch } from "firebase/firestore";
 import { db } from "../firebase";
 
-export type PickerItem = { id: string; name: string; city: string };
+/** `aka` holds other names, so a search finds "BHEL" too. */
+export type PickerItem = { id: string; name: string; city: string; aka?: string };
 export type PickerCountry = { key: string; country: string; n: number };
 
 /** Country of a company: the country field once the Big Merge adds it, else the last part of the address. */
@@ -35,6 +36,8 @@ export async function loadPickerCountry(key: string): Promise<PickerItem[]> {
   return d.exists() ? ((d.data() as any).items || []) : [];
 }
 
+const aka = (c: any) => [...(c.aliases || []), ...(c.formerNames || []), ...(c.brands || [])].filter((x) => typeof x === "string").join(" · ").slice(0, 200);
+
 /** Admin: rebuild the whole index from the companies collection. Returns the number of companies listed. */
 export async function rebuildCompanyPicker(): Promise<{ companies: number; countries: number }> {
   const snap = await getDocs(collection(db, "companies"));
@@ -44,7 +47,7 @@ export async function rebuildCompanyPicker(): Promise<{ companies: number; count
     if (!c.name) return;
     const country = companyCountryName(c) || "Other";
     const k = countryKey(country);
-    (by[k] = by[k] || { country, items: [] }).items.push({ id: d.id, name: String(c.name).slice(0, 200), city: companyCity(c).slice(0, 80) });
+    (by[k] = by[k] || { country, items: [] }).items.push({ id: d.id, name: String(c.name).slice(0, 200), city: companyCity(c).slice(0, 80), ...(aka(c) ? { aka: aka(c) } : {}) });
   });
   // Remove country documents that no longer have companies.
   const old = await getDocs(collection(db, "companyPicker"));

@@ -1,4 +1,6 @@
 import { StatusButton } from "./Effects";
+import { Link } from "react-router-dom";
+import { AccountControls } from "./AccountControls";
 import { Field, TextField } from "./Field";
 import { useEffect, useMemo, useState } from "react";
 import { Clock, ShieldAlert, LogOut, Search, Building2 } from "lucide-react";
@@ -21,12 +23,14 @@ export function ApprovalGate({
   onSignOut,
   uid,
   profile,
+  suspended,
 }: {
   status: "pending" | "rejected";
   email?: string | null;
   onSignOut: () => void;
   uid?: string;
   profile?: any;
+  suspended?: boolean;
 }) {
   const isPending = status === "pending";
   const hasCompany = !!(profile?.company || profile?.companyId);
@@ -42,8 +46,8 @@ export function ApprovalGate({
 
         {!isPending ? (
           <>
-            <h1 className="text-xl font-semibold text-text-heading mb-2">Access not approved</h1>
-            <p className="text-[14px] text-text-body leading-relaxed mb-5">This account's request was not approved. If you think that is a mistake, contact the Tankonomics team.</p>
+            <h1 className="text-xl font-semibold text-text-heading mb-2">{suspended ? "Your account is suspended" : "Access not approved"}</h1>
+            <p className="text-[14px] text-text-body leading-relaxed mb-5">{suspended ? "We emailed you the reason. If you think this is wrong, write to our Grievance Officer." : "This account's request was not approved. If you think that is a mistake, contact the Tankonomics team."}{suspended && <> See <Link to="/privacy#grievance" className="text-primary font-medium underline underline-offset-2">how to complain</Link>.</>}</p>
           </>
         ) : editing ? (
           <>
@@ -70,6 +74,7 @@ export function ApprovalGate({
             <LogOut className="w-3.5 h-3.5" strokeWidth={1.75} /> Sign out
           </button>
         </div>
+        <div className="mt-2"><AccountControls onClosed={onSignOut} plain /></div>
       </div>
     </div>
   );

@@ -42,12 +42,12 @@ export function EventSeedTool() {
   };
 
   return (
-    <div className="mb-6 p-4 border border-border-main rounded-2xl bg-bg-card shadow-card">
-      <div className="font-bold text-sm text-text-heading mb-1">Import 2027 energy events</div>
-      <p className="text-xs text-text-body mb-3">
+    <div className="p-5 border border-border-main rounded-2xl bg-bg-card">
+      <div className="font-display text-[18px] text-text-heading mb-1">Import 2027 energy events</div>
+      <p className="text-[14px] text-text-body mb-3">
         Adds {EVENT_SEED_2027.length} oil, gas and energy conferences and exhibitions for 2027. Safe to run again.
       </p>
-      <button onClick={run} disabled={busy} className="px-4 py-2 rounded-lg bg-text-heading text-white text-sm font-bold disabled:opacity-50">
+      <button onClick={run} disabled={busy} className="min-h-11 px-4 rounded-xl border border-border-main text-text-heading text-[14px] font-medium hover:border-text-heading disabled:opacity-50">
         {busy ? "Importing…" : "Import events"}
       </button>
     </div>

@@ -1,7 +1,7 @@
 /** Run with: npx tsx --test test/events.test.ts */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dateHint, eventMatches, eventOnDay, eventTimes, formatEventRange, getGoogleCalendarLink, parseDay } from "../src/lib/eventDates";
+import { dateHint, eventMatches, eventOnDay, eventTimes, formatEventRange, getGoogleCalendarLink, parseDay, startsIn } from "../src/lib/eventDates";
 
 const now = new Date(2027, 0, 29, 18, 0); // Friday 29 January 2027, evening
 const week = { date: "2027-01-28", endDate: "2027-01-31" };
@@ -40,4 +40,11 @@ test("an event without a time shows none", () => {
 test("Google Calendar link", () => {
   assert.match(getGoogleCalendarLink({ title: "A", ...week }), /dates=20270128\/20270201$/);
   assert.match(getGoogleCalendarLink({ title: "A", date: "2027-01-06", time: "10:00", endTime: "12:30" }), /dates=20270106T100000\/20270106T123000$/);
+});
+test("the preview counts whole days to an event, and says nothing once it is over", () => {
+  assert.equal(startsIn({ date: "2027-02-02" }, now), "Starts in 4 days");
+  assert.equal(startsIn({ date: "2027-01-30" }, now), "Starts tomorrow");
+  assert.equal(startsIn({ date: "2027-01-29" }, now), "On now");
+  assert.equal(startsIn(week, now), "On now");
+  assert.equal(startsIn({ date: "2027-01-28" }, now), "");
 });

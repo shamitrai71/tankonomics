@@ -103,7 +103,7 @@ export function DialogHost() {
               t.kind === "error" ? "border-rust/40 text-text-heading" : t.kind === "success" ? "border-accent/40 text-text-heading" : "border-border-main text-text-heading"}`}>
             <span className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${t.kind === "error" ? "bg-rust" : t.kind === "success" ? "bg-accent" : "bg-primary"}`} aria-hidden="true" />
             <span className="flex-1 whitespace-pre-line">{t.text}</span>
-            <button type="button" aria-label="Dismiss" className="text-text-body hover:text-text-heading" onClick={() => { toasts = toasts.filter((x) => x.id !== t.id); emit(); }}>×</button>
+            <button type="button" aria-label="Dismiss" className="w-11 h-11 -my-3 -mr-3 shrink-0 text-[18px] text-text-body hover:text-text-heading" onClick={() => { toasts = toasts.filter((x) => x.id !== t.id); emit(); }}>×</button>
           </div>
         ))}
       </div>
@@ -112,19 +112,19 @@ export function DialogHost() {
           <div className="fade-in absolute inset-0 bg-ink/50" onClick={() => close(a, a.kind === "prompt" ? null : false)} />
           <form role="dialog" aria-modal="true" aria-labelledby="dlg-text"
             onSubmit={(e) => { e.preventDefault(); close(a, a.kind === "prompt" ? val : true); }}
-            className="pop-in-box relative bg-bg-card border border-border-main rounded-xl shadow-raised w-full max-w-md p-5">
+            className="pop-in-box relative bg-bg-card border border-border-main rounded-2xl shadow-raised w-full max-w-md p-5">
             <p id="dlg-text" className="text-[15px] text-text-heading whitespace-pre-line leading-relaxed">{a.text}</p>
             {a.kind === "prompt" && (
-              <input ref={inRef} value={val} onChange={(e) => setVal(e.target.value)}
-                className="mt-4 w-full px-3 py-2.5 bg-bg-main border border-border-main rounded-lg text-[14px] text-text-heading outline-none focus:border-primary" />
+              <input ref={inRef} aria-labelledby="dlg-text" value={val} onChange={(e) => setVal(e.target.value)}
+                className="mt-4 w-full min-h-11 px-3 bg-bg-main border border-border-main rounded-xl text-[14px] text-text-heading outline-none focus:border-primary" />
             )}
             <div className="mt-5 flex justify-end gap-2">
               {a.kind !== "notice" && (
                 <button type="button" onClick={() => close(a, a.kind === "prompt" ? null : false)}
-                  className="px-4 py-2 rounded-lg text-[14px] font-medium border border-border-main text-text-heading hover:bg-bg-main">Cancel</button>
+                  className="min-h-11 px-4 rounded-xl text-[14px] font-medium border border-border-main text-text-heading hover:bg-bg-main">Cancel</button>
               )}
               <button ref={okRef} type="submit"
-                className={`px-4 py-2 rounded-lg text-[14px] font-medium text-white hover:brightness-110 ${a.danger ? "bg-rust" : "bg-primary"}`}>{a.ok}</button>
+                className={`min-h-11 px-4 rounded-xl text-[14px] font-medium text-white hover:brightness-110 ${a.danger ? "bg-rust" : "bg-primary"}`}>{a.ok}</button>
             </div>
           </form>
         </div>

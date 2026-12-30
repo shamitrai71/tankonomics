@@ -37,6 +37,7 @@
   --color-bg-main: var(--bg-main);
   --color-text-heading: var(--text-heading);
   --color-text-body: var(--text-body);
+  --color-text-soft: var(--text-soft);
   --color-bg-card: var(--bg-card);
   --color-border-main: var(--border-main);
   --color-sidebar-focus: var(--sidebar-focus);
@@ -64,13 +65,14 @@
 
     --primary-brand: #174a73;         /* Navy — navigation and primary actions */
     --secondary-brand: #174a73;
-    --accent-brand: #087f8c;          /* Teal — restrained accent */
+    --accent-brand: #077683;          /* Teal — restrained accent, 4.5:1 as text on the page and on its own tint */
     --highlight: #ea7317;             /* Orange — selective highlights only */
 
     --bg-main: #f5f7fa;
     --bg-card: #ffffff;
     --text-heading: #172b4d;
     --text-body: #526173;
+    --text-soft: #5d6b7d;             /* Quieter text. 4.5:1 or better on every background; use this, not a faded text-body */
     --border-main: #dfe5ec;
 
     --sidebar-focus: #174a73;
@@ -348,10 +350,9 @@
       0 1px 0 rgb(17 24 39 / .10),
       0 3px 6px -2px rgb(17 24 39 / .10),
       0 6px 14px -6px color-mix(in srgb, var(--accent-brand) 35%, transparent);
-    transition: box-shadow .25s ease, border-color .25s ease, transform .15s ease;
+    transition: box-shadow .22s var(--ease-snap), border-color .22s var(--ease-snap), translate .22s var(--ease-snap);
   }
-  .glow-hover:hover {
-    transform: translateY(-1px);
+  .glow-hover:hover, .glow-hover.is-previewed {
     border-color: var(--accent-brand);
     box-shadow:
       inset 0 1px 0 #fff,
@@ -362,8 +363,18 @@
 
   @media (prefers-reduced-motion: reduce) {
     .glow-pulse.glow-pulse, .glow-comet::before, .glow-ring.glow-ring { animation: none; }
-    .glow-hover:hover { transform: none; }
   }
+  /* Cards move a little under a mouse: the card lifts, its logo grows and its
+     arrow leans forward. Touch screens have no hover, so nothing sticks. It
+     uses translate and scale, which framer-motion's transform can't overrule. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .glow-hover:hover, .glow-pulse:hover { translate: 0 -2px; }
+    .glow-pulse { transition: translate .22s var(--ease-snap); }
+    .nudge, .grow { transition: translate .22s var(--ease-snap), scale .22s var(--ease-snap); }
+    :is(.glow-hover, .glow-pulse, .group):hover .nudge { translate: 3px 0; }
+    :is(.glow-hover, .glow-pulse):hover .grow { scale: 1.05; }
+  }
+
   /* Decorative textures were removed in the redesign. The class names stay
      so older markup does not break; they now draw nothing. */
   .bp-grid, .bp-grid-paper { background-image: none; }

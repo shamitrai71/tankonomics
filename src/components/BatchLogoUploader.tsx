@@ -94,11 +94,11 @@ const LogoRow = memo(function LogoRow({
 }) {
   return (
     <div
-      className={`flex items-center gap-3 p-3 rounded-xl border ${
+      className={`flex flex-wrap items-center gap-3 p-3 rounded-xl border ${
         row.status === "done"
-          ? "border-green-300 bg-green-50"
+          ? "border-accent/40 bg-accent/10"
           : row.status === "failed"
-          ? "border-red-300 bg-red-50"
+          ? "border-rust/40 bg-rust/10"
           : "border-border-main bg-bg-main"
       }`}
     >
@@ -107,11 +107,11 @@ const LogoRow = memo(function LogoRow({
         className="w-10 h-10 object-contain border border-border-main rounded bg-white flex-shrink-0"
         alt=""
       />
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-0 max-sm:basis-[calc(100%-60px)] max-sm:grow-0">
         <div className="text-sm font-medium text-text-heading truncate">{row.file.name}</div>
-        <div className="text-xs text-text-body/55">
+        <div className="text-xs text-text-soft">
           {row.status === "done" && `Uploaded to ${matchedCompanyName || row.matchedId}`}
-          {row.status === "failed" && `Failed — ${row.error}`}
+          {row.status === "failed" && `Not uploaded: ${row.error}`}
           {row.status === "pending" && matchedCompanyName && `Matched: ${matchedCompanyName}`}
           {row.status === "pending" && !matchedCompanyName && "No automatic match"}
         </div>
@@ -119,11 +119,12 @@ const LogoRow = memo(function LogoRow({
       {row.status === "pending" && (
         <>
           <select
+            aria-label={`Company for ${row.file.name}`}
             value={row.matchedId}
             onChange={(e) => onReassign(row.rowId, e.target.value)}
-            className="text-xs border border-border-main rounded-lg px-2 py-1.5 bg-bg-card max-w-[220px]"
+            className="min-h-11 lg:min-h-9 text-[14px] border border-border-main rounded-lg px-2 bg-bg-card min-w-0 flex-1 sm:flex-none sm:w-56"
           >
-            <option value="">— assign a company —</option>
+            <option value="">Choose a company</option>
             {sortedCompanies.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -132,7 +133,7 @@ const LogoRow = memo(function LogoRow({
           </select>
           <button
             onClick={() => onRemove(row.rowId)}
-            className="text-xs px-2 py-1.5 rounded-lg border border-rust/30 text-rust hover:bg-rust/5"
+            className="min-h-11 lg:min-h-9 px-3 text-[14px] rounded-lg border border-border-main text-text-heading hover:text-rust hover:border-rust"
           >
             Remove
           </button>
@@ -246,27 +247,25 @@ export default function BatchLogoUploader({ companies }: { companies: Company[] 
   return (
     <div className="space-y-4">
       <div className="bg-bg-card border border-border-main rounded-2xl p-5">
-        <label className="block text-sm font-medium text-text-heading mb-2">
-          Choose logo files
-        </label>
         <input
+          aria-label="Choose logo files"
           type="file"
           accept="image/*"
           multiple
           onChange={handleFiles}
-          className="text-sm text-text-body/70"
+          className="block w-full text-[14px] text-text-body file:min-h-11 file:px-4 file:mr-3 file:rounded-xl file:border-0 file:bg-primary file:text-white file:font-medium"
         />
-        <p className="text-xs text-text-body/50 mt-2">
-          Name files after a company's slug or full name for the best match rate — e.g.{" "}
+        <p className="text-[14px] text-text-body mt-3">
+          Name each file after the company, for example{" "}
           <code>larsen-and-toubro-limited.png</code> or <code>Larsen and Toubro Limited.png</code>.
-          Anything that doesn't auto-match gets a dropdown below to assign by hand.
+          If a file has no match, you choose its company from a list.
         </p>
       </div>
 
       {rows.length > 0 && (
         <>
-          <div className="text-xs font-mono text-text-body/60">
-            {matchedCount} matched · {unmatchedCount} need assignment · {rows.length} total
+          <div className="text-[14px] text-text-body">
+            {matchedCount} matched, {unmatchedCount} without a company, {rows.length} in all
           </div>
 
           <div className="space-y-2 max-h-[50vh] overflow-y-auto">
@@ -285,9 +284,9 @@ export default function BatchLogoUploader({ companies }: { companies: Company[] 
           <button
             onClick={runUpload}
             disabled={uploading || matchedCount === 0}
-            className="px-4 py-2.5 rounded-xl bg-text-heading text-bg-card text-sm font-medium disabled:opacity-40"
+            className="min-h-11 px-5 rounded-xl bg-primary text-white text-[14px] font-medium disabled:opacity-40"
           >
-            {uploading ? "Uploading…" : `Upload ${matchedCount} assigned logo${matchedCount === 1 ? "" : "s"}`}
+            {uploading ? "Uploading…" : `Upload ${matchedCount} logo${matchedCount === 1 ? "" : "s"}`}
           </button>
 
           {log.length > 0 && (

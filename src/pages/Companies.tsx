@@ -254,7 +254,7 @@ export default function Companies() {
         </PageHeader>
 
         {searchTerm.trim().length === 1 && (
-          <p className="text-[12px] text-text-body/60 mb-2">Type at least 2 characters to search.</p>
+          <p className="text-[12px] text-text-soft mb-2">Type at least 2 characters to search.</p>
         )}
 
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
@@ -281,7 +281,7 @@ export default function Companies() {
                   aria-expanded={sectorsOpen}
                   className="inline-flex items-center gap-2 text-[14px] font-semibold text-text-heading"
                 >
-                  <ChevronDown className={`w-4 h-4 text-text-body/60 transition-transform ${sectorsOpen ? "" : "-rotate-90"}`} strokeWidth={1.75} />
+                  <ChevronDown className={`w-4 h-4 text-text-soft transition-transform ${sectorsOpen ? "" : "-rotate-90"}`} strokeWidth={1.75} />
                   Sectors
                 </button>
                 {selectedCategories.length > 0 && (
@@ -294,14 +294,14 @@ export default function Companies() {
               {sectorsOpen && (
                 <div className="mt-4">
                   <div className="relative mb-3">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-body/40" strokeWidth={1.75} />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-soft" strokeWidth={1.75} />
                     <input
                       type="text"
                       aria-label="Filter sectors"
                       placeholder="Find a sector"
                       value={sectorSearch}
                       onChange={(e) => setSectorSearch(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2.5 bg-bg-main border border-border-main rounded-xl text-[13px] text-text-heading placeholder:text-text-body/50 outline-none focus:border-text-heading transition-all"
+                      className="w-full pl-9 pr-3 py-2.5 bg-bg-main border border-border-main rounded-xl text-[13px] text-text-heading placeholder:text-text-soft outline-none focus:border-text-heading transition-all"
                     />
                   </div>
               <div className="space-y-0.5 max-h-[60vh] overflow-y-auto pr-1 custom-scrollbar">
@@ -367,7 +367,7 @@ export default function Companies() {
                                   <button
                                     onClick={() => toggleCategory(sub.id)}
                                     className={`w-full text-left px-3 py-1.5 rounded-md text-[12px] transition-all flex items-center justify-between ${
-                                      selectedCategories.includes(sub.id) ? "text-accent" : "text-text-body/70 hover:text-text-heading"
+                                      selectedCategories.includes(sub.id) ? "text-accent" : "text-text-soft hover:text-text-heading"
                                     }`}
                                   >
                                     <span>{sub.name}</span>
@@ -386,8 +386,8 @@ export default function Companies() {
                                           <button
                                             key={c.id}
                                             onClick={() => toggleCategory(c.id)}
-                                            className={`w-full text-left px-3 py-1 rounded-md text-[11.5px] transition-all flex items-center justify-between ${
-                                              selectedCategories.includes(c.id) ? "text-accent" : "text-text-body/55 hover:text-text-heading"
+                                            className={`w-full text-left px-3 py-1 rounded-md text-[12px] transition-all flex items-center justify-between ${
+                                              selectedCategories.includes(c.id) ? "text-accent" : "text-text-soft hover:text-text-heading"
                                             }`}
                                           >
                                             <span>{c.name}</span>
@@ -417,7 +417,7 @@ export default function Companies() {
                     <li key={c.id}>
                       <Link to={`/business/${c.id}`} className="flex items-center gap-2.5 text-[13px] text-text-heading hover:text-primary">
                         <SafeImage src={c.logo} alt="" className="w-8 h-8 rounded-md border border-border-main object-contain p-0.5 bg-bg-card shrink-0"
-                          fallback={<span className="text-[11px] font-semibold text-text-body">{companyInitials(c.name)}</span>} />
+                          fallback={<span className="text-[12px] font-semibold text-text-body">{companyInitials(c.name)}</span>} />
                         <span className="min-w-0 truncate">{c.name}</span>
                       </Link>
                     </li>
@@ -491,7 +491,7 @@ export default function Companies() {
                               {company.name}
                             </Link>
                           </h3>
-                          <p className="text-[12px] mt-0.5 text-text-body/70">
+                          <p className="text-[12px] mt-0.5 text-text-soft">
                             {company.isClaimed ? STATUS_LABEL.managed : STATUS_LABEL.unclaimed}
                           </p>
                           {place && (
@@ -509,7 +509,7 @@ export default function Companies() {
                             <span key={n} className="px-2 py-0.5 bg-bg-main text-text-body rounded-md text-[12px]">{n}</span>
                           ))}
                           {names.length > 2 && (
-                            <span className="px-2 py-0.5 text-text-body/70 text-[12px]">+{names.length - 2} more</span>
+                            <span className="px-2 py-0.5 text-text-soft text-[12px]">+{names.length - 2} more</span>
                           )}
                         </div>
                       )}

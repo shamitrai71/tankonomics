@@ -7,6 +7,7 @@
  * attendance/reminder logic as the Events page.
  */
 
+import { ReportLink } from "../components/ReportModal";
 import { IconSwap } from "../components/Effects";
 import { useState, useEffect } from "react";
 import { cloudinaryUrl } from "../lib/cloudinary";
@@ -131,7 +132,7 @@ export default function EventDetail() {
   if (loading) {
     return (
       <div className="min-h-screen bg-bg-main flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-text-body/40 animate-spin" />
+        <Loader2 className="w-8 h-8 text-text-soft animate-spin" />
       </div>
     );
   }
@@ -141,7 +142,7 @@ export default function EventDetail() {
       <div className="min-h-screen bg-bg-main flex items-center justify-center px-6">
         <div className="text-center">
           <div className="w-14 h-14 bg-bg-card border border-border-main rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <CalendarX className="w-6 h-6 text-text-body/40" strokeWidth={1.5} />
+            <CalendarX className="w-6 h-6 text-text-soft" strokeWidth={1.5} />
           </div>
           <h1 className="font-display text-2xl text-text-heading mb-2">Event not found</h1>
           <p className="text-[14px] text-text-body mb-6">This event may have been removed or the link is incorrect.</p>
@@ -205,18 +206,18 @@ export default function EventDetail() {
         {/* Stat row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
           <div className="p-4 bg-bg-card border border-border-main rounded-2xl shadow-card">
-            <p className="eyebrow tabular text-text-body/55 mb-1">{range.isMultiDay ? "Dates" : "Date"}</p>
+            <p className="eyebrow tabular text-text-soft mb-1">{range.isMultiDay ? "Dates" : "Date"}</p>
             <p className="text-[15px] font-medium text-text-heading">{range.longLabel}</p>
             {range.isMultiDay && <p className="eyebrow tabular text-accent mt-1">{range.dayCount} days</p>}
           </div>
           <div className="p-4 bg-bg-card border border-border-main rounded-2xl shadow-card">
-            <p className="eyebrow tabular text-text-body/55 mb-1">Time</p>
+            <p className="eyebrow tabular text-text-soft mb-1">Time</p>
             <p className="text-[15px] font-medium text-text-heading">
               {eventTimes(event) || "Not announced"}
             </p>
           </div>
           <div className="p-4 bg-bg-card border border-border-main rounded-2xl shadow-card">
-            <p className="eyebrow tabular text-text-body/55 mb-1">Attending</p>
+            <p className="eyebrow tabular text-text-soft mb-1">Attending</p>
             <p className="text-[15px] font-medium text-text-heading">
               <span className="font-display tabular text-2xl">{eventAttendees.length}</span> registered
             </p>
@@ -228,7 +229,7 @@ export default function EventDetail() {
           <div className="mb-5 px-4 py-3 bg-bg-card border border-border-main rounded-2xl flex items-start gap-3">
             <MapPin className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={1.75} />
             <div>
-              <p className="eyebrow tabular text-text-body/55 mb-0.5">Location</p>
+              <p className="eyebrow tabular text-text-soft mb-0.5">Location</p>
               <p className="text-[14px] text-text-heading">{event.location}</p>
             </div>
           </div>
@@ -237,7 +238,7 @@ export default function EventDetail() {
         {/* Classification / categories — previously missing */}
         {categoryNames.length > 0 && (
           <div className="mb-6">
-            <p className="eyebrow tabular text-text-body/55 mb-2 flex items-center gap-2">
+            <p className="eyebrow tabular text-text-soft mb-2 flex items-center gap-2">
               <Tag className="w-3 h-3 text-accent" strokeWidth={1.75} />
               Classification
             </p>
@@ -257,10 +258,12 @@ export default function EventDetail() {
         {/* About */}
         {event.description && (
           <div className="mb-8">
-            <p className="eyebrow tabular text-text-body/55 mb-2">About</p>
+            <p className="eyebrow tabular text-text-soft mb-2">About</p>
             <p className="text-[15px] text-text-body leading-relaxed whitespace-pre-wrap">{event.description}</p>
           </div>
         )}
+
+        <div className="mb-4 -mt-3"><ReportLink type="event" path={`events/${event.id || eventId}`} label="Report this event" /></div>
 
         {/* CTA button — previously missing */}
         {event.ctaUrl && (
@@ -280,7 +283,7 @@ export default function EventDetail() {
         {/* Attendees */}
         {eventAttendees.length > 0 && (
           <div className="mb-8">
-            <p className="eyebrow tabular text-text-body/55 mb-3">Attending ({eventAttendees.length})</p>
+            <p className="eyebrow tabular text-text-soft mb-3">Attending ({eventAttendees.length})</p>
             <div className="flex flex-wrap gap-2">
               {eventAttendees.slice(0, 16).map((a: any) => (
                 <div key={a.id} className="flex items-center gap-2 px-2.5 py-1.5 bg-bg-card border border-border-main rounded-lg">
@@ -293,7 +296,7 @@ export default function EventDetail() {
                 </div>
               ))}
               {eventAttendees.length > 16 && (
-                <span className="px-2.5 py-1.5 eyebrow tabular text-text-body/55 bg-bg-card border border-border-main rounded-lg">
+                <span className="px-2.5 py-1.5 eyebrow tabular text-text-soft bg-bg-card border border-border-main rounded-lg">
                   +{eventAttendees.length - 16} more
                 </span>
               )}

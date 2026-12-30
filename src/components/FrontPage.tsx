@@ -39,7 +39,7 @@ const FEATURES: { name: string; icon: LucideIcon; title: string; text: string; t
       <Sheet>
         <Row icon={Users} a="46%" b="28%" />
         <Line w="100%" /><Line w="82%" />
-        <div className="flex gap-4 pt-1 text-text-body/60"><Heart className="w-4 h-4 text-rust fill-current" /><MessageSquare className="w-4 h-4" /></div>
+        <div className="flex gap-4 pt-1 text-text-soft"><Heart className="w-4 h-4 text-rust fill-current" /><MessageSquare className="w-4 h-4" /></div>
       </Sheet>
     ),
   },
@@ -77,7 +77,7 @@ const FEATURES: { name: string; icon: LucideIcon; title: string; text: string; t
     sample: (
       <Sheet>
         <Row icon={MessageSquare} a="54%" b="80%" />
-        <div className="flex items-center gap-2 text-text-heading/50"><BarChart3 className="w-4 h-4" /><Line w="38%" strong /></div>
+        <div className="flex items-center gap-2 text-text-soft"><BarChart3 className="w-4 h-4" /><Line w="38%" strong /></div>
         {["78%", "52%", "24%"].map((w) => (
           <span key={w} className="block h-3 rounded-full bg-text-body/10 overflow-hidden"><span className="block h-full rounded-full bg-accent/70" style={{ width: w }} /></span>
         ))}

@@ -8,6 +8,9 @@
  * are shown. Surveys have no closing date yet, so every survey is Open.
  */
 
+import { PopupHead } from "../components/PopupHead";
+import { EmptyState } from "../components/EmptyState";
+import { ReportLink } from "../components/ReportModal";
 import { LEAVE } from "../lib/motion";
 import { Handoff, SkeletonCards } from "../components/Effects";
 import { Field } from "../components/Field";
@@ -23,11 +26,9 @@ import { orderBy, serverTimestamp, doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase";
 import {
   Users,
-  TrendingUp,
   Plus,
   BarChart3,
   Search,
-  X,
   Building2,
   User,
   Check,
@@ -164,14 +165,7 @@ export default function Surveys() {
             <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: LEAVE }} onClick={() => setIsCreating(false)} className="absolute inset-0 bg-ink/60 backdrop-blur-sm" />
               <motion.div initial={{ scale: 0.96, opacity: 0, y: 12 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0, y: 12, transition: LEAVE }} className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-lg relative z-10 overflow-hidden">
-                <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
-                  <div>
-                    <h2 className="font-display text-xl text-text-heading">Create a survey</h2>
-                  </div>
-                  <button onClick={() => setIsCreating(false)} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
+                <PopupHead title="Create a survey" onClose={() => setIsCreating(false)} />
 
                 <div className="p-6 space-y-5">
                   <Field label="Survey question">
@@ -184,10 +178,10 @@ export default function Surveys() {
                   </Field>
 
                   <div>
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Response options</span>
+                    <span className="eyebrow tabular text-text-soft mb-2 block">Answers</span>
                     <div className="space-y-2">
                       {newSurvey.options.map((opt, i) => (
-                        <Field key={i} label={`Option ${i + 1}`}>
+                        <Field key={i} label={`Answer ${i + 1}`}>
                           <input type="text" value={opt.text}
                           onChange={(e) => {
                             const newOpts = [...newSurvey.options];
@@ -200,17 +194,17 @@ export default function Surveys() {
                     {newSurvey.options.length < 5 && (
                       <button
                         onClick={() => setNewSurvey({ ...newSurvey, options: [...newSurvey.options, { text: "", votes: 0 }] })}
-                        className="mt-2 inline-flex items-center gap-1.5 eyebrow tabular text-text-body/55 hover:text-accent transition-colors"
+                        className="mt-1 min-h-11 inline-flex items-center gap-1.5 text-[14px] font-medium text-primary hover:underline"
                       >
                         <Plus className="w-3 h-3" strokeWidth={1.75} />
-                        Add option
+                        Add an answer
                       </button>
                     )}
                   </div>
 
                   {ownedCompanies.length > 0 && (
                     <div>
-                      <span className="eyebrow tabular text-text-body/60 mb-2 block">Post as</span>
+                      <span className="eyebrow tabular text-text-soft mb-2 block">Post as</span>
                       <div className="flex flex-wrap gap-2">
                         {isAdmin && <button
                           onClick={() => setNewSurvey({ ...newSurvey, companyId: "", companyName: "", companyLogo: "" })}
@@ -268,14 +262,9 @@ export default function Surveys() {
         <div className="space-y-4">
           <Handoff loading={loading} skeleton={<SkeletonCards count={2} tile className="h-48" />} className="space-y-4">
             {surveys.length === 0 ? (
-            <div className="bg-bg-card border border-dashed border-border-main rounded-xl py-10 text-center">
-              <p className="text-[15px] font-medium text-text-heading">No surveys have been published yet.</p>
-            </div>
+            <EmptyState icon={BarChart3} title="No surveys yet" text="Market surveys and polls will show here." />
           ) : filteredSurveys.length === 0 ? (
-            <div className="bg-bg-card border border-dashed border-border-main rounded-xl py-10 text-center">
-              <p className="text-[15px] font-medium text-text-heading">No surveys match “{searchTerm}”.</p>
-              <button onClick={() => setSearchTerm("")} className="mt-4 px-4 py-2 bg-primary text-white rounded-lg text-[13px] font-medium">Clear search</button>
-            </div>
+            <EmptyState icon={BarChart3} title="No matching surveys" text="Try other search words." action={{ label: "Clear search", onClick: () => setSearchTerm("") }} />
           ) : (
             filteredSurveys.map((survey: any) => {
               const total = survey.totalVotes || 0;
@@ -336,6 +325,7 @@ export default function Surveys() {
                   <p className="text-[12px] text-text-body mt-4">
                     {answered ? "" : "Results are shown after you answer. "}Results are shown as totals. Your individual answer is not displayed to other members.
                   </p>
+                  {survey.authorUid !== user?.uid && <ReportLink type="survey" path={`surveys/${survey.id}`} className="mt-1" />}
                 </article>
               );
             })

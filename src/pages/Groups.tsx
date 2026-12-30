@@ -7,6 +7,8 @@
  * a company to join or create; the card says so in one line.
  */
 
+import { PopupHead } from "../components/PopupHead";
+import { EmptyState } from "../components/EmptyState";
 import { LEAVE } from "../lib/motion";
 import { Handoff, SkeletonCards, Switch } from "../components/Effects";
 import { Field } from "../components/Field";
@@ -23,7 +25,6 @@ import {
   ArrowRight,
   Globe,
   Lock,
-  X,
   ChevronRight,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -164,21 +165,9 @@ export default function Groups() {
         )}
         <Handoff loading={loading} skeleton={<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><SkeletonCards count={3} className="h-56" /></div>}>
           {filteredGroups.length === 0 ? (
-          <div className="text-center py-10 bg-bg-card border border-dashed border-border-main rounded-xl">
-            {groups.length === 0 ? (
-              <p className="text-[15px] font-medium text-text-heading">No groups have been created yet.</p>
-            ) : (
-              <>
-                <p className="text-[15px] font-medium text-text-heading">No {filterStatus !== "all" ? `${filterStatus} ` : ""}groups match.</p>
-                <button
-                  onClick={() => { setSearchTerm(""); setFilterStatus("all"); }}
-                  className="mt-4 px-4 py-2 bg-primary text-white rounded-lg text-[13px] font-medium"
-                >
-                  Clear all
-                </button>
-              </>
-            )}
-          </div>
+          groups.length === 0
+            ? <EmptyState icon={Users} title="No groups yet" text="New groups show here once an admin approves them." />
+            : <EmptyState icon={Users} title={`No ${filterStatus !== "all" ? `${filterStatus} ` : ""}groups match`} text="Try other search words." action={{ label: "Clear filters", onClick: () => { setSearchTerm(""); setFilterStatus("all"); } }} />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredGroups.map((group) => {
@@ -190,7 +179,7 @@ export default function Groups() {
                   <div className="p-5 flex-1 flex flex-col">
                     <div className="flex items-start gap-3">
                       <div className="w-11 h-11 bg-bg-main rounded-lg border border-border-main flex items-center justify-center overflow-hidden shrink-0">
-                        {group.iconUrl ? <img src={group.iconUrl} className="w-full h-full object-contain p-1" alt="" /> : <Users className="w-5 h-5 text-text-body/50" strokeWidth={1.5} />}
+                        {group.iconUrl ? <img src={group.iconUrl} className="w-full h-full object-contain p-1" alt="" /> : <Users className="w-5 h-5 text-text-soft" strokeWidth={1.5} />}
                       </div>
                       <div className="min-w-0 flex-1">
                         <h3 className="text-[16px] font-semibold text-text-heading leading-snug">
@@ -211,7 +200,7 @@ export default function Groups() {
                         <span className="inline-flex px-3 py-2 rounded-lg text-[13px] font-medium bg-rust/10 text-rust">Awaiting admin approval</span>
                       ) : st === "joined" ? (
                         <Link to={`/groups/${group.id}`} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[13px] font-medium border border-border-main text-text-heading hover:border-text-heading">
-                          View group <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          View group <ChevronRight className="nudge w-3.5 h-3.5" strokeWidth={1.75} />
                         </Link>
                       ) : st === "requested" ? (
                         <span className="inline-flex px-3 py-2 rounded-lg text-[13px] font-medium bg-bg-main text-text-body">Requested</span>
@@ -246,14 +235,7 @@ export default function Groups() {
               exit={{ opacity: 0, scale: 0.96, y: 12, transition: LEAVE }}
               className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-xl relative z-10 overflow-hidden max-h-[90vh] flex flex-col"
             >
-              <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between shrink-0">
-                <div>
-                  <h2 className="font-display text-xl text-text-heading">Create a group</h2>
-                </div>
-                <button onClick={() => setShowCreateModal(false)} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+              <PopupHead title="Create a group" onClose={() => setShowCreateModal(false)} />
 
               {!canCreateGroup ? (
                 <div className="p-6">
@@ -261,7 +243,7 @@ export default function Groups() {
                     <div className="w-12 h-12 bg-bg-card border border-border-main rounded-xl flex items-center justify-center mb-4 text-rust">
                       <ShieldCheck className="w-5 h-5" strokeWidth={1.75} />
                     </div>
-                    <h3 className="font-display text-lg text-text-heading mb-2">Connect your profile to a company first</h3>
+                    <h3 className="text-[15px] font-medium text-text-heading mb-1">Connect your profile to a company first</h3>
                     <p className="text-[13px] text-text-body leading-relaxed mb-5 max-w-sm">
                       Groups are open to members connected to a company on Tankonomics.
                     </p>
@@ -324,7 +306,7 @@ export default function Groups() {
                       </div>
                       <div>
                         <p className="text-[14px] font-medium text-text-heading">{newGroup.isPrivate ? "Private network" : "Public network"}</p>
-                        <p className="eyebrow tabular text-text-body/55 mt-0.5">{newGroup.isPrivate ? "Invited members only" : "Visible to all members"}</p>
+                        <p className="eyebrow tabular text-text-soft mt-0.5">{newGroup.isPrivate ? "Invited members only" : "Visible to all members"}</p>
                       </div>
                     </div>
                     <Switch label="Private group" checked={newGroup.isPrivate} onChange={(isPrivate) => setNewGroup({ ...newGroup, isPrivate })} />

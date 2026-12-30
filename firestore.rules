@@ -333,15 +333,6 @@ service cloud.firestore {
                                  'educationPenalty', 'experiencePenalty', 'mustHaveMissingFactor']);
     }
 
-    function isValidReport(data) {
-      return data.keys().hasAll(['targetId', 'targetType', 'reason', 'reporterUid', 'createdAt']) &&
-             data.targetId is string &&
-             data.targetType in ['post', 'comment', 'profile', 'topic', 'news'] &&
-             data.reason is string && data.reason.size() <= 2000 &&
-             data.reporterUid == request.auth.uid &&
-             data.createdAt == request.time;
-    }
-
     function isValidProductRecommendation(data) {
       return data.keys().hasAll(['companyId', 'productName', 'userUid', 'createdAt']) &&
              data.userUid == request.auth.uid &&
@@ -810,9 +801,16 @@ service cloud.firestore {
 
     match /reports/{reportId} {
       allow read: if isAdmin();
-      allow create: if isSignedIn() && isValidReport(incoming());
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      // The server files and settles complaints, so the deadline, the notices
+      // and the copy of removed content can't be skipped (docs/COMPLAINTS.md).
+      allow create, update: if false;
+      allow delete: if isAdmin() && existing().status != 'pending';
+    }
+
+    // Copies of removed content. The database deletes them on keepUntil.
+    match /removed_content/{contentId} {
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     match /taxonomy/{nodeId} {
@@ -863,7 +861,8 @@ service cloud.firestore {
 
     // Sign-up company list (17 Nov 2026): pending members pick their company
     // from it before approval, so any signed-in user can read it. Built by an
-    // admin from the companies collection; holds only id, name and city.
+    // admin from the companies collection; holds only id, name, city and
+    // other names. The header search reads it too, until Typesense is on.
     match /companyPicker/{docId} {
       allow read: if isSignedIn();
       allow write: if isAdmin();
@@ -929,12 +928,27 @@ service cloud.firestore {
     match /user_private/{userId} {
       allow read: if isOwner(userId) || isAdmin();
       allow create, update: if isOwner(userId) &&
-                    incoming().keys().hasOnly(['email', 'savedJobs', 'aiUsage', 'updatedAt']) &&
+                    incoming().keys().hasOnly(['email', 'savedJobs', 'aiUsage', 'updatedAt', 'termsVersion', 'termsAcceptedAt', 'termsRemindedAt']) &&
                     incoming().get('email', '') == request.auth.token.email &&
                     (!('savedJobs' in incoming().keys()) || incoming().savedJobs is list) &&
                     (resource == null ? !('aiUsage' in incoming().keys())
-                                      : incoming().get('aiUsage', null) == existing().get('aiUsage', null));
+                                      : incoming().get('aiUsage', null) == existing().get('aiUsage', null)) &&
+                    isTermsRecord(incoming(), resource == null ? {} : existing());
       allow delete: if isAdmin();
+    }
+
+    // Agreement to the Terms carries the server's time, so it can't be backdated.
+    function isTermsRecord(data, old) {
+      return (data.get('termsVersion', '') == old.get('termsVersion', '') &&
+              data.get('termsAcceptedAt', null) == old.get('termsAcceptedAt', null)) ||
+             (data.termsVersion is string && data.termsVersion.size() <= 60 && data.termsAcceptedAt == request.time);
+    }
+
+    // Sign-up details of closed accounts, kept 180 days as Indian rules ask.
+    // The server writes them and the database deletes them on keepUntil.
+    match /closed_accounts/{userId} {
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     // What a member has reacted to; only they can read it. Each save changes one

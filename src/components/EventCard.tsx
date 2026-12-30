@@ -5,13 +5,16 @@ import { format } from "date-fns";
 import { cloudinaryUrl } from "../lib/cloudinary";
 import { eventTimes, formatEventRange, parseDay } from "../lib/eventDates";
 
-export function EventCard({ event, attending, attendees, reminded, onOpen, onRemind }: {
+export function EventCard({ event, attending, attendees, reminded, onOpen, onRemind, onPreview, previewed = false }: {
   event: any;
   attending: boolean;
   attendees: number;
   reminded: boolean;
   onOpen: () => void;
   onRemind: () => void;
+  /** Wide screens: show this event in the preview beside the list. */
+  onPreview?: () => void;
+  previewed?: boolean;
 }) {
   const day = parseDay(event.date);
   const range = formatEventRange(event);
@@ -19,7 +22,9 @@ export function EventCard({ event, attending, attendees, reminded, onOpen, onRem
   return (
     <article
       onClick={onOpen}
-      className={`bg-bg-card border border-border-main rounded-2xl p-4 sm:p-5 cursor-pointer group flex flex-wrap sm:flex-nowrap gap-3 sm:gap-5 items-start ${event.isFeatured ? "glow-pulse" : "glow-hover"}`}
+      onMouseEnter={onPreview}
+      onFocus={onPreview}
+      className={`bg-bg-card border border-border-main rounded-2xl p-4 sm:p-5 cursor-pointer group flex flex-wrap sm:flex-nowrap gap-3 sm:gap-5 items-start ${event.isFeatured ? "glow-pulse" : "glow-hover"} ${previewed ? "is-previewed" : ""}`}
     >
       {/* Phones: date, logo and reminder share the top row and the name
           takes the full card width below. From sm up: one row. */}
@@ -31,7 +36,7 @@ export function EventCard({ event, attending, attendees, reminded, onOpen, onRem
 
       {event.logoUrl && (
         <div className="w-16 h-16 bg-white border border-border-main rounded-xl flex items-center justify-center overflow-hidden shrink-0">
-          <img src={cloudinaryUrl(event.logoUrl, 160)} className="w-full h-full object-contain p-1.5" alt="" loading="lazy" />
+          <img src={cloudinaryUrl(event.logoUrl, 160)} className="w-full h-full object-contain p-1.5 grow" alt="" loading="lazy" />
         </div>
       )}
 

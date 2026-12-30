@@ -8,6 +8,9 @@
  *   - handleApply POSTs to /api/job-apply + creates notification
  */
 
+import { PopupHead } from "../components/PopupHead";
+import { EmptyState } from "../components/EmptyState";
+import { ReportLink } from "../components/ReportModal";
 import { LEAVE } from "../lib/motion";
 import { Handoff, ProgressButton, SkeletonCards } from "../components/Effects";
 import { Field } from "../components/Field";
@@ -330,7 +333,7 @@ export default function Jobs() {
           <aside className={`${showFilters ? "block" : "hidden"} lg:block space-y-6`}>
             {/* Employment type */}
             <div className="bg-bg-card border border-border-main rounded-2xl p-5">
-              <p className="eyebrow tabular text-text-body/55 mb-4 flex items-center gap-2">
+              <p className="eyebrow tabular text-text-soft mb-4 flex items-center gap-2">
                 <Filter className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
                 <span className="text-[14px] font-semibold text-text-heading">Employment type</span>
               </p>
@@ -366,7 +369,7 @@ export default function Jobs() {
                 {selectedCategories.length > 0 && (
                   <button
                     onClick={() => setSelectedCategories([])}
-                    className="text-[11px] text-accent hover:underline font-medium"
+                    className="text-[12px] text-accent hover:underline font-medium"
                   >
                     Clear
                   </button>
@@ -435,9 +438,9 @@ export default function Jobs() {
                     <div key={match.id} className="flex items-center gap-4 p-3 bg-bg-card border border-border-main rounded-xl">
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-text-heading text-sm leading-tight">{match.jobTitle}</p>
-                        <p className="text-xs text-text-body/55 mt-0.5">{match.companyName}</p>
+                        <p className="text-xs text-text-soft mt-0.5">{match.companyName}</p>
                         {match.adminNote && (
-                          <p className="text-xs text-text-body/70 mt-1 italic leading-relaxed">"{match.adminNote}"</p>
+                          <p className="text-xs text-text-soft mt-1 italic leading-relaxed">"{match.adminNote}"</p>
                         )}
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
@@ -445,7 +448,7 @@ export default function Jobs() {
                           <>
                             <button
                               onClick={() => handleRespondToMatch(match.id, "rejected")}
-                              className="p-2 border border-border-main rounded-xl text-text-body/55 hover:text-rust hover:border-rust transition-all"
+                              className="p-2 border border-border-main rounded-xl text-text-soft hover:text-rust hover:border-rust transition-all"
                               title="Decline"
                             >
                               <X className="w-4 h-4" />
@@ -459,7 +462,7 @@ export default function Jobs() {
                             </button>
                           </>
                         ) : (
-                          <span className="px-2.5 py-1 bg-accent/10 text-accent rounded-xl eyebrow tabular text-[11px] inline-flex items-center gap-1.5">
+                          <span className="px-2.5 py-1 bg-accent/10 text-accent rounded-xl eyebrow tabular text-[12px] inline-flex items-center gap-1.5">
                             <UserCheck className="w-3.5 h-3.5" />
                             Accepted
                           </span>
@@ -504,26 +507,14 @@ export default function Jobs() {
             {/* Jobs grid */}
             <Handoff loading={loadingJobs} skeleton={<div className="grid grid-cols-1 md:grid-cols-2 gap-4"><SkeletonCards count={4} className="h-56" /></div>}>
               {jobs.length === 0 ? (
-              <div className="text-center py-12 bg-bg-card border border-dashed border-border-main rounded-2xl">
-                <p className="text-[15px] font-medium text-text-heading">No jobs have been posted yet.</p>
-                {(isAdmin || ownedCompanies.some((c: any) => c.status === "approved")) ? (
-                  <button
-                    onClick={() => setShowPostModal(true)}
-                    className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg text-[13px] font-medium"
-                  >
-                    <Plus className="w-4 h-4" strokeWidth={1.75} /> Post a job
-                  </button>
-                ) : (
-                  <p className="text-text-body text-[13px] mt-1">Companies managed on Tankonomics can post openings here.</p>
-                )}
-              </div>
+              <EmptyState
+                icon={Briefcase}
+                title="No jobs yet"
+                text="Companies on Tankonomics can post openings here."
+                action={isAdmin || ownedCompanies.some((c: any) => c.status === "approved") ? { label: "Post a job", icon: Plus, onClick: () => setShowPostModal(true) } : undefined}
+              />
             ) : filteredJobs.length === 0 ? (
-              <div className="text-center py-12 bg-bg-card border border-dashed border-border-main rounded-2xl">
-                <p className="text-[15px] font-medium text-text-heading">No jobs match your filters.</p>
-                <button onClick={clearAll} className="mt-4 px-4 py-2 bg-primary text-white rounded-lg text-[13px] font-medium">
-                  Clear all
-                </button>
-              </div>
+              <EmptyState icon={Briefcase} title="No jobs match your filters" text="Remove a filter to see more." action={{ label: "Clear all", onClick: clearAll }} />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <AnimatePresence mode="popLayout">
@@ -548,12 +539,12 @@ export default function Jobs() {
                             {job.companyLogo ? (
                               <img src={job.companyLogo} className="w-full h-full object-contain" alt={job.companyName} />
                             ) : (
-                              <Building2 className="w-5 h-5 text-text-body/40" strokeWidth={1.5} />
+                              <Building2 className="w-5 h-5 text-text-soft" strokeWidth={1.5} />
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                              <span className="eyebrow tabular text-text-body/55 bg-bg-main px-1.5 py-0.5 rounded">
+                              <span className="eyebrow tabular text-text-soft bg-bg-main px-1.5 py-0.5 rounded">
                                 {job.type || "Full-time"}
                               </span>
                               {(job.taxRole || job.taxDomainId || job.categoryIds?.[0]) && (
@@ -563,7 +554,7 @@ export default function Jobs() {
                                 </span>
                               )}
                               {myJobMatchCount > 0 && (
-                                <span className="eyebrow tabular text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 inline-flex items-center gap-1">
+                                <span className="eyebrow tabular text-accent bg-accent/10 px-1.5 py-0.5 rounded border border-accent/20 inline-flex items-center gap-1">
                                   <Users className="w-3 h-3" />
                                   {myJobMatchCount} matched
                                 </span>
@@ -577,7 +568,7 @@ export default function Jobs() {
                           <button
                             onClick={() => handleToggleSaveJob(job.id)}
                             className={`p-2 rounded-lg shrink-0 transition-all ${
-                              isSaved ? "text-rust" : "text-text-body/40 hover:text-rust hover:bg-rust/5"
+                              isSaved ? "text-rust" : "text-text-soft hover:text-rust hover:bg-rust/5"
                             }`}
                             title={isSaved ? "Unsave" : "Save"}
                             aria-label="Save job"
@@ -592,18 +583,18 @@ export default function Jobs() {
 
                         <div className="flex items-center gap-3 mb-4 flex-wrap">
                           {job.location && (
-                            <span className="inline-flex items-center gap-1 eyebrow tabular text-text-body/55">
+                            <span className="inline-flex items-center gap-1 eyebrow tabular text-text-soft">
                               <MapPin className="w-3 h-3" strokeWidth={1.75} />
                               {job.location}
                             </span>
                           )}
                           {job.salary && (
-                            <span className="inline-flex items-center gap-1 eyebrow tabular text-text-body/55">
+                            <span className="inline-flex items-center gap-1 eyebrow tabular text-text-soft">
                               <DollarSign className="w-3 h-3" strokeWidth={1.75} />
                               {job.salary}
                             </span>
                           )}
-                          <span className="inline-flex items-center gap-1 eyebrow tabular text-text-body/45">
+                          <span className="inline-flex items-center gap-1 eyebrow tabular text-text-soft">
                             <Clock className="w-3 h-3" strokeWidth={1.75} />
                             {job.createdAt?.seconds ? formatDistanceToNow(job.createdAt.seconds * 1000) + " ago" : "Just now"}
                           </span>
@@ -639,7 +630,7 @@ export default function Jobs() {
                             ) : (
                               <>
                                 Apply
-                                <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
+                                <ChevronRight className="nudge w-4 h-4" strokeWidth={1.75} />
                               </>
                             )}
                           </button>
@@ -666,15 +657,7 @@ export default function Jobs() {
               exit={{ opacity: 0, scale: 0.96, y: 12, transition: LEAVE }}
               className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-xl relative z-10 overflow-hidden max-h-[90vh] flex flex-col"
             >
-              <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between shrink-0">
-                <div>
-                  <p className="eyebrow tabular text-accent">Post a role</p>
-                  <h2 className="font-display text-2xl text-text-heading mt-1">Post an opportunity</h2>
-                </div>
-                <button onClick={() => setShowPostModal(false)} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+              <PopupHead title="Post a job" onClose={() => setShowPostModal(false)} />
 
               <div className="p-6 space-y-5 overflow-y-auto">
                 <Field label="Job title">
@@ -688,7 +671,7 @@ export default function Jobs() {
 
                 {ownedCompanies.length > 0 && ownedCompanies.some((c: any) => c.status === "approved") && (
                   <div>
-                    <span className="eyebrow tabular text-text-body/60 mb-2 block">Posting as</span>
+                    <span className="eyebrow tabular text-text-soft mb-2 block">Posting as</span>
                     <div className="flex flex-wrap gap-2">
                       {ownedCompanies.filter((c: any) => c.status === "approved").map((company) => (
                         <button
@@ -761,13 +744,13 @@ export default function Jobs() {
                 </div>
 
                 <div>
-                  <span className="eyebrow tabular text-text-body/60 mb-2 block">Employment type</span>
+                  <span className="eyebrow tabular text-text-soft mb-2 block">Employment type</span>
                   <div className="flex flex-wrap gap-2">
                     {jobTypes.map((type) => (
                       <button
                         key={type}
                         onClick={() => setNewJob({ ...newJob, type })}
-                        className={`px-3 py-2 rounded-xl text-[13px] font-medium border transition-all ${
+                        className={`px-3.5 min-h-11 lg:min-h-9 rounded-xl text-[13px] font-medium border transition-all ${
                           newJob.type === type
                             ? "bg-text-heading text-bg-card border-text-heading"
                             : "bg-bg-main border-border-main text-text-body hover:border-text-heading"
@@ -876,7 +859,7 @@ export default function Jobs() {
                 {/* Must-have marking — only for selected standards + certs */}
                 {(newJob.taxStandardIds.length > 0 || newJob.taxCertificationIds.length > 0) && (
                   <div className="p-3 bg-bg-main/50 border border-border-main rounded-xl">
-                    <p className="eyebrow tabular text-text-body/55 mb-2">MARK MUST-HAVES (non-negotiable)</p>
+                    <p className="eyebrow tabular text-text-soft mb-2">Which of these are must-haves?</p>
                     <div className="flex flex-wrap gap-1.5">
                       {[...newJob.taxStandardIds, ...newJob.taxCertificationIds].map((id) => {
                         const node = taxonomy.find((n: any) => n.id === id);
@@ -889,16 +872,16 @@ export default function Jobs() {
                               ...newJob,
                               taxMustHaveIds: on ? newJob.taxMustHaveIds.filter((m) => m !== id) : [...newJob.taxMustHaveIds, id],
                             })}
-                            className={`px-2.5 py-1 rounded-lg text-[12px] font-medium border transition-all ${
-                              on ? "bg-rust text-white border-rust" : "bg-bg-card text-text-body/60 border-border-main hover:border-rust/40"
+                            className={`px-3 min-h-11 lg:min-h-8 rounded-lg text-[13px] font-medium border transition-all ${
+                              on ? "btn-flat bg-primary text-white border-primary" : "bg-bg-card text-text-body border-border-main hover:border-text-heading"
                             }`}
                           >
-                            {on ? "★ " : ""}{node.name}
+                            {node.name}
                           </button>
                         );
                       })}
                     </div>
-                    <p className="text-[11px] text-text-body/45 mt-2">Starred items are treated as hard requirements when matching candidates.</p>
+                    <p className="text-[13px] text-text-body mt-2">Candidates without these are ranked lower, not hidden.</p>
                   </div>
                 )}
 
@@ -912,7 +895,7 @@ export default function Jobs() {
               </div>
 
               <div className="px-6 py-4 border-t border-border-main flex items-center justify-end gap-3 bg-bg-card shrink-0">
-                <button onClick={() => setShowPostModal(false)} className="px-4 py-2.5 text-[13px] text-text-body hover:text-text-heading">
+                <button onClick={() => setShowPostModal(false)} className="min-h-11 px-4 text-[14px] font-medium text-text-body hover:text-text-heading">
                   Cancel
                 </button>
                 <button
@@ -921,7 +904,7 @@ export default function Jobs() {
                   className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-5 py-2.5 rounded-xl text-[14px] font-medium hover:brightness-110 disabled:opacity-50 transition-all"
                 >
                   {isPosting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" strokeWidth={1.75} />}
-                  Publish listing
+                  Post job
                 </button>
               </div>
             </motion.div>
@@ -940,26 +923,16 @@ export default function Jobs() {
               exit={{ opacity: 0, scale: 0.96, y: 12, transition: LEAVE }}
               className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-2xl relative z-10 overflow-hidden max-h-[88vh] flex flex-col"
             >
-              <div className="p-6 border-b border-border-main flex items-start justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="eyebrow tabular text-text-body/55">{selectedJob.type || "Full-time"}</span>
-                    {selectedJob.taxSeniority && <span className="eyebrow tabular text-accent">· {selectedJob.taxSeniority}</span>}
-                  </div>
-                  <h2 className="font-display text-2xl text-text-heading leading-tight">{selectedJob.title}</h2>
-                  <p className="text-sm text-text-body/70 mt-0.5">{selectedJob.companyName}</p>
-                  <div className="flex flex-wrap items-center gap-3 mt-2">
-                    {selectedJob.location && <span className="eyebrow tabular text-text-body/55 flex items-center gap-1"><MapPin className="w-3 h-3" />{selectedJob.location}</span>}
-                    {selectedJob.salary && <span className="eyebrow tabular text-text-body/55">{selectedJob.salary}</span>}
-                  </div>
-                </div>
-                <button onClick={() => setShowDetailModal(false)} className="p-1.5 text-text-body/40 hover:text-text-heading transition-colors shrink-0"><X className="w-5 h-5" /></button>
-              </div>
+              <PopupHead title={selectedJob.title} onClose={() => setShowDetailModal(false)}
+                text={<>
+                  <p>{selectedJob.companyName}</p>
+                  <p>{[selectedJob.type || "Full-time", selectedJob.taxSeniority, selectedJob.location, selectedJob.salary].filter(Boolean).join(", ")}</p>
+                </>} />
 
               <div className="p-6 space-y-5 overflow-y-auto custom-scrollbar">
                 {selectedJob.description && (
                   <div>
-                    <p className="eyebrow tabular text-text-body/55 mb-2">Description</p>
+                    <p className="eyebrow tabular text-text-soft mb-2">Description</p>
                     <p className="text-[14px] text-text-body leading-relaxed whitespace-pre-wrap">{selectedJob.description}</p>
                   </div>
                 )}
@@ -968,10 +941,10 @@ export default function Jobs() {
                 {(selectedJob.minEducation || selectedJob.minYearsExperience != null) && (
                   <div className="flex flex-wrap gap-4">
                     {selectedJob.minEducation && (
-                      <div><p className="eyebrow tabular text-text-body/55 mb-1">Min. education</p><p className="text-[14px] text-text-heading font-medium">{selectedJob.minEducation}</p></div>
+                      <div><p className="eyebrow tabular text-text-soft mb-1">Min. education</p><p className="text-[14px] text-text-heading font-medium">{selectedJob.minEducation}</p></div>
                     )}
                     {selectedJob.minYearsExperience != null && (
-                      <div><p className="eyebrow tabular text-text-body/55 mb-1">Min. experience</p><p className="text-[14px] text-text-heading font-medium">{selectedJob.minYearsExperience}+ years</p></div>
+                      <div><p className="eyebrow tabular text-text-soft mb-1">Min. experience</p><p className="text-[14px] text-text-heading font-medium">{selectedJob.minYearsExperience}+ years</p></div>
                     )}
                   </div>
                 )}
@@ -992,28 +965,29 @@ export default function Jobs() {
                     <div className="space-y-4">
                       {(selectedJob.taxRole || selectedJob.taxDomainId) && (
                         <div className="flex flex-wrap gap-4">
-                          {selectedJob.taxDomainId && <div><p className="eyebrow tabular text-text-body/55 mb-1">Domain</p><p className="text-[14px] text-text-heading font-medium">{nameOf(selectedJob.taxDomainId)}</p></div>}
-                          {selectedJob.taxRole && <div><p className="eyebrow tabular text-text-body/55 mb-1">Role</p><p className="text-[14px] text-text-heading font-medium">{nameOf(selectedJob.taxRole)}</p></div>}
+                          {selectedJob.taxDomainId && <div><p className="eyebrow tabular text-text-soft mb-1">Domain</p><p className="text-[14px] text-text-heading font-medium">{nameOf(selectedJob.taxDomainId)}</p></div>}
+                          {selectedJob.taxRole && <div><p className="eyebrow tabular text-text-soft mb-1">Role</p><p className="text-[14px] text-text-heading font-medium">{nameOf(selectedJob.taxRole)}</p></div>}
                         </div>
                       )}
                       {groups.map((g) => (
                         <div key={g.label}>
-                          <p className="eyebrow tabular text-text-body/55 mb-2">{g.label.toUpperCase()}</p>
+                          <p className="eyebrow tabular text-text-soft mb-2">{g.label}</p>
                           <div className="flex flex-wrap gap-1.5">
                             {g.ids.map((id) => (
                               <span key={id} className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-medium ${
                                 mustHave.has(id) ? "bg-rust/10 text-rust border border-rust/30" : "bg-bg-main text-text-body border border-border-main"
                               }`}>
-                                {mustHave.has(id) && <span className="text-[10px]">★</span>}{nameOf(id)}
+                                {mustHave.has(id) && <span className="text-[12px]">★</span>}{nameOf(id)}
                               </span>
                             ))}
                           </div>
                         </div>
                       ))}
-                      {mustHave.size > 0 && <p className="text-[11px] text-text-body/45">★ = must-have (non-negotiable requirement)</p>}
+                      {mustHave.size > 0 && <p className="text-[13px] text-text-body">★ Must-have</p>}
                     </div>
                   );
                 })()}
+                {selectedJob.creatorUid !== user?.uid && <ReportLink type="job" path={`jobs/${selectedJob.id}`} label="Report this job" />}
               </div>
 
               <div className="p-4 bg-bg-main border-t border-border-main flex gap-3">
@@ -1023,7 +997,7 @@ export default function Jobs() {
                   disabled={appliedJobs.includes(selectedJob.id)}
                   className="flex-1 py-2.5 bg-text-heading text-bg-card rounded-xl text-sm font-medium hover:brightness-110 disabled:opacity-50 transition-all inline-flex items-center justify-center gap-2"
                 >
-                  {appliedJobs.includes(selectedJob.id) ? "Already applied" : <>Apply<ChevronRight className="w-4 h-4" /></>}
+                  {appliedJobs.includes(selectedJob.id) ? "Already applied" : <>Apply<ChevronRight className="nudge w-4 h-4" /></>}
                 </button>
               </div>
             </motion.div>
@@ -1042,16 +1016,7 @@ export default function Jobs() {
               exit={{ opacity: 0, scale: 0.96, y: 12, transition: LEAVE }}
               className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-md relative z-10 overflow-hidden"
             >
-              <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
-                <div>
-                  <p className="eyebrow tabular text-accent">Application</p>
-                  <h2 className="font-display text-2xl text-text-heading mt-1 leading-tight">{selectedJob.title}</h2>
-                  <p className="eyebrow tabular text-text-body/55 mt-1">{selectedJob.companyName}</p>
-                </div>
-                <button onClick={() => setShowApplyModal(false)} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+              <PopupHead title={`Apply for ${selectedJob.title}`} text={selectedJob.companyName} onClose={() => setShowApplyModal(false)} />
 
               <div className="p-6 space-y-4">
                 {myResume ? (
@@ -1060,8 +1025,8 @@ export default function Jobs() {
                       <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={2} />
                       <div>
                         <p className="text-[13px] text-text-heading font-medium">You’re applying with your Blueprint</p>
-                        <p className="text-[12px] text-text-body/70 leading-relaxed mt-0.5">
-                          {myResume.fullName}{myResume.jobTitle ? ` · ${myResume.jobTitle}` : ""} . The employer receives your name and your note. Only you and our team can read the full Blueprint.
+                        <p className="text-[12px] text-text-soft leading-relaxed mt-0.5">
+                          {myResume.fullName}{myResume.jobTitle ? ` · ${myResume.jobTitle}` : ""}. The employer receives your name and your note. Only you and our team can read the full Blueprint.
                         </p>
                       </div>
                     </div>
@@ -1082,12 +1047,12 @@ export default function Jobs() {
                 ) : (
                   <div className="px-4 py-5 bg-bg-main border border-border-main rounded-xl text-center">
                     <p className="text-[14px] text-text-heading font-medium mb-1">You need a Blueprint to apply</p>
-                    <p className="text-[12px] text-text-body/70 leading-relaxed mb-3">
+                    <p className="text-[12px] text-text-soft leading-relaxed mb-3">
                       It’s your career record on Tankonomics. You can come back and apply once it’s saved.
                     </p>
                     <button
                       onClick={() => { setShowApplyModal(false); navigate("/create-resume"); }}
-                      className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-4 py-2 rounded-xl text-[13px] font-medium hover:brightness-110 transition-all"
+                      className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-4 min-h-11 rounded-xl text-[14px] font-medium hover:brightness-110 transition-all"
                     >
                       Create my Blueprint
                       <ChevronRight className="w-4 h-4" />
@@ -1097,7 +1062,7 @@ export default function Jobs() {
               </div>
 
               <div className="px-6 py-4 border-t border-border-main flex items-center justify-end gap-3 bg-bg-card">
-                <button onClick={() => setShowApplyModal(false)} className="px-4 py-2.5 text-[13px] text-text-body hover:text-text-heading">
+                <button onClick={() => setShowApplyModal(false)} className="min-h-11 px-4 text-[14px] font-medium text-text-body hover:text-text-heading">
                   Cancel
                 </button>
                 <ProgressButton

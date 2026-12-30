@@ -45,7 +45,7 @@ npm run dev:staging
 
 ## 4. Rehearsal checklist
 
-1. **Seed:** in Admin → Companies, run *Seed master tree*, then *Seed companies*, then *Seed locations*. Later, run the Big Merge seeder.
+1. **Seed:** in Admin → Companies → Categories, select *Replace with the standard list*. Then load the companies under *Load and back up* (docs/BIG_MERGE.md).
 2. **Check:** check counts, a sample of company pages, categories and locations. Then check the Usage tab in the staging console for reads and writes.
 3. **Delete:** delete staging data freely; staging is disposable.
 4. **Production:** repeat on production only after the rehearsal is clean.

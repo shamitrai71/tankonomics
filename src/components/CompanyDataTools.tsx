@@ -22,8 +22,14 @@ const PHRASE = "EMPTY ALL COMPANIES";
 // subcollections with their parent, so each is read and deleted by name.
 const SUBCOLLECTIONS = ["locations", "private", "products"] as const;
 
-export function CompanyDataTools() {
-  const [busy, setBusy] = useState<string | null>(null);
+/** Run over a list, ten at a time. */
+async function each<T>(list: T[], fn: (x: T, i: number) => Promise<void>) {
+  for (let i = 0; i < list.length; i += 10) await Promise.all(list.slice(i, i + 10).map((x, k) => fn(x, i + k)));
+}
+
+export function CompanyDataTools({ onBusy }: { onBusy?: (busy: boolean) => void }) {
+  const [busy, setBusyState] = useState<string | null>(null);
+  const setBusy = (b: string | null) => { setBusyState(b); onBusy?.(!!b); };
   const [log, setLog] = useState<string[]>([]);
   const [backupTaken, setBackupTaken] = useState(false);
   const [phrase, setPhrase] = useState("");
@@ -35,15 +41,15 @@ export function CompanyDataTools() {
       const snap = await getDocs(collection(db, "companies"));
       const out: any[] = [];
       let i = 0;
-      for (const d of snap.docs) {
+      await each(snap.docs, async (d, at) => {
         const sub: Record<string, any[]> = {};
         for (const name of SUBCOLLECTIONS) {
           const s = await getDocs(collection(db, "companies", d.id, name));
           sub[name] = s.docs.map((x) => ({ id: x.id, ...x.data() }));
         }
-        out.push({ id: d.id, ...d.data(), ...sub });
-        if (++i % 100 === 0) say(`Read ${i} of ${snap.size}…`);
-      }
+        out[at] = { id: d.id, ...d.data(), ...sub };
+        if (++i % 500 === 0) say(`Read ${i} of ${snap.size}…`);
+      });
       const claims = await getDocs(collection(db, "company_claims"));
       const blob = new Blob([JSON.stringify({
         exportedAt: new Date().toISOString(), companies: out,
@@ -71,13 +77,16 @@ export function CompanyDataTools() {
       const companies = await getDocs(collection(db, "companies"));
       say(`Deleting ${companies.size} companies with their locations, admin-only data and products…`);
       let i = 0;
-      for (const d of companies.docs) {
-        for (const name of SUBCOLLECTIONS) {
-          const s = await getDocs(collection(db, "companies", d.id, name));
-          for (const x of s.docs) await del(x.ref);
+      for (let from = 0; from < companies.docs.length; from += 10) {
+        const some = companies.docs.slice(from, from + 10);
+        const inside = await Promise.all(some.map((d) => Promise.all(SUBCOLLECTIONS.map((name) => getDocs(collection(db, "companies", d.id, name))))));
+        // The company goes last, so a stopped run finds what is left of it.
+        for (let k = 0; k < some.length; k++) {
+          for (const s of inside[k]) for (const x of s.docs) await del(x.ref);
+          await del(some[k].ref);
         }
-        await del(d.ref);
-        if (++i % 200 === 0) say(`${i} of ${companies.size} companies…`);
+        i += some.length;
+        if (i % 500 === 0) say(`${i} of ${companies.size} companies…`);
       }
       for (const col of ["company_claims", "product_recommendations", "companyPicker"]) {
         const s = await getDocs(collection(db, col));
@@ -105,17 +114,17 @@ export function CompanyDataTools() {
   };
 
   return (
-    <div className="bg-bg-card p-6 rounded-xl border border-border-main space-y-5">
+    <div className="bg-bg-card p-6 rounded-2xl border border-border-main space-y-5">
       <div>
-        <h2 className="text-[18px] font-semibold text-text-heading">Company data (Big Merge)</h2>
-        <p className="text-[13px] text-text-body mt-1">Back up, empty and re-list company data. The directory is visible to admins only; members reach company pages through search.</p>
+        <h2 className="text-[18px] font-semibold text-text-heading">Back up and empty</h2>
+        <p className="text-[13px] text-text-body mt-1">Take a backup before any large change. Emptying cannot be undone.</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 xl:grid-cols-3">
         <div className="border border-border-main rounded-lg p-4">
           <p className="text-[14px] font-semibold text-text-heading">1. Back up</p>
-          <p className="text-[12px] text-text-body mt-1 mb-3">Downloads every company with its locations, admin-only data and products, and all claims, as one JSON file. Reads every document once.</p>
-          <button onClick={backup} disabled={!!busy} className="px-3 py-2 rounded-lg bg-primary text-white text-[13px] font-medium disabled:opacity-50">
+          <p className="text-[13px] text-text-body mt-1 mb-3">Downloads every company with its locations, admin-only data and products, and all claims, as one file.</p>
+          <button onClick={backup} disabled={!!busy} className="min-h-11 px-4 rounded-xl bg-primary text-white text-[14px] font-medium disabled:opacity-50">
             {busy === "backup" ? "Reading…" : "Download backup"}
           </button>
           {backupTaken && <p className="text-[12px] text-accent mt-2">Backup taken in this session.</p>}
@@ -123,20 +132,20 @@ export function CompanyDataTools() {
 
         <div className="border border-rust/40 rounded-lg p-4">
           <p className="text-[14px] font-semibold text-text-heading">2. Empty company data</p>
-          <p className="text-[12px] text-text-body mt-1 mb-3">Deletes all companies with their locations, admin-only data and products, company claims, product recommendations and the sign-up list. Categories stay. Take the backup first.</p>
+          <p className="text-[13px] text-text-body mt-1 mb-3">Deletes all companies with their locations, admin-only data and products, company claims, product recommendations and the sign-up list. Categories stay. Take the backup first.</p>
           <label className="block text-[12px] text-text-body mb-1">Type <b>{PHRASE}</b> to enable</label>
           <input aria-label={`Type ${PHRASE} to enable`} value={phrase} onChange={(e) => setPhrase(e.target.value)} disabled={!backupTaken || !!busy}
-            className="w-full px-3 py-2 bg-bg-main border border-border-main rounded-lg text-[13px] mb-3 disabled:opacity-50" />
+            className="w-full min-h-11 px-3 bg-bg-main border border-border-main rounded-lg text-[13px] mb-3 disabled:opacity-50" />
           <button onClick={emptyAll} disabled={!backupTaken || phrase !== PHRASE || !!busy}
-            className="px-3 py-2 rounded-lg bg-rust text-white text-[13px] font-medium disabled:opacity-40">
+            className="min-h-11 px-4 rounded-xl bg-rust text-white text-[14px] font-medium disabled:opacity-40">
             {busy === "empty" ? "Deleting…" : "Empty company data"}
           </button>
         </div>
 
         <div className="border border-border-main rounded-lg p-4">
           <p className="text-[14px] font-semibold text-text-heading">3. Sign-up company list</p>
-          <p className="text-[12px] text-text-body mt-1 mb-3">New members pick their company from this list before their sign-up goes to you for approval. Rebuild it after every seed or company change.</p>
-          <button onClick={rebuild} disabled={!!busy} className="px-3 py-2 rounded-lg border border-border-main text-text-heading text-[13px] font-medium disabled:opacity-50">
+          <p className="text-[13px] text-text-body mt-1 mb-3">New members pick their company from this list before their sign-up goes to you for approval. Rebuild it after loading or changing companies.</p>
+          <button onClick={rebuild} disabled={!!busy} className="min-h-11 px-4 rounded-xl border border-border-main text-text-heading text-[14px] font-medium disabled:opacity-50">
             {busy === "picker" ? "Rebuilding…" : "Rebuild list"}
           </button>
         </div>

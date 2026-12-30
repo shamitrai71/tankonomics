@@ -4,9 +4,11 @@
  * Restyled to the new design language. Same props, same URL generation logic.
  */
 
+import { XLogo } from "./XLogo";
+import { PopupHead } from "./PopupHead";
 import { LEAVE } from "../lib/motion";
 import { motion } from "framer-motion";
-import { X as CloseIcon, Copy, Twitter, Linkedin, Facebook, Share2, Check, Link2 } from "lucide-react";
+import { Copy, Linkedin, Facebook, Check, Link2 } from "lucide-react";
 import { useState } from "react";
 import { webLink } from "../lib/news";
 
@@ -46,8 +48,8 @@ export default function ShareModal({ post, onClose, type = "post", groupId }: Sh
       url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(socialUrl)}`,
     },
     {
-      name: "Twitter",
-      icon: Twitter,
+      name: "X",
+      icon: XLogo,
       iconColor: "text-text-heading",
       url: `https://twitter.com/intent/tweet?url=${encodeURIComponent(socialUrl)}&text=${encodeURIComponent((post.content || post.title || "").substring(0, 100))}`,
     },
@@ -68,22 +70,11 @@ export default function ShareModal({ post, onClose, type = "post", groupId }: Sh
         exit={{ scale: 0.96, opacity: 0, y: 12, transition: LEAVE }}
         className="bg-bg-card border border-border-main rounded-2xl dialog-panel shadow-raised w-full max-w-md relative z-10 overflow-hidden"
       >
-        <div className="px-6 py-5 border-b border-border-main flex items-baseline justify-between">
-          <div>
-            <p className="eyebrow tabular text-text-body/55 flex items-center gap-2">
-              <Share2 className="w-3 h-3" strokeWidth={1.75} />
-              Distribute
-            </p>
-            <h2 className="font-display text-xl text-text-heading mt-1">{type === "news" ? "Share this story" : "Share this post"}</h2>
-          </div>
-          <button onClick={onClose} className="p-2 hover:bg-bg-main rounded-lg transition-colors text-text-body/60">
-            <CloseIcon className="w-4 h-4" />
-          </button>
-        </div>
+        <PopupHead title={type === "news" ? "Share this story" : "Share this post"} onClose={onClose} />
 
         <div className="p-6 space-y-5">
           <div>
-            <p className="eyebrow tabular text-text-body/55 mb-3">External platforms</p>
+            <p className="eyebrow tabular text-text-soft mb-3">Outside Tankonomics</p>
             <div className="grid grid-cols-3 gap-2">
               {shareLinks.map((link) => (
                 <a
@@ -101,12 +92,12 @@ export default function ShareModal({ post, onClose, type = "post", groupId }: Sh
           </div>
 
           <div>
-            <p className="eyebrow tabular text-text-body/55 mb-2 flex items-center gap-2">
+            <p className="eyebrow tabular text-text-soft mb-2 flex items-center gap-2">
               <Link2 className="w-3 h-3" strokeWidth={1.75} />
               Direct link
             </p>
             <div className="flex gap-2">
-              <div className="flex-1 bg-bg-main border border-border-main rounded-xl px-4 py-2.5 text-[12px] font-mono tabular text-text-body/70 truncate select-all">
+              <div className="flex-1 bg-bg-main border border-border-main rounded-xl px-4 py-2.5 text-[12px] font-mono tabular text-text-soft truncate select-all">
                 {shareUrl}
               </div>
               <button

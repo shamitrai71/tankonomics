@@ -44,7 +44,7 @@ import { SafeImage } from "../components/SafeImage";
 import { SharedNewsCard } from "../components/SharedNewsCard";
 import { publisherName, webLink } from "../lib/news";
 import ShareModal from "../components/ShareModal";
-import ReportModal from "../components/ReportModal";
+import ReportModal, { ReportLink } from "../components/ReportModal";
 
 export default function PostDetail() {
   const { postId, topicId, groupId, newsId } = useParams<{ postId?: string; topicId?: string; groupId?: string; newsId?: string }>();
@@ -171,7 +171,7 @@ export default function PostDetail() {
           <FileQuestion className="w-7 h-7" strokeWidth={1.75} />
         </div>
         <p className="eyebrow tabular text-accent mb-2">Not found</p>
-        <h2 className="font-display text-3xl text-text-heading mb-2">Content not found</h2>
+        <h2 className="font-display text-2xl text-text-heading mb-2">Content not found</h2>
         <p className="text-text-body mb-6 text-[14px]">This post may have been archived or removed.</p>
         <button
           onClick={() => navigate(-1)}
@@ -189,7 +189,7 @@ export default function PostDetail() {
       <div className="max-w-3xl mx-auto py-10 px-4">
         <button
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 text-text-body/55 hover:text-text-heading transition-colors mb-8 group"
+          className="inline-flex items-center gap-2 text-text-soft hover:text-text-heading transition-colors mb-8 group"
         >
           <span className="w-8 h-8 rounded-lg bg-bg-card border border-border-main flex items-center justify-center group-hover:bg-text-heading group-hover:text-bg-card group-hover:border-text-heading transition-all">
             <ChevronLeft className="w-4 h-4" strokeWidth={1.75} />
@@ -224,10 +224,10 @@ export default function PostDetail() {
                   <p className="text-[15px] font-medium text-text-heading leading-tight truncate">{content.authorName}</p>
                   <div className="flex items-center gap-2 mt-1 flex-wrap">
                     {content.authorJobTitle && (
-                      <p className="eyebrow tabular text-text-body/55">{content.authorJobTitle}</p>
+                      <p className="eyebrow tabular text-text-soft">{content.authorJobTitle}</p>
                     )}
-                    <span className="eyebrow tabular text-text-body/40">·</span>
-                    <p className="eyebrow tabular text-text-body/45 flex items-center gap-1">
+                    <span className="eyebrow tabular text-text-soft">·</span>
+                    <p className="eyebrow tabular text-text-soft flex items-center gap-1">
                       <Clock className="w-3 h-3" strokeWidth={1.75} />
                       {content.createdAt?.seconds ? formatDistanceToNow(content.createdAt.seconds * 1000) + " ago" : "Just now"}
                     </p>
@@ -236,7 +236,7 @@ export default function PostDetail() {
               </div>
               <button
                 onClick={() => setReportModalOpen(true)}
-                className="p-2 text-text-body/40 hover:text-rust hover:bg-rust/5 rounded-lg transition-all"
+                className="p-2 text-text-soft hover:text-rust hover:bg-rust/5 rounded-lg transition-all"
                 title="Report"
               >
                 <Flag className="w-4 h-4" strokeWidth={1.75} />
@@ -246,7 +246,7 @@ export default function PostDetail() {
 
             {/* Title (if present — forum topics have title) */}
             {content.title && (
-              <h1 className="font-display text-3xl text-text-heading mb-5 leading-tight">{content.title}</h1>
+              <h1 className="font-display text-2xl text-text-heading mb-4 leading-tight">{content.title}</h1>
             )}
 
             {/* Body */}
@@ -288,7 +288,7 @@ export default function PostDetail() {
                     {content.likesCount > 0 && <RollingNumber value={content.likesCount} />}
                   </button>
                 )}
-                <div className="inline-flex items-center gap-2 text-text-body/55">
+                <div className="inline-flex items-center gap-2 text-text-soft">
                   <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
                   <span className="eyebrow tabular">{comments.length} {comments.length === 1 ? "reply" : "replies"}</span>
                 </div>
@@ -305,15 +305,15 @@ export default function PostDetail() {
 
           {/* Thread */}
           <div className="bg-bg-main p-7 border-t border-border-main">
-            <p className="eyebrow tabular text-text-body/55 mb-5">Technical thread</p>
+            <p className="eyebrow tabular text-text-soft mb-5">Technical thread</p>
 
             <div className="space-y-3 mb-6">
               {loadingComments ? (
-                <div className="py-12 text-center eyebrow tabular text-text-body/40 animate-pulse">Loading thread…</div>
+                <div className="py-12 text-center eyebrow tabular text-text-soft animate-pulse">Loading thread…</div>
               ) : comments.length === 0 ? (
                 <div className="py-10 text-center bg-bg-card rounded-2xl border border-dashed border-border-main">
                   <MessageCircle className="w-8 h-8 text-text-body/25 mx-auto mb-3" strokeWidth={1.5} />
-                  <p className="text-text-body/55 text-[14px]">No contributions yet. Be the first.</p>
+                  <p className="text-text-soft text-[14px]">No contributions yet. Be the first.</p>
                 </div>
               ) : (
                 comments.map((comment: any) => (
@@ -328,14 +328,15 @@ export default function PostDetail() {
                         <div className="min-w-0">
                           <p className="text-[14px] font-medium text-text-heading leading-tight truncate">{comment.authorName}</p>
                           {comment.authorJobTitle && (
-                            <p className="eyebrow tabular text-text-body/55 mt-0.5">{comment.authorJobTitle}</p>
+                            <p className="eyebrow tabular text-text-soft mt-0.5">{comment.authorJobTitle}</p>
                           )}
                         </div>
-                        <span className="eyebrow tabular text-text-body/40 shrink-0">
+                        <span className="eyebrow tabular text-text-soft shrink-0">
                           {comment.createdAt?.seconds ? formatDistanceToNow(comment.createdAt.seconds * 1000) + " ago" : "Just now"}
                         </span>
                       </div>
                       <p className="text-[14px] text-text-body leading-relaxed">{comment.content}</p>
+                      {comment.authorUid !== user?.uid && <ReportLink type="comment" path={`${basePath}/${content.id}/comments/${comment.id}`} className="-mb-2" />}
                     </div>
                   </div>
                 ))
@@ -354,7 +355,7 @@ export default function PostDetail() {
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
                   placeholder="Add your insight to this discussion…"
-                  className="w-full bg-bg-card border border-border-main rounded-xl p-4 text-[14px] text-text-heading placeholder:text-text-body/40 h-28 focus:border-text-heading outline-none transition-all resize-none"
+                  className="w-full bg-bg-card border border-border-main rounded-xl p-4 text-[14px] text-text-heading placeholder:text-text-soft h-28 focus:border-text-heading outline-none transition-all resize-none"
                 />
                 <div className="flex justify-end">
                   <button

@@ -119,7 +119,7 @@ export function TaxonomyMultiSelect({
         )}
         {open && query.trim() && matches.length === 0 && (
           <div className="absolute z-20 top-[60px] w-full bg-bg-card border border-border-main rounded-xl shadow-raised px-3 py-2.5">
-            <span className="text-[12px] text-text-body/55">No match for "{query}"</span>
+            <span className="text-[12px] text-text-soft">No match for "{query}"</span>
           </div>
         )}
       </div>

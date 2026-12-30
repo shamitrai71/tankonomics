@@ -80,7 +80,7 @@ export const CategorySelector = ({ categories, selectedIds, onChange }: Category
                       onChange={() => toggleId(sub.id)}
                       className="w-3.5 h-3.5 accent-accent"
                     />
-                    <span className="text-[12px] text-text-body/70 group-hover:text-text-heading transition-colors">
+                    <span className="text-[12px] text-text-soft group-hover:text-text-heading transition-colors">
                       {sub.name}
                     </span>
                   </label>
@@ -97,7 +97,7 @@ export const CategorySelector = ({ categories, selectedIds, onChange }: Category
                             onChange={() => toggleId(leaf.id)}
                             className="w-3 h-3 accent-accent"
                           />
-                          <span className="text-[11.5px] text-text-body/55 group-hover:text-text-heading transition-colors">
+                          <span className="text-[12px] text-text-soft group-hover:text-text-heading transition-colors">
                             {leaf.name}
                           </span>
                         </label>
@@ -110,7 +110,7 @@ export const CategorySelector = ({ categories, selectedIds, onChange }: Category
           </div>
         ))}
         {level1.length === 0 && (
-          <p className="eyebrow tabular text-text-body/40 italic py-4 text-center col-span-full">
+          <p className="eyebrow tabular text-text-soft italic py-4 text-center col-span-full">
             No categories available
           </p>
         )}

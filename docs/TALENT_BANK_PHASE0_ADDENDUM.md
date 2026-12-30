@@ -117,7 +117,7 @@ Types: 8 → **9** (`discipline` → `standard` + `competency`). Nodes ≈590 �
 ≈605 (F3's extra auditors, reviewer competencies, energy-transition children,
 Loading Master role). Files touched at implementation: `generate_taxonomy.py`
 (reclassification + additions), `firestore.rules` (type enum), `Admin.tsx`
-(type chips + TAX_PREFIX), regenerate, push, one Re-sync in Admin → Taxonomy.
+(type chips + TAX_PREFIX), regenerate, push, one "Reload the standard list" in Admin → Job matching.
 
 **Approval needed on:** the §2 split (the substantive change), §6 rejections
 (confirm you agree with what we're *not* doing), and F5 — the OISD numbers
@@ -143,4 +143,4 @@ All additions are new ids; no existing id or order changed. 675 → 699 nodes.
 - **F5 standards:** names corrected to their official titles (see §1).
 
 To apply: regenerate (`python3 scripts/generate_taxonomy.py`), push, then
-Admin → Taxonomy → "Re-sync from seed" once.
+Admin → Job matching → "Reload the standard list" once.

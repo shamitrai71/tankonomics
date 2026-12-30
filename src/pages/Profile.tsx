@@ -24,12 +24,14 @@
  *     the surface, not the engine.
  */
 
+import { XLogo } from "../components/XLogo";
 import { LEAVE } from "../lib/motion";
+import { AccountControls } from "../components/AccountControls";
 import { MorphText, ProgressRing, StatusButton } from "../components/Effects";
 import { Field, TextField } from "../components/Field";
 import { normaliseLinkedinProfileUrl } from "../lib/linkedinUrl";
 import { SafeImage } from "../components/SafeImage";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../App";
 import { notify } from "../lib/actions";
@@ -41,44 +43,7 @@ import {
 import { db } from "../firebase";
 import { migrateDataUrlToStorage, isInlineImage, uploadImage } from "../lib/uploadImage";
 import {
-  Eye,
-  Building2,
-  Briefcase,
-  Globe,
-  Camera,
-  Check,
-  ShieldCheck,
-  Award,
-  Link as LinkIcon,
-  Calendar,
-  Clock,
-  MapPin,
-  Bell,
-  Printer,
-  Share2,
-  FileText,
-  MessageCircle,
-  Download,
-  Activity,
-  Lock,
-  Sparkles,
-  Twitter,
-  Linkedin,
-  Facebook,
-  Instagram,
-  Plus,
-  ChevronRight,
-  ChevronDown,
-  UserPlus,
-  UserCheck,
-  Send,
-  Users,
-  Heart,
-  X,
-  Pencil,
-  Trash2,
-  AtSign,
-  Globe2,
+  Building2, Briefcase, Globe, Camera, Check, ShieldCheck, Award, Link as LinkIcon, Bell, Printer, FileText, MessageCircle, Download, Activity, Lock, Sparkles, Linkedin, Facebook, Instagram, Plus, ChevronRight, ChevronDown, UserPlus, UserCheck, Send, Heart, X, Pencil, Trash2, AtSign, Globe2,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
@@ -93,17 +58,35 @@ import { toast, confirmDialog } from "../lib/dialogs";
    Small shared building blocks — reused across both view & edit
    ============================================================ */
 
-function SectionHeading({ icon: Icon, eyebrow, title }: { icon?: any; eyebrow?: string; title: string }) {
+/** The one heading size for every card on this page. */
+function SectionHeading({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="flex items-center gap-3 mb-5">
-      {Icon && <Icon className="w-4 h-4 text-text-body/55" strokeWidth={1.75} />}
-      <div>
-        {eyebrow && <p className="eyebrow tabular text-text-body/45">{eyebrow}</p>}
-        <h3 className="font-display text-2xl text-text-heading leading-tight">{title}</h3>
-      </div>
+    <div className="flex items-center justify-between gap-3 mb-3">
+      <h2 className="font-display text-lg text-text-heading leading-snug">{title}</h2>
+      {children}
     </div>
   );
 }
+
+const CARD = "bg-bg-card border border-border-main rounded-2xl p-5 md:p-6";
+
+/** Section names shown until a member renames them. Old standard names count as not renamed. */
+const LABELS: Record<string, { now: string; before: string[] }> = {
+  summaryHeading: { now: "About", before: ["Professional summary", "Professional Summary"] },
+  skillsHeading: { now: "Skills", before: ["Industry skills and endorsements", "Industry Skills and Endorsements", "Industry Skills & Endorsements"] },
+  badgesHeading: { now: "Certifications and badges", before: ["Industry Certification & Badges"] },
+  recommendationsHeading: { now: "Recommendations", before: ["Professional Recommendations"] },
+  activityHeading: { now: "Activity", before: ["Network activity", "Network Activity"] },
+  technicalScheduleHeading: { now: "Event reminders", before: ["My Technical Schedule"] },
+};
+const sectionName = (labels: any, key: keyof typeof LABELS & string) => {
+  const own = String(labels?.[key] || "").trim();
+  return !own || LABELS[key].before.includes(own) ? LABELS[key].now : own;
+};
+const sectionNames = (labels?: any) => ({
+  ...Object.fromEntries(Object.keys(LABELS).map((k) => [k, sectionName(labels, k)])),
+  experienceHeading: labels?.experienceHeading || "Update Experience",
+}) as Record<string, string>;
 
 function EditSection({
   title,
@@ -132,11 +115,11 @@ function EditSection({
           </span>
         )}
         <div className="flex-1">
-          <h4 className="font-display text-xl text-text-heading leading-tight">{title}</h4>
-          {description && <p className="eyebrow tabular text-text-body/55 mt-1">{description}</p>}
+          <h3 className="text-[15px] font-medium text-text-heading">{title}</h3>
+          {description && <p className="text-[13px] text-text-body">{description}</p>}
         </div>
         <ChevronDown
-          className={`w-5 h-5 text-text-body/40 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`w-5 h-5 text-text-soft transition-transform ${open ? "rotate-180" : ""}`}
           strokeWidth={1.75}
         />
       </button>
@@ -167,14 +150,14 @@ function SkillsEditor({ skills, onChange }: { skills: string[]; onChange: (s: st
   };
   return (
     <div>
-      <span className="eyebrow tabular text-text-body/60 mb-2 block">Skills</span>
+      <span className="eyebrow tabular text-text-soft mb-2 block">Skills</span>
       <div className="flex flex-wrap gap-2 mb-3">
         {skills.map((s) => (
           <span key={s} className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 bg-bg-main border border-border-main rounded-full text-[13px] text-text-heading">
             {s}
             <button
               onClick={() => onChange(skills.filter((x) => x !== s))}
-              className="w-5 h-5 rounded-full hover:bg-rust/15 hover:text-rust flex items-center justify-center text-text-body/50 transition-colors"
+              className="w-5 h-5 rounded-full hover:bg-rust/15 hover:text-rust flex items-center justify-center text-text-soft transition-colors"
               aria-label={`Remove ${s}`}
               type="button"
             >
@@ -183,7 +166,7 @@ function SkillsEditor({ skills, onChange }: { skills: string[]; onChange: (s: st
           </span>
         ))}
         {skills.length === 0 && (
-          <p className="text-[13px] text-text-body/50">No skills yet — add some below.</p>
+          <p className="text-[13px] text-text-soft">No skills yet. Add some below.</p>
         )}
       </div>
       <div className="flex gap-2">
@@ -223,8 +206,8 @@ function BadgesEditor({
   return (
     <div>
       <div className="flex items-baseline justify-between mb-3">
-        <span className="eyebrow tabular text-text-body/60">Industry certifications & achievements</span>
-        <span className="eyebrow tabular text-text-body/40">{badges.length} added</span>
+        <span className="eyebrow tabular text-text-soft">Certifications and achievements</span>
+        <span className="eyebrow tabular text-text-soft">{badges.length} added</span>
       </div>
       <div className="space-y-2">
         {badges.map((b, i) => (
@@ -262,51 +245,24 @@ function BadgesEditor({
 function UpcomingEvents({ profile }: { profile: any }) {
   const { user } = useAuth();
   const { data: reminders } = useCollection<any>("event_reminders", [where("userUid", "==", user?.uid || "")]);
-  if (reminders.length === 0) return null;
+  const today = new Date().toISOString().slice(0, 10);
+  const next = reminders.filter((r: any) => !r.eventDate || r.eventDate >= today).sort((a: any, b: any) => String(a.eventDate).localeCompare(String(b.eventDate)));
+  if (next.length === 0) return null;
 
   return (
-    <section className="mt-14 pt-10 border-t border-border-main">
-      <SectionHeading
-        icon={Calendar}
-        eyebrow="Upcoming"
-        title={profile?.profileLabels?.technicalScheduleHeading || "My Technical Schedule"}
-      />
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {reminders.map((rem: any) => (
-          <div key={rem.id} className="bg-bg-card border border-border-main p-5 rounded-2xl hover:border-text-heading transition-all group">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-bg-main border border-border-main rounded-xl flex flex-col items-center justify-center shrink-0">
-                <span className="eyebrow tabular text-text-body/60">{format(parseDay(rem.eventDate), "MMM")}</span>
-                <span className="font-display text-2xl text-text-heading leading-none tabular">
-                  {format(parseDay(rem.eventDate), "dd")}
-                </span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <h4 className="text-[15px] font-medium text-text-heading line-clamp-2 group-hover:text-accent transition-colors">
-                  {rem.eventName}
-                </h4>
-                <div className="flex items-center gap-3 mt-2 eyebrow tabular text-text-body/55">
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="w-3 h-3" strokeWidth={1.75} /> Session sync
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="w-3 h-3" strokeWidth={1.75} /> Logistics
-                  </span>
-                </div>
-              </div>
+    <section className={CARD}>
+      <SectionHeading title={sectionName(profile?.profileLabels, "technicalScheduleHeading")} />
+      <ul className="divide-y divide-border-main">
+        {next.map((rem: any) => (
+          <li key={rem.id}>
+            <Link to={`/events/${rem.eventId}`} className="flex items-center gap-3 min-h-11 py-2.5 group">
               <Bell className="w-4 h-4 text-accent shrink-0" strokeWidth={1.75} />
-            </div>
-          </div>
+              <span className="flex-1 min-w-0 text-[14px] font-medium text-text-heading group-hover:underline">{rem.eventName}</span>
+              {rem.eventDate && <span className="text-[13px] text-text-body tabular-nums whitespace-nowrap">{format(parseDay(rem.eventDate), "d MMM yyyy")}</span>}
+            </Link>
+          </li>
         ))}
-      </div>
-      <div className="mt-5 px-5 py-4 bg-bg-card border border-border-main rounded-2xl flex items-start gap-3">
-        <div className="w-8 h-8 bg-bg-main border border-border-main rounded-lg flex items-center justify-center shrink-0">
-          <Bell className="w-4 h-4 text-text-heading" strokeWidth={1.75} />
-        </div>
-        <p className="text-[13px] text-text-body leading-relaxed">
-          Sessions you set a reminder for are listed here.
-        </p>
-      </div>
+      </ul>
     </section>
   );
 }
@@ -315,6 +271,7 @@ function ConnectionsList({ targetUid }: { targetUid: string }) {
   const { data: connections } = useCollection<any>("connections", [where("userIds", "array-contains", targetUid || "")]);
   const acceptedConnections = connections.filter((c) => c.status === "accepted");
   const [connectionProfiles, setConnectionProfiles] = useState<any[]>([]);
+  const [all, setAll] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -344,53 +301,50 @@ function ConnectionsList({ targetUid }: { targetUid: string }) {
 
   if (connectionProfiles.length === 0)
     return (
-      <div className="p-8 text-center bg-bg-main rounded-2xl border border-dashed border-border-main">
-        <Users className="w-7 h-7 text-text-body/30 mx-auto mb-3" strokeWidth={1.5} />
-        <p className="text-[13px] text-text-body/55">No connections yet.</p>
-      </div>
+      <p className="text-[14px] text-text-body">No connections yet.</p>
     );
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-      {connectionProfiles.map((p) => (
-        <Link key={p.id} to={`/profile/${p.id}`} className="group">
-          <div className="bg-bg-main border border-border-main rounded-xl p-3 flex flex-col items-center text-center hover:border-text-heading transition-all">
-            <img
-              src={p.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${p.displayName}`}
-              className="w-12 h-12 rounded-lg mb-2 object-cover border border-border-main"
-              alt=""
-            />
-            <p className="text-[12px] font-medium text-text-heading line-clamp-1">{p.displayName}</p>
-            <p className="text-[10px] text-text-body/55 line-clamp-1 mt-0.5">{p.jobTitle || "Member"}</p>
-          </div>
-        </Link>
+    <ul className="divide-y divide-border-main">
+      {connectionProfiles.slice(0, all ? undefined : 6).map((p) => (
+        <li key={p.id}>
+          <Link to={`/profile/${p.id}`} className="flex items-center gap-3 py-2.5 group">
+            <img src={p.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${p.displayName}`} className="w-10 h-10 rounded-full object-cover border border-border-main" alt="" />
+            <span className="min-w-0">
+              <span className="block text-[14px] font-medium text-text-heading truncate group-hover:underline">{p.displayName}</span>
+              <span className="block text-[13px] text-text-body truncate">{p.jobTitle || "Member"}</span>
+            </span>
+          </Link>
+        </li>
       ))}
-    </div>
+      {!all && connectionProfiles.length > 6 && <li><button type="button" onClick={() => setAll(true)} className="min-h-11 text-[14px] font-medium text-primary hover:underline">Show all {connectionProfiles.length}</button></li>}
+    </ul>
   );
 }
 
 function SavedJobs({ profile, isOwner }: { profile: any; isOwner: boolean }) {
   const savedJobIds = profile?.savedJobs || [];
-  const { data: allJobs } = useCollection<any>("jobs");
+  const { data: allJobs } = useCollection<any>("jobs", [], isOwner && savedJobIds.length > 0);
   const savedJobs = allJobs.filter((j) => savedJobIds.includes(j.id));
-  if (!isOwner || savedJobIds.length === 0) return null;
+  // Jobs that were deleted since are left out.
+  if (!isOwner || savedJobs.length === 0) return null;
 
   return (
-    <section className="mt-14 pt-10 border-t border-border-main">
-      <SectionHeading icon={Heart} eyebrow="Saved" title="Opportunities you bookmarked" />
+    <section className={CARD}>
+      <SectionHeading title="Saved jobs" />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {savedJobs.map((job: any) => (
           <Link
             to="/jobs"
             key={job.id}
-            className="bg-bg-card border border-border-main p-4 rounded-2xl hover:border-text-heading transition-all flex items-center gap-3 group"
+            className="bg-bg-main border border-border-main p-3 rounded-xl hover:border-text-heading transition-all flex items-center gap-3 group"
           >
             <div className="w-11 h-11 bg-bg-main rounded-lg flex items-center justify-center border border-border-main overflow-hidden shrink-0">
               <SafeImage src={job.companyLogo} className="w-full h-full object-contain p-1.5" fallback={<Building2 className="w-5 h-5" strokeWidth={1.5} />} />
             </div>
             <div className="flex-1 overflow-hidden">
               <h4 className="text-[14px] font-medium text-text-heading line-clamp-1">{job.title}</h4>
-              <p className="eyebrow tabular text-text-body/55 mt-0.5">{job.companyName}</p>
+              <p className="text-[13px] text-text-body mt-0.5">{job.companyName}</p>
             </div>
             <ChevronRight className="w-4 h-4 text-text-body/35 group-hover:text-text-heading group-hover:translate-x-0.5 transition-all" />
           </Link>
@@ -412,7 +366,7 @@ const CLEAR_CONFIRMATION = () => ({
 export default function Profile() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, profile: currentUserProfile, tier, isAdmin } = useAuth();
+  const { user, profile: currentUserProfile, tier, isAdmin, logout } = useAuth();
   const blocked = useBlocked(user?.uid);
   const [reporting, setReporting] = useState(false);
   const [viewedProfile, setViewedProfile] = useState<any>(null);
@@ -538,15 +492,7 @@ export default function Profile() {
     isPublic: false,
     skills: [] as string[],
     badges: [] as { title: string; subtitle: string }[],
-    profileLabels: {
-      summaryHeading: "Professional Summary",
-      experienceHeading: "Update Experience",
-      skillsHeading: "Industry Skills & Endorsements",
-      recommendationsHeading: "Professional Recommendations",
-      badgesHeading: "Industry Certification & Badges",
-      activityHeading: "Network Activity",
-      technicalScheduleHeading: "My Technical Schedule",
-    },
+    profileLabels: sectionNames(),
     socialLinks: { linkedin: "", twitter: "", facebook: "", instagram: "", website: "" },
   });
 
@@ -590,15 +536,7 @@ export default function Profile() {
               isPublic: profileData.isPublic || false,
               skills: profileData.skills || [],
               badges: profileData.badges || [],
-              profileLabels: {
-                summaryHeading: profileData.profileLabels?.summaryHeading || "Professional Summary",
-                experienceHeading: profileData.profileLabels?.experienceHeading || "Update Experience",
-                skillsHeading: profileData.profileLabels?.skillsHeading || "Industry Skills & Endorsements",
-                recommendationsHeading: profileData.profileLabels?.recommendationsHeading || "Professional Recommendations",
-                badgesHeading: profileData.profileLabels?.badgesHeading || "Industry Certification & Badges",
-                activityHeading: profileData.profileLabels?.activityHeading || "Network Activity",
-                technicalScheduleHeading: profileData.profileLabels?.technicalScheduleHeading || "My Technical Schedule",
-              },
+              profileLabels: sectionNames(profileData.profileLabels),
               socialLinks: {
                 linkedin: profileData.socialLinks?.linkedin || "",
                 twitter: profileData.socialLinks?.twitter || "",
@@ -680,7 +618,7 @@ export default function Profile() {
     const linkedinInput = String(formData.socialLinks?.linkedin || "").trim();
     const linkedinUrl = normaliseLinkedinProfileUrl(linkedinInput);
     if (linkedinInput && !linkedinUrl) {
-      toast("The LinkedIn URL must be your profile address, like https://www.linkedin.com/in/your-name");
+      toast("The LinkedIn link must be your profile address, like https://www.linkedin.com/in/your-name");
       return;
     }
     setSaving(true);
@@ -892,9 +830,8 @@ export default function Profile() {
           <div className="w-16 h-16 bg-bg-card border border-border-main rounded-2xl flex items-center justify-center mx-auto mb-6 text-text-heading">
             <Lock className="w-7 h-7" strokeWidth={1.75} />
           </div>
-          <div className="eyebrow tabular text-accent mb-2">Private profile</div>
-          <h2 className="font-display text-4xl text-text-heading mb-3">Not visible</h2>
-          <p className="text-text-body mb-8">This profile is set to private and is only visible to its owner or platform administrators.</p>
+          <h2 className="font-display text-2xl text-text-heading mb-2">This profile is private</h2>
+          <p className="text-text-body mb-8">Only its owner and the site admins can see it.</p>
           <Link to="/" className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-5 py-3 rounded-xl text-[14px] font-medium hover:brightness-110 transition-all">
             Back to the network
             <ChevronRight className="w-4 h-4" />
@@ -909,7 +846,7 @@ export default function Profile() {
       <div className="min-h-screen flex items-center justify-center p-6 text-center">
         <div>
           <Activity className="w-12 h-12 text-text-body/30 mx-auto mb-4" strokeWidth={1.5} />
-          <h2 className="font-display text-3xl text-text-heading mb-2">Profile not found</h2>
+          <h2 className="font-display text-2xl text-text-heading mb-2">Profile not found</h2>
           <p className="text-text-body mb-6">This profile doesn't exist or has been removed.</p>
           <Link to="/" className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-5 py-3 rounded-xl text-[14px] font-medium">
             Back to the network
@@ -935,11 +872,11 @@ export default function Profile() {
             </div>
             <h1 className="font-display text-2xl text-text-heading">{profile.displayName || "Member"}</h1>
             {profile.jobTitle && <p className="text-[14px] text-text-body mt-1">{profile.jobTitle}</p>}
-            {profile.company && <p className="eyebrow tabular text-text-body/55 mt-1">{profile.company}</p>}
+            {profile.company && <p className="text-[14px] text-text-body">{profile.company}</p>}
             <div className="h-px bg-border-main my-6" />
             <div className="rounded-xl border border-border-main bg-bg-main p-5">
               <p className="text-[14px] font-medium text-text-heading mb-1">See the full profile</p>
-              <p className="text-[12px] text-text-body/70 leading-relaxed max-w-sm mx-auto mb-4">
+              <p className="text-[14px] text-text-body max-w-sm mx-auto mb-4">
                 Verify your email and create your Blueprint to view full member profiles, connect, and message across the network.
               </p>
               <button
@@ -962,11 +899,11 @@ export default function Profile() {
         <input ref={photoInputRef} type="file" accept="image/*" onChange={handlePhotoPick} className="hidden" />
       )}
 
-      <div className="page-frame pt-8 lg:pt-12">
+      <div className="page-frame pt-6 lg:pt-8">
         {/* ======================= HEADER ======================= */}
         <header className="relative">
 
-          <div className="relative flex flex-col sm:flex-row gap-6 sm:gap-10 items-center sm:items-end">
+          <div className="relative flex flex-col sm:flex-row gap-5 sm:gap-7 items-center sm:items-start">
             {/* Avatar */}
             <div className="relative shrink-0">
               <img
@@ -975,7 +912,7 @@ export default function Profile() {
                   `https://api.dicebear.com/7.x/initials/svg?seed=${profile?.displayName || "T"}`
                 }
                 alt={profile?.displayName}
-                className="w-32 h-32 sm:w-40 sm:h-40 rounded-2xl border border-border-main bg-bg-card object-cover shadow-card"
+                className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl border border-border-main bg-bg-card object-cover shadow-card"
               />
               {isOwner && (
                 <button
@@ -997,16 +934,13 @@ export default function Profile() {
 
             {/* Name + role chips + counters */}
             <div className="flex-1 w-full text-center sm:text-left">
-              <div className="eyebrow tabular text-accent mb-2 inline-flex items-center gap-2">
-                {isOwner ? "Your profile" : "Member profile"}
-              </div>
-              <h1 className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] text-text-heading leading-[0.98] mb-3">
+              <h1 className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] text-text-heading leading-tight mb-3">
                 {profile?.displayName || "Unnamed Member"}
               </h1>
               <div className="flex flex-wrap items-center gap-2 justify-center sm:justify-start">
                 {profile?.jobTitle && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-bg-card border border-border-main rounded-full text-[13px] text-text-heading">
-                    <Briefcase className="w-3.5 h-3.5 text-text-body/60" strokeWidth={1.75} />
+                    <Briefcase className="w-3.5 h-3.5 text-text-soft" strokeWidth={1.75} />
                     {profile.jobTitle}
                   </span>
                 )}
@@ -1041,24 +975,24 @@ export default function Profile() {
                   </span>
                 )}
                 {profile?.isFounder && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blueprint/10 text-blueprint border border-blueprint/30 rounded-full eyebrow tabular" title="Founding member">
-                    ★ Founder
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blueprint/10 text-blueprint border border-blueprint/30 rounded-full text-[13px] font-medium" title="Founding member">
+                    Founder
                   </span>
                 )}
               </div>
 
-              <div className="grid grid-cols-3 gap-px mt-6 max-w-md mx-auto sm:mx-0 bg-border-main border border-border-main rounded-xl overflow-hidden">
+              <dl className="flex flex-wrap justify-center sm:justify-start gap-x-6 gap-y-1 mt-4 text-[14px]">
                 {[
-                  { label: "Connections", value: myConnections.filter((c) => c.status === "accepted" && c.userIds.includes(targetId)).length },
-                  { label: "Followers", value: follows.length },
-                  { label: "Likes", value: likes.length },
+                  { label: ["connection", "connections"], value: targetConnections.filter((c) => c.status === "accepted").length },
+                  { label: ["follower", "followers"], value: follows.length },
+                  { label: ["like", "likes"], value: likes.length },
                 ].map((s) => (
-                  <div key={s.label} className="bg-bg-card px-4 py-3 text-center">
-                    <div className="font-display text-2xl text-text-heading tabular">{s.value}</div>
-                    <div className="eyebrow tabular text-text-body/55 mt-0.5">{s.label}</div>
+                  <div key={s.label[1]} className="flex gap-1.5">
+                    <dd className="font-medium text-text-heading tabular-nums">{s.value}</dd>
+                    <dt className="text-text-body">{s.label[s.value === 1 ? 0 : 1]}</dt>
                   </div>
                 ))}
-              </div>
+              </dl>
             </div>
 
             {/* Action buttons */}
@@ -1092,7 +1026,7 @@ export default function Profile() {
                   <button
                     onClick={handleMessage}
                     disabled={messageloading}
-                    className="inline-flex items-center justify-center gap-2 bg-bg-card border border-border-main text-text-heading px-5 py-3 rounded-xl text-[13px] font-medium hover:border-text-heading transition-all"
+                    className="inline-flex items-center justify-center gap-2 bg-bg-card border border-border-main text-text-heading px-5 py-3 rounded-xl text-[14px] font-medium hover:border-text-heading transition-all"
                   >
                     <Send className="w-4 h-4" strokeWidth={1.75} />
                     Message
@@ -1101,7 +1035,7 @@ export default function Profile() {
                     <button
                       onClick={handleFollow}
                       disabled={engagementLoading}
-                      className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-[12px] font-medium transition-all ${
+                      className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 min-h-11 rounded-xl text-[14px] font-medium transition-all ${
                         isFollowing ? "bg-bg-main border border-border-main text-text-heading" : "bg-bg-card border border-border-main text-text-body hover:border-text-heading"
                       }`}
                     >
@@ -1110,7 +1044,7 @@ export default function Profile() {
                     <button
                       onClick={handleLike}
                       disabled={engagementLoading}
-                      className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-[12px] font-medium transition-all ${
+                      className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 min-h-11 rounded-xl text-[14px] font-medium transition-all ${
                         isLiked ? "bg-rust/10 border border-rust/30 text-rust" : "bg-bg-card border border-border-main text-text-body hover:border-text-heading"
                       }`}
                     >
@@ -1119,95 +1053,32 @@ export default function Profile() {
                     </button>
                   </div>
                   <div className="flex gap-2 justify-center">
-                    <button onClick={handleBlock} className="px-3 py-1.5 text-[12px] text-text-body hover:text-rust transition-colors">
+                    <button onClick={handleBlock} className="px-3 min-h-11 text-[13px] text-text-body hover:text-rust transition-colors">
                       {isBlockedByMe ? "Unblock" : "Block"}
                     </button>
-                    <button onClick={() => setReporting(true)} className="px-3 py-1.5 text-[12px] text-text-body hover:text-rust transition-colors">Report</button>
+                    <button onClick={() => setReporting(true)} className="px-3 min-h-11 text-[13px] text-text-body hover:text-rust transition-colors">Report</button>
                   </div>
                   {reporting && <ReportModal item={{ id: targetId }} type="profile" path={`users/${targetId}`} onClose={() => setReporting(false)} />}
                 </>
               )}
               {!isOwner && degree && (
-                <p className="eyebrow tabular text-text-body/55 text-center mt-1">
-                  {degree === 1 ? "Direct connection" : degree === 2 ? `2nd connection · ${mutualConnections.length} mutual` : "3rd+ connection"}
+                <p className="text-[13px] text-text-body text-center">
+                  {degree === 1 ? "Direct connection" : degree === 2 ? `2nd connection, ${mutualConnections.length} in common` : "3rd+ connection"}
                 </p>
               )}
             </div>
           </div>
         </header>
 
-        {/* Who viewed your profile — own profile only (Premium Individual) */}
-        {isOwner && (() => {
-          const viewerIsPublic = currentUserProfile?.isPublic === true;
-          const isPremium = currentUserProfile?.isPro === true;
-          const count = myProfileViews.length;
-          return (
-            <div className="mt-8 bg-bg-card border border-border-main rounded-2xl p-6">
-              <div className="flex items-center justify-between gap-3 mb-4">
-                <div>
-                  <p className="eyebrow tabular text-accent mb-1 flex items-center gap-1.5">
-                    <Eye className="w-3.5 h-3.5" strokeWidth={1.75} /> Profile views
-                  </p>
-                  <h3 className="font-display text-xl text-text-heading leading-tight">Who viewed your profile</h3>
-                </div>
-                <div className="text-right">
-                  <p className="font-display text-3xl text-text-heading leading-none">{count}</p>
-                  <p className="eyebrow tabular text-text-body/55 mt-1">{count === 1 ? "viewer" : "viewers"}</p>
-                </div>
-              </div>
-
-              {!viewerIsPublic ? (
-                <div className="rounded-xl border border-border-main bg-bg-main p-4 text-center">
-                  <p className="text-[13px] text-text-heading font-medium mb-1">You're browsing privately</p>
-                  <p className="text-[12px] text-text-body/65 leading-relaxed max-w-md mx-auto">
-                    Turn off private browsing in your profile settings to see who's viewed you. When private, your own views stay hidden too.
-                  </p>
-                </div>
-              ) : count === 0 ? (
-                <p className="text-[13px] text-text-body/55 py-3 text-center">No profile views yet.</p>
-              ) : isPremium ? (
-                <div className="space-y-2">
-                  {myProfileViews.slice(0, 10).map((v: any) => (
-                    <Link key={v.id} to={`/profile/${v.viewerUid}`} className="flex items-center gap-3 p-2 rounded-lg hover:bg-bg-main transition-colors">
-                      <img
-                        src={v.viewerPhoto || `https://api.dicebear.com/7.x/initials/svg?seed=${v.viewerName || "M"}`}
-                        alt={v.viewerName}
-                        className="w-9 h-9 rounded-lg object-cover border border-border-main"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[13px] text-text-heading font-medium truncate">{v.viewerName}</p>
-                        {v.viewerTitle && <p className="text-[11px] text-text-body/60 truncate">{v.viewerTitle}</p>}
-                      </div>
-                    </Link>
-                  ))}
-                  {count > 10 && <p className="text-[11px] text-text-body/45 text-center pt-1">+{count - 10} more</p>}
-                </div>
-              ) : (
-                <div className="rounded-xl border border-blueprint/25 bg-blueprint/5 p-4 text-center">
-                  <p className="text-[13px] text-text-heading font-medium mb-1">
-                    {count} {count === 1 ? "person has" : "people have"} viewed your profile
-                  </p>
-                  <p className="text-[12px] text-text-body/65 leading-relaxed max-w-md mx-auto">
-                    Upgrade to Premium to see exactly who's been looking at your profile.
-                  </p>
-                </div>
-              )}
-            </div>
-          );
-        })()}
-
         {/* ======================= MAIN COLUMNS ======================= */}
-        <div className="mt-12 grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-10">
+        <div className="mt-8 grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-6 items-start">
           {/* Left column — profile body */}
-          <main>
+          <div className="space-y-6 min-w-0">
             {editing && isOwner ? (
               <div className="bg-bg-card border border-border-main rounded-2xl px-6">
-                <div className="py-6 border-b border-border-main flex items-baseline justify-between">
-                  <div>
-                    <p className="eyebrow tabular text-accent">Edit mode</p>
-                    <h2 className="font-display text-3xl text-text-heading mt-1">Refine your profile</h2>
-                  </div>
-                  <button onClick={() => setEditing(false)} className="text-[13px] text-text-body hover:text-text-heading transition-colors">
+                <div className="py-3 border-b border-border-main flex items-center justify-between">
+                  <h2 className="font-display text-lg text-text-heading">Edit your profile</h2>
+                  <button onClick={() => setEditing(false)} className="min-h-11 text-[14px] font-medium text-text-body hover:text-text-heading transition-colors">
                     Cancel
                   </button>
                 </div>
@@ -1225,7 +1096,7 @@ export default function Profile() {
                         setFormData({ ...formData, companyId: e.target.value, company: c?.name || formData.company });
                       }}
                     >
-                      <option value="">— None —</option>
+                      <option value="">None</option>
                       {companies.map((c: any) => (
                         <option key={c.id} value={c.id}>{c.name}</option>
                       ))}
@@ -1249,7 +1120,7 @@ export default function Profile() {
                   <SkillsEditor skills={formData.skills} onChange={(s) => setFormData({ ...formData, skills: s })} />
                 </EditSection>
 
-                <EditSection title="Badges" description="Certifications & achievements" icon={Award}>
+                <EditSection title="Badges" description="Certifications and achievements" icon={Award}>
                   <BadgesEditor badges={formData.badges} onChange={(b) => setFormData({ ...formData, badges: b })} />
                 </EditSection>
 
@@ -1263,21 +1134,21 @@ export default function Profile() {
                     />
                     <div>
                       <p className="text-[14px] font-medium text-text-heading">Public profile</p>
-                      <p className="text-[12px] text-text-body/70 mt-0.5">Visible to non-connections in the directory. Also enables profile-view tracking — when on, your visits are recorded and you can see who viewed you. Turn off to browse privately (your views stay hidden, and so do theirs from you).</p>
+                      <p className="text-[13px] text-text-body mt-0.5">People you are not connected to can see it. You can also see who viewed you, and they can see your visits. Turn it off to browse privately.</p>
                     </div>
                   </label>
                 </EditSection>
 
                 <EditSection title="Social profiles" description="External links" icon={LinkIcon}>
-                  <TextField label="LinkedIn URL" value={formData.socialLinks.linkedin} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, linkedin: v } })} placeholder="https://www.linkedin.com/in/your-name" icon={Linkedin} />
-                  <TextField label="Twitter / X URL" value={formData.socialLinks.twitter} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, twitter: v } })} placeholder="https://x.com/…" icon={Twitter} />
-                  <TextField label="Facebook URL" value={formData.socialLinks.facebook} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, facebook: v } })} placeholder="https://facebook.com/…" icon={Facebook} />
-                  <TextField label="Instagram URL" value={formData.socialLinks.instagram} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, instagram: v } })} placeholder="https://instagram.com/…" icon={Instagram} />
+                  <TextField label="LinkedIn link" value={formData.socialLinks.linkedin} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, linkedin: v } })} placeholder="https://www.linkedin.com/in/your-name" icon={Linkedin} />
+                  <TextField label="X link" value={formData.socialLinks.twitter} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, twitter: v } })} placeholder="https://x.com/…" icon={XLogo as any} />
+                  <TextField label="Facebook link" value={formData.socialLinks.facebook} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, facebook: v } })} placeholder="https://facebook.com/…" icon={Facebook} />
+                  <TextField label="Instagram link" value={formData.socialLinks.instagram} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, instagram: v } })} placeholder="https://instagram.com/…" icon={Instagram} />
                   <TextField label="Personal website" value={formData.socialLinks.website} onChange={(v) => setFormData({ ...formData, socialLinks: { ...formData.socialLinks, website: v } })} placeholder="https://…" icon={Globe} />
                 </EditSection>
 
                 <EditSection title="Advanced" description="Rename your profile sections" icon={AtSign}>
-                  <p className="text-[12px] text-text-body/70 mb-3">
+                  <p className="text-[12px] text-text-soft mb-3">
                     Optional. Change the headings shown on your public profile.
                   </p>
                   <TextField label="Summary heading" value={formData.profileLabels.summaryHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, summaryHeading: v } })} />
@@ -1285,7 +1156,7 @@ export default function Profile() {
                   <TextField label="Recommendations heading" value={formData.profileLabels.recommendationsHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, recommendationsHeading: v } })} />
                   <TextField label="Badges heading" value={formData.profileLabels.badgesHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, badgesHeading: v } })} />
                   <TextField label="Activity heading" value={formData.profileLabels.activityHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, activityHeading: v } })} />
-                  <TextField label="Technical schedule heading" value={formData.profileLabels.technicalScheduleHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, technicalScheduleHeading: v } })} />
+                  <TextField label="Event reminders heading" value={formData.profileLabels.technicalScheduleHeading} onChange={(v) => setFormData({ ...formData, profileLabels: { ...formData.profileLabels, technicalScheduleHeading: v } })} />
                 </EditSection>
 
                 <div className="sticky bottom-[var(--bottom-h)] -mx-6 px-6 py-4 bg-bg-card border-t border-border-main flex items-center justify-between gap-3">
@@ -1297,19 +1168,19 @@ export default function Profile() {
               </div>
             ) : (
               <>
-                <section className="bg-bg-card border border-border-main rounded-2xl p-8">
-                  <SectionHeading icon={FileText} eyebrow="About" title={profile?.profileLabels?.summaryHeading || "Professional Summary"} />
+                <section className={CARD}>
+                  <SectionHeading title={sectionName(profile?.profileLabels, "summaryHeading")} />
                   {profile?.bio ? (
-                    <p className="text-[15px] text-text-body leading-relaxed whitespace-pre-wrap">{profile.bio}</p>
+                    <p className="text-[14px] text-text-body leading-relaxed whitespace-pre-wrap">{profile.bio}</p>
                   ) : (
-                    <p className="text-[14px] text-text-body/50 italic">No summary yet.</p>
+                    <p className="text-[14px] text-text-body">{isOwner ? <>Tell people what you do and what you are known for. <button type="button" onClick={() => setEditing(true)} className="font-medium text-primary underline underline-offset-4">Add a summary</button></> : "No summary yet."}</p>
                   )}
                 </section>
 
-                <section className="mt-8 bg-bg-card border border-border-main rounded-2xl p-8">
-                  <SectionHeading icon={Sparkles} eyebrow="Skills" title={profile?.profileLabels?.skillsHeading || "Industry Skills & Endorsements"} />
+                <section className={CARD}>
+                  <SectionHeading title={sectionName(profile?.profileLabels, "skillsHeading")} />
                   {(profile?.skills || []).length === 0 ? (
-                    <p className="text-[14px] text-text-body/50 italic">No skills listed yet.</p>
+                    <p className="text-[14px] text-text-body">{isOwner ? <>Your connections can endorse the skills you list. <button type="button" onClick={() => setEditing(true)} className="font-medium text-primary underline underline-offset-4">Add skills</button></> : "No skills listed yet."}</p>
                   ) : (
                     <div className="flex flex-wrap gap-2">
                       {profile.skills.map((skill: string) => {
@@ -1320,7 +1191,7 @@ export default function Profile() {
                             key={skill}
                             onClick={() => handleEndorseSkill(skill)}
                             disabled={isOwner || youHave}
-                            className={`inline-flex items-center gap-2 pl-4 pr-2.5 py-2 rounded-full border text-[13px] transition-all ${
+                            className={`inline-flex items-center gap-2 pl-4 pr-2.5 min-h-11 lg:min-h-9 rounded-full border text-[14px] transition-all ${
                               youHave
                                 ? "bg-accent/10 border-accent/30 text-accent"
                                 : "bg-bg-main border-border-main text-text-heading hover:border-text-heading"
@@ -1328,7 +1199,7 @@ export default function Profile() {
                             title={isOwner ? "Your skill" : youHave ? "Already endorsed" : "Endorse"}
                           >
                             <span>{skill}</span>
-                            <span className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-mono tabular rounded-full ${youHave ? "bg-accent text-white" : "bg-bg-card border border-border-main"}`}>
+                            <span className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[12px] tabular-nums rounded-full ${youHave ? "bg-accent text-white" : "bg-bg-card border border-border-main"}`}>
                               {count}
                             </span>
                           </button>
@@ -1339,31 +1210,28 @@ export default function Profile() {
                 </section>
 
                 {(profile?.badges || []).length > 0 && (
-                  <section className="mt-8 bg-bg-card border border-border-main rounded-2xl p-8">
-                    <SectionHeading icon={Award} eyebrow="Certifications" title={profile?.profileLabels?.badgesHeading || "Industry Certification & Badges"} />
+                  <section className={CARD}>
+                    <SectionHeading title={sectionName(profile?.profileLabels, "badgesHeading")} />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {profile.badges.map((b: any, i: number) => (
                         <div key={i} className="flex items-center gap-3 p-4 bg-bg-main border border-border-main rounded-xl">
-                          <div className="w-11 h-11 rounded-lg bg-text-heading text-bg-card flex items-center justify-center shrink-0">
+                          <div className="w-10 h-10 rounded-lg bg-accent/10 text-accent flex items-center justify-center shrink-0">
                             <Award className="w-5 h-5" strokeWidth={1.75} />
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-[14px] font-medium text-text-heading truncate">{b.title}</p>
-                            {b.subtitle && <p className="eyebrow tabular text-text-body/60 mt-0.5">{b.subtitle}</p>}
+                            {b.subtitle && <p className="text-[13px] text-text-body mt-0.5">{b.subtitle}</p>}
                           </div>
-                          <span className="w-6 h-6 rounded-full bg-accent text-white flex items-center justify-center shrink-0">
-                            <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
-                          </span>
                         </div>
                       ))}
                     </div>
                   </section>
                 )}
 
-                <section className="mt-8 bg-bg-card border border-border-main rounded-2xl p-8">
-                  <SectionHeading icon={MessageCircle} eyebrow="Recognition" title={profile?.profileLabels?.recommendationsHeading || "Professional Recommendations"} />
+                <section className={CARD}>
+                  <SectionHeading title={sectionName(profile?.profileLabels, "recommendationsHeading")} />
                   {recommendations.length === 0 ? (
-                    <p className="text-[14px] text-text-body/50 italic">No recommendations yet.</p>
+                    <p className="text-[14px] text-text-body">No recommendations yet.</p>
                   ) : (
                     <div className="space-y-3">
                       {recommendations.map((r: any) => (
@@ -1371,18 +1239,17 @@ export default function Profile() {
                           <div className="flex items-center gap-3 mb-3">
                             <img src={r.recommenderPhoto || `https://api.dicebear.com/7.x/initials/svg?seed=${r.recommenderName}`} className="w-9 h-9 rounded-lg object-cover" alt="" />
                             <div>
-                              <p className="text-[13px] font-medium text-text-heading">{r.recommenderName}</p>
-                              <p className="eyebrow tabular text-text-body/55">recommended this member</p>
+                              <p className="text-[14px] font-medium text-text-heading">{r.recommenderName}</p>
                             </div>
                           </div>
                           {(r.traits || []).length > 0 && (
                             <div className="flex flex-wrap gap-1.5 mb-2">
                               {r.traits.map((t: string) => (
-                                <span key={t} className="px-2.5 py-1 bg-bg-card border border-border-main rounded-full text-[11px] text-text-heading">{t}</span>
+                                <span key={t} className="px-2.5 py-1 bg-bg-card border border-border-main rounded-full text-[12px] text-text-heading">{t}</span>
                               ))}
                             </div>
                           )}
-                          {r.comment && <p className="text-[13px] text-text-body leading-relaxed">"{r.comment}"</p>}
+                          {r.comment && <p className="text-[14px] text-text-body leading-relaxed">“{r.comment}”</p>}
                         </div>
                       ))}
                     </div>
@@ -1390,13 +1257,13 @@ export default function Profile() {
 
                   {!isOwner && user && (
                     <div className="mt-5 pt-5 border-t border-border-main">
-                      <p className="eyebrow tabular text-text-body/55 mb-3">Leave a recommendation</p>
+                      <p className="text-[14px] font-medium text-text-heading mb-3">Recommend this member</p>
                       <div className="flex flex-wrap gap-1.5 mb-3">
                         {behavioralTraits.map((t) => (
                           <button
                             key={t}
                             onClick={() => setRecoTraits((p) => (p.includes(t) ? p.filter((x) => x !== t) : [...p, t]))}
-                            className={`px-2.5 py-1 rounded-full text-[11px] border transition-all ${
+                            className={`px-3 min-h-11 lg:min-h-8 rounded-full text-[13px] border transition-all ${
                               recoTraits.includes(t) ? "bg-text-heading text-bg-card border-text-heading" : "bg-bg-main border-border-main text-text-body hover:border-text-heading"
                             }`}
                           >
@@ -1411,99 +1278,107 @@ export default function Profile() {
                       <button
                         onClick={handleAddRecommendation}
                         disabled={isRecommending || recoTraits.length === 0}
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-text-heading text-bg-card rounded-xl text-[13px] font-medium hover:brightness-110 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 px-4 min-h-11 bg-text-heading text-bg-card rounded-xl text-[14px] font-medium hover:brightness-110 disabled:opacity-50"
                       >
-                        Submit recommendation
+                        Send recommendation
                         <ChevronRight className="w-4 h-4" />
                       </button>
                     </div>
                   )}
                 </section>
 
-                <UpcomingEvents profile={profile} />
+                {isOwner && <UpcomingEvents profile={profile} />}
                 <SavedJobs profile={profile} isOwner={isOwner} />
               </>
             )}
-          </main>
+          </div>
 
           {/* RIGHT RAIL */}
           <aside className="space-y-6">
-            <div className="bg-bg-card border border-border-main rounded-2xl p-6">
-              <p className="eyebrow tabular text-text-body/55 mb-4">{profile?.profileLabels?.activityHeading || "Network Activity"}</p>
+            {isOwner && (
+              <div className={CARD}>
+                <SectionHeading title="Who viewed your profile">
+                  {currentUserProfile?.isPublic === true && myProfileViews.length > 0 && <span className="text-[14px] font-medium text-text-heading tabular-nums">{myProfileViews.length}</span>}
+                </SectionHeading>
+                {currentUserProfile?.isPublic !== true ? (
+                  <p className="text-[14px] text-text-body">You are browsing privately. To see who viewed you, select Edit profile and turn on Public profile under Visibility. Others will then see your visits too.</p>
+                ) : myProfileViews.length === 0 ? (
+                  <p className="text-[14px] text-text-body">No profile views yet.</p>
+                ) : currentUserProfile?.isPro === true ? (
+                  <ul className="divide-y divide-border-main">
+                    {myProfileViews.slice(0, 10).map((v: any) => (
+                      <li key={v.id}>
+                        <Link to={`/profile/${v.viewerUid}`} className="flex items-center gap-3 py-2.5 group">
+                          <img src={v.viewerPhoto || `https://api.dicebear.com/7.x/initials/svg?seed=${v.viewerName || "M"}`} alt="" className="w-10 h-10 rounded-full object-cover border border-border-main" />
+                          <span className="min-w-0">
+                            <span className="block text-[14px] font-medium text-text-heading truncate group-hover:underline">{v.viewerName}</span>
+                            {v.viewerTitle && <span className="block text-[13px] text-text-body truncate">{v.viewerTitle}</span>}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                    {myProfileViews.length > 10 && <li className="text-[13px] text-text-body pt-2.5">And {myProfileViews.length - 10} more</li>}
+                  </ul>
+                ) : (
+                  <p className="text-[14px] text-text-body">{myProfileViews.length} {myProfileViews.length === 1 ? "person has" : "people have"} viewed your profile. Pro members can see who.</p>
+                )}
+              </div>
+            )}
+
+            <div className={CARD}>
+              <SectionHeading title={sectionName(profile?.profileLabels, "activityHeading")} />
               <NetworkActivityPanel targetUid={targetId || ""} />
             </div>
 
             {/* Career Blueprint — the entry point into CreateResume */}
             {isOwner && (
-              <div className="bg-bg-card border border-border-main rounded-2xl p-6 relative overflow-hidden">
-                <div className="absolute -top-3 -right-3 w-20 h-20 opacity-[0.07] pointer-events-none">
-                  <FileText className="w-full h-full text-accent" strokeWidth={1} />
-                </div>
-                <div className="relative">
-                  <div className="flex items-center justify-between mb-3">
-                    <p className="eyebrow tabular text-text-body/55 flex items-center gap-2">
-                      <FileText className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
-                      Career blueprint
-                    </p>
-                    {hasResume ? (
-                      <span className="inline-flex items-center gap-1 eyebrow tabular bg-accent/10 text-accent border border-accent/20 px-1.5 py-0.5 rounded">
-                        <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-                        Live
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 eyebrow tabular bg-bg-main text-text-body/55 border border-border-main px-1.5 py-0.5 rounded">
-                        Not built
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="font-display text-xl text-text-heading mb-2 leading-tight">
-                    {hasResume ? "Refine your blueprint" : "Get discovered by employers"}
-                  </h3>
-                  <p className="text-[13px] text-text-body leading-relaxed mb-4">
-                    {hasResume
-                      ? `Your record is indexed under ${ownerResume?.categoryName || "your sector"}${ownerResume?.subCategoryName ? ` · ${ownerResume.subCategoryName}` : ""}. Keep it current so that our job suggestions fit.`
-                      : "Add your career record to apply for jobs here. Our team also uses it to suggest jobs that may suit you."}
-                  </p>
-                  <Link
-                    to="/create-resume"
-                    className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-4 py-2.5 rounded-xl text-[13px] font-medium hover:brightness-110 transition-all"
-                  >
-                    {hasResume ? "Edit blueprint" : "Build blueprint"}
-                    <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
-                  </Link>
-                </div>
+              <div className={CARD}>
+                <SectionHeading title={hasResume ? "Your blueprint" : "Get found by employers"} />
+                <p className="text-[14px] text-text-body mb-4">
+                  {hasResume
+                    ? `Listed under ${[ownerResume?.categoryName || "your sector", ownerResume?.subCategoryName].filter(Boolean).join(", ")}. Keep it up to date so our job suggestions fit.`
+                    : "Your blueprint is your career record. You need it to apply for jobs here, and our team uses it to suggest jobs that suit you."}
+                </p>
+                <Link to="/create-resume" className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-4 min-h-11 rounded-xl text-[14px] font-medium hover:brightness-110 transition-all">
+                  {hasResume ? "Edit blueprint" : "Build blueprint"}
+                  <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
+                </Link>
               </div>
             )}
 
-            <div className="bg-bg-card border border-border-main rounded-2xl p-6">
-              <p className="eyebrow tabular text-text-body/55 mb-4">Connections</p>
+            <div className={CARD}>
+              <SectionHeading title="Connections" />
               <ConnectionsList targetUid={targetId || ""} />
             </div>
 
             {isOwner && (
-              <div className="bg-bg-card border border-border-main rounded-2xl p-6">
-                <p className="eyebrow tabular text-text-body/55 mb-4 flex items-center gap-2">
-                  <Share2 className="w-3.5 h-3.5" strokeWidth={1.75} />
-                  Export & share
-                </p>
+              <div className={CARD}>
+                <SectionHeading title="Share or download" />
                 <div className="grid grid-cols-2 gap-2">
-                  <button onClick={handlePrint} className="flex flex-col items-center gap-1.5 p-3 bg-bg-main border border-border-main rounded-xl hover:border-text-heading transition-all">
+                  <button onClick={handlePrint} className="min-h-11 px-3 inline-flex items-center gap-2 bg-bg-main border border-border-main rounded-xl hover:border-text-heading transition-all">
                     <Printer className="w-4 h-4 text-text-body" strokeWidth={1.75} />
-                    <span className="eyebrow tabular text-text-body">Print</span>
+                    <span className="text-[14px] text-text-heading">Print</span>
                   </button>
-                  <button onClick={handleWhatsApp} className="flex flex-col items-center gap-1.5 p-3 bg-bg-main border border-border-main rounded-xl hover:border-text-heading transition-all">
+                  <button onClick={handleWhatsApp} className="min-h-11 px-3 inline-flex items-center gap-2 bg-bg-main border border-border-main rounded-xl hover:border-text-heading transition-all">
                     <MessageCircle className="w-4 h-4 text-text-body" strokeWidth={1.75} />
-                    <span className="eyebrow tabular text-text-body">WhatsApp</span>
+                    <span className="text-[14px] text-text-heading">WhatsApp</span>
                   </button>
-                  <button onClick={handleExportPDF} className="flex flex-col items-center gap-1.5 p-3 bg-bg-main border border-border-main rounded-xl hover:border-text-heading transition-all">
+                  <button onClick={handleExportPDF} className="min-h-11 px-3 inline-flex items-center gap-2 bg-bg-main border border-border-main rounded-xl hover:border-text-heading transition-all">
                     <FileText className="w-4 h-4 text-text-body" strokeWidth={1.75} />
-                    <span className="eyebrow tabular text-text-body">PDF</span>
+                    <span className="text-[14px] text-text-heading">PDF</span>
                   </button>
-                  <button onClick={handleExportXLSX} className="flex flex-col items-center gap-1.5 p-3 bg-bg-main border border-border-main rounded-xl hover:border-text-heading transition-all">
+                  <button onClick={handleExportXLSX} className="min-h-11 px-3 inline-flex items-center gap-2 bg-bg-main border border-border-main rounded-xl hover:border-text-heading transition-all">
                     <Download className="w-4 h-4 text-text-body" strokeWidth={1.75} />
-                    <span className="eyebrow tabular text-text-body">XLSX</span>
+                    <span className="text-[14px] text-text-heading">Excel</span>
                   </button>
                 </div>
+              </div>
+            )}
+
+            {isOwner && (
+              <div className={CARD}>
+                <SectionHeading title="Your data and account" />
+                <AccountControls onClosed={logout} />
               </div>
             )}
           </aside>
@@ -1517,24 +1392,21 @@ function NetworkActivityPanel({ targetUid }: { targetUid: string }) {
   const { user, isAdmin } = useAuth();
   // Other people's counts cover only the posts open to everyone.
   const { data: userPosts } = useCollection<any>("posts", [where("authorUid", "==", targetUid || ""), ...(user?.uid === targetUid || isAdmin ? [] : [where("audience", "==", "everyone")])]);
-  const { data: connections } = useCollection<any>("connections", [where("userIds", "array-contains", targetUid || "")]);
-  const acceptedConnections = connections.filter((c) => c.status === "accepted");
   const totalLikes = userPosts.reduce((acc, current) => acc + (current.likesCount || 0), 0);
   const totalComments = userPosts.reduce((acc, current) => acc + (current.commentsCount || 0), 0);
 
   const rows = [
-    { label: "Connections", value: acceptedConnections.length },
-    { label: "Post impressions", value: totalLikes * 3 + totalComments * 5 + userPosts.length * 10 },
-    { label: "Pulse contributions", value: userPosts.length },
-    { label: "Total likes received", value: totalLikes },
+    { label: "Posts", value: userPosts.length },
+    { label: "Likes on posts", value: totalLikes },
+    { label: "Comments on posts", value: totalComments },
   ];
 
   return (
     <div className="divide-y divide-border-main">
       {rows.map((r) => (
-        <div key={r.label} className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
-          <span className="text-[13px] text-text-body">{r.label}</span>
-          <span className="font-display text-xl text-text-heading tabular">{r.value}</span>
+        <div key={r.label} className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">
+          <span className="text-[14px] text-text-body">{r.label}</span>
+          <span className="text-[14px] font-medium text-text-heading tabular-nums">{r.value}</span>
         </div>
       ))}
     </div>

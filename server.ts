@@ -6,7 +6,9 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 import { Resend } from "resend";
-import { configFromEnv, createSearchRouter } from "./src/server/searchApi";
+import { configFromEnv, createSearchRouter, syncRecord } from "./src/server/searchApi";
+import { createAccountRouter } from "./src/server/accountApi";
+import { createComplaintsRouter } from "./src/server/complaintsApi";
 import { createActionsRouter } from "./src/server/actionsApi";
 import { linkPreview } from "./src/server/linkPreview";
 import { firestoreDeps } from "./src/server/firestoreDeps";
@@ -55,14 +57,20 @@ async function startServer() {
   // a signed-in, approved member (docs/SECURITY_FIXES.md).
   const from = process.env.MAIL_FROM || "Tankonomics <onboarding@resend.dev>";
   const gemini = process.env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
+  const sendEmail = resend && (async (to: string, subject: string, text: string) => {
+    const { error } = await resend.emails.send({ from, to: [to], subject, text });
+    if (error) throw new Error(error.message);
+  });
+  // A member's own data: download it, or delete the account (docs/ACCOUNT_CONTROLS.md).
+  const syncSearch = searchConfig && (async (collection: string, id: string) => { await syncRecord(searchConfig, deps, collection, id); });
+  app.use("/api/account", createAccountRouter({ ...deps, sendEmail, syncSearch }));
+  // Complaints, removals and their deadlines (docs/COMPLAINTS.md).
+  app.use("/api/complaints", createComplaintsRouter({ ...deps, sendEmail, syncSearch }));
   app.use("/api/actions", createActionsRouter({
     ...deps,
     preview: linkPreview,
     mailFrom: from,
-    sendEmail: resend && (async (to, subject, text) => {
-      const { error } = await resend.emails.send({ from, to: [to], subject, text });
-      if (error) throw new Error(error.message);
-    }),
+    sendEmail,
     writeTip: gemini && (async (draft) => (await gemini.models.generateContent({
       model: "gemini-3-flash-preview",
       contents: `You are a technical editor for an industrial networking platform focused on tank storage and logistics.
