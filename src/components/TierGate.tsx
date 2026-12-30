@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { useAuth } from "../App";
-import { Lock, Mail } from "lucide-react";
+import { Lock } from "lucide-react";
+import { ConfirmEmail } from "./ConfirmEmail";
 
 type RequiredTier = "B" | "C";
 
@@ -58,13 +59,7 @@ export function TierGate({
     );
   }
 
-  if (emailUnverified) {
-    return box(
-      <Mail className="w-5 h-5" strokeWidth={1.75} />,
-      "Verify your email to participate",
-      "Confirm your email address to post, comment, and join discussions across the network."
-    );
-  }
+  if (emailUnverified) return <ConfirmEmail />;
 
   return box(
     <Lock className="w-5 h-5" strokeWidth={1.75} />,

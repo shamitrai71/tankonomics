@@ -24,6 +24,7 @@
  *     the surface, not the engine.
  */
 
+import { ConfirmEmail } from "../components/ConfirmEmail";
 import { XLogo } from "../components/XLogo";
 import { LEAVE } from "../lib/motion";
 import { AccountControls } from "../components/AccountControls";
@@ -877,14 +878,9 @@ export default function Profile() {
             <div className="rounded-xl border border-border-main bg-bg-main p-5">
               <p className="text-[14px] font-medium text-text-heading mb-1">See the full profile</p>
               <p className="text-[14px] text-text-body max-w-sm mx-auto mb-4">
-                Verify your email and create your Blueprint to view full member profiles, connect, and message across the network.
+                Confirm your email address to see full profiles, connect and message.
               </p>
-              <button
-                onClick={() => navigate("/create-resume")}
-                className="inline-flex items-center gap-2 bg-text-heading text-bg-card px-4 py-2 rounded-xl text-[13px] font-medium hover:brightness-110 transition-all"
-              >
-                Become a member
-              </button>
+              <ConfirmEmail className="text-left" />
             </div>
           </div>
         </div>

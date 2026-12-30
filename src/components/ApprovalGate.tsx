@@ -1,6 +1,7 @@
 import { StatusButton } from "./Effects";
 import { Link } from "react-router-dom";
 import { AccountControls } from "./AccountControls";
+import { ConfirmEmail } from "./ConfirmEmail";
 import { Field, TextField } from "./Field";
 import { useEffect, useMemo, useState } from "react";
 import { Clock, ShieldAlert, LogOut, Search, Building2 } from "lucide-react";
@@ -64,7 +65,8 @@ export function ApprovalGate({
               <p className="text-text-heading font-medium">{profile?.company || "—"}{!profile?.companyId && profile?.company ? " (not yet listed)" : ""}</p>
               {profile?.jobTitle && <p className="text-text-body text-[13px] mt-0.5">{profile.jobTitle}</p>}
             </div>
-            <button onClick={() => setEditing(true)} className="text-[13px] font-medium text-primary hover:underline mb-5">Change company</button>
+            <button onClick={() => setEditing(true)} className="min-h-11 text-[14px] font-medium text-primary hover:underline">Change company</button>
+            <ConfirmEmail className="mt-3" />
           </>
         )}
 

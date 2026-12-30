@@ -1,4 +1,6 @@
 import { PopupHead } from "./components/PopupHead";
+import { SignInButtons, type SignInService } from "./components/SignInButtons";
+import { authMessage } from "./lib/authErrors";
 import { StatusButton } from "./components/Effects";
 import { LEAVE } from "./lib/motion";
 import { LEGAL_READY } from "./lib/legal";
@@ -30,6 +32,8 @@ import {
   FacebookAuthProvider,
   OAuthProvider,
   signInWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
   createUserWithEmailAndPassword,
   signOut 
 } from "firebase/auth";
@@ -50,26 +54,8 @@ import {
   limit,
   serverTimestamp
 } from "firebase/firestore";
-import { 
-  MessageSquare, 
-  User as UserIcon,
-  ChevronDown,
-  Settings, 
-  LogOut,
-  Bell,
-  Search,
-  ExternalLink,
-  Menu,
-  X,
-  Facebook,
-  Mail,
-  Lock as LockIcon,
-  ChevronRight,
-  Plus,
-  Briefcase,
-  Loader2,
-  UserPlus,
-  Check
+import {
+  MessageSquare, User as UserIcon, ChevronDown, Settings, LogOut, Bell, Search, ExternalLink, Menu, X, Mail, Lock as LockIcon, Plus, Briefcase, Loader2, UserPlus, Check, AlertCircle, Eye, EyeOff,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCollection, updateDocument, removeDocument } from "./hooks/useFirestore";
@@ -145,7 +131,7 @@ interface AuthContextType {
   // approved by the grandfather clause in App()'s render, not by this
   // type. Always "approved" for admins regardless of the stored value.
   status: "pending" | "approved" | "rejected" | null;
-  signIn: () => Promise<void>;
+  signIn: (provider?: string) => Promise<string>;
   logout: () => Promise<void>;
 }
 
@@ -849,25 +835,40 @@ export function NewChatModal({ isOpen, onClose }: { isOpen: boolean, onClose: ()
 
 // --- Pages ---
 
-function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promise<void>, theme: any }) {
+function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promise<string>, theme: any }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isRegistering, setIsRegistering] = useState(false);
+  const [mode, setMode] = useState<"in" | "up" | "reset">("in");
   const [authLoading, setAuthLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+  const isRegistering = mode === "up";
+  const go = (m: "in" | "up" | "reset") => { setMode(m); setError(""); setResetSent(false); window.scrollTo({ top: 0 }); };
+  const alertRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (error) alertRef.current?.scrollIntoView({ block: "center" }); }, [error]);
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthLoading(true);
     setError("");
+    const address = email.trim();
     try {
-      if (isRegistering) {
-        await createUserWithEmailAndPassword(auth, email, password);
+      if (mode === "reset") {
+        await sendPasswordResetEmail(auth, address).catch((err: any) => {
+          // Same answer either way, so nobody can check who has an account.
+          if (err?.code !== "auth/user-not-found") throw err;
+        });
+        setResetSent(true);
+      } else if (mode === "up") {
+        const made = await createUserWithEmailAndPassword(auth, address, password);
+        // Posting and messaging need a confirmed address. The waiting page can send it again.
+        if (made?.user) await sendEmailVerification(made.user).catch((err) => console.warn("Confirmation email not sent:", err));
       } else {
-        await signInWithEmailAndPassword(auth, email, password);
+        await signInWithEmailAndPassword(auth, address, password);
       }
     } catch (err: any) {
-      setError(err.message || "Authentication failed");
+      setError(authMessage(err));
     } finally {
       setAuthLoading(false);
     }
@@ -907,9 +908,9 @@ function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promis
       </aside>
 
       {/* ============ RIGHT — sign-in form ============ */}
-      <section className="relative flex flex-col justify-center p-6 sm:p-10 lg:p-16 bg-bg-main min-w-0">
+      <section className="relative flex flex-col justify-center p-6 sm:p-10 lg:py-10 lg:px-16 bg-bg-main min-w-0">
         {/* Mobile-only header (since the left panel is hidden on mobile) */}
-        <div className="lg:hidden flex items-center justify-between mb-10">
+        <div className="lg:hidden flex items-center justify-between mb-7">
           <div className="flex items-center gap-3">
             {theme?.logoUrl ? (
               <img src={theme.logoUrl} className="h-10 w-auto" alt={siteName} />
@@ -925,119 +926,82 @@ function AuthPanel({ onSignIn, theme }: { onSignIn: (provider: string) => Promis
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-md mx-auto"
         >
-          <h1 className="text-[28px] font-semibold text-text-heading leading-tight mb-2">
-            {isRegistering ? "Create your account" : "Sign in"}
+          <h1 className="text-[28px] font-semibold text-text-heading leading-tight mb-1">
+            {mode === "up" ? "Create your account" : mode === "reset" ? "Reset your password" : "Sign in"}
           </h1>
-          <p className="text-text-body text-base leading-relaxed mb-10 lg:hidden">{siteTagline}</p>
-          <p className="text-text-body text-base leading-relaxed mb-10 hidden lg:block">
-            {isRegistering
-              ? "Set an email and password. You can complete your profile after signing in."
-              : "Sign in to your account to continue."}
+          <p className="text-text-body text-base leading-relaxed mb-7">
+            {mode === "up" ? "Use an email you'll keep if you change jobs. You add your company next."
+              : mode === "reset" ? "We'll email you a link to choose a new one."
+              : "Welcome back."}
           </p>
 
-          {/* Primary CTA — Google */}
-          <button
-            onClick={() => onSignIn("google")}
-            className="w-full flex items-center justify-center gap-3 px-5 py-4 bg-bg-card border border-border-main rounded-xl text-text-heading font-medium hover:border-text-heading hover:shadow-raised transition-all group"
-          >
-            <GoogleGlyph />
-            <span>Continue with Google</span>
-            <ChevronRight className="w-4 h-4 text-text-soft group-hover:translate-x-0.5 group-hover:text-text-heading transition-all ml-auto" />
-          </button>
-
-          {/* Secondary providers */}
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <button
-              onClick={() => onSignIn("facebook")}
-              className="flex items-center justify-center gap-2 px-4 py-3 bg-bg-card border border-border-main rounded-xl text-text-body text-sm font-medium hover:border-text-heading hover:text-text-heading transition-all"
-            >
-              <Facebook className="w-4 h-4" />
-              Facebook
-            </button>
-            <button
-              onClick={() => onSignIn("microsoft")}
-              className="flex items-center justify-center gap-2 px-4 py-3 bg-bg-card border border-border-main rounded-xl text-text-body text-sm font-medium hover:border-text-heading hover:text-text-heading transition-all"
-            >
-              <MicrosoftGlyph />
-              Microsoft
-            </button>
-            <button
-              onClick={() => onSignIn("apple")}
-              className="col-span-2 flex items-center justify-center gap-2 px-4 py-3 bg-bg-card border border-border-main rounded-xl text-text-body text-sm font-medium hover:border-text-heading hover:text-text-heading transition-all"
-            >
-              <AppleGlyph />
-              Apple
-            </button>
-          </div>
-
-          {/* Divider */}
-          <div className="relative my-8 flex items-center">
-            <div className="flex-1 h-px bg-border-main" />
-            <span className="px-4 eyebrow tabular text-text-soft">or with email</span>
-            <div className="flex-1 h-px bg-border-main" />
-          </div>
-
-          {/* Error toast */}
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-5 px-4 py-3 bg-rust/8 border border-rust/25 rounded-xl text-rust text-sm flex items-start gap-2"
-              style={{ backgroundColor: "rgba(177,74,20,0.08)" }}
-            >
-              <span className="font-mono text-xs mt-0.5">!</span>
-              <span>{error}</span>
-            </motion.div>
+          {mode !== "reset" && (
+            <>
+              <SignInButtons on={theme?.signInWith} disabled={authLoading}
+                onPick={async (id: SignInService) => { setError(""); setError(await onSignIn(id)); }} />
+              <div className="my-6 flex items-center gap-4" aria-hidden="true">
+                <div className="flex-1 h-px bg-border-main" />
+                <span className="text-[13px] text-text-body">or use your email</span>
+                <div className="flex-1 h-px bg-border-main" />
+              </div>
+            </>
           )}
 
-          {/* Email form */}
-          <form onSubmit={handleEmailAuth} className="space-y-3">
-            <Field label="Work email" icon={Mail}>
-              <input
-                  type="email"
-                  placeholder="you@company.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-            </Field>
-            <Field label="Password" icon={LockIcon}>
-              <input
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-            </Field>
+          {error && (
+            <div ref={alertRef} role="alert" className="mb-4 px-4 py-3 bg-rust/10 border border-rust/25 rounded-xl text-rust text-[14px] flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
 
-            <StatusButton
-              type="submit"
-              busy={authLoading}
-              label={isRegistering ? "Create account" : "Sign in"}
-              busyLabel={isRegistering ? "Creating account…" : "Signing in…"}
-              doneLabel={isRegistering ? "Account created" : "Signed in"}
-              className="w-full bg-primary text-white py-3.5 rounded-xl font-medium text-[15px] hover:brightness-110 transition-all active:scale-[0.99]"
-            />
-          </form>
-
-          {/* Toggle register / sign-in */}
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={() => setIsRegistering(!isRegistering)}
-              className="min-h-11 px-3 text-sm text-text-body hover:text-text-heading transition-colors"
-            >
-              {isRegistering ? (
-                <>Already have an account? <span className="text-text-heading font-medium underline underline-offset-4 decoration-accent decoration-2">Sign in</span></>
-              ) : (
-                <>New to {siteName}? <span className="text-text-heading font-medium underline underline-offset-4 decoration-accent decoration-2">Create an account</span></>
+          {resetSent ? (
+            <div role="status" className="px-4 py-3 bg-accent/10 border border-accent/25 rounded-xl text-[14px] text-text-heading">
+              If {email.trim()} has an account, a reset link is on its way. Look in your spam folder too.
+            </div>
+          ) : (
+            <form onSubmit={handleEmailAuth} className="space-y-3">
+              <Field label="Email" icon={Mail}>
+                <input type="email" name="email" autoComplete="username" inputMode="email" placeholder="you@example.com"
+                  value={email} onChange={(e) => setEmail(e.target.value)} required />
+              </Field>
+              {mode !== "reset" && (
+                <div className="relative">
+                  <Field label="Password" icon={LockIcon} hint={mode === "up" ? "At least 6 characters." : undefined}>
+                    <input type={showPassword ? "text" : "password"} name="password" autoComplete={mode === "up" ? "new-password" : "current-password"}
+                      minLength={mode === "up" ? 6 : undefined} style={{ paddingRight: 56 }}
+                      value={password} onChange={(e) => setPassword(e.target.value)} required />
+                  </Field>
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} aria-pressed={showPassword} aria-label="Show password"
+                    className="absolute right-1.5 top-1.5 w-11 h-11 flex items-center justify-center rounded-lg text-text-body hover:text-text-heading">
+                    {showPassword ? <EyeOff className="w-5 h-5" strokeWidth={1.75} /> : <Eye className="w-5 h-5" strokeWidth={1.75} />}
+                  </button>
+                </div>
               )}
+              {mode === "in" && (
+                <div className="flex justify-end -my-1">
+                  <button type="button" onClick={() => go("reset")} className="min-h-11 text-[14px] font-medium text-primary hover:underline">Forgot your password?</button>
+                </div>
+              )}
+              <StatusButton
+                type="submit"
+                busy={authLoading}
+                label={mode === "up" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}
+                busyLabel={mode === "up" ? "Creating account…" : mode === "reset" ? "Sending…" : "Signing in…"}
+                doneLabel="Done"
+                className="w-full min-h-12 bg-primary text-white rounded-xl font-medium text-[15px] hover:brightness-110 transition-all"
+              />
+            </form>
+          )}
+
+          <div className="mt-4 text-center text-[14px] text-text-body">
+            {mode === "in" ? <>New to {siteName}?</> : mode === "up" ? "Already have an account?" : "Remembered it?"}{" "}
+            <button type="button" onClick={() => go(mode === "in" ? "up" : "in")} className="min-h-11 px-1 font-medium text-primary hover:underline">
+              {mode === "in" ? "Create an account" : "Sign in"}
             </button>
           </div>
 
           {/* Footer */}
-          <p className="mt-10 text-[13px] text-text-body leading-relaxed text-center">
+          <p className="mt-6 text-[13px] text-text-body leading-relaxed text-center">
             {LEGAL_READY ? "By continuing you agree to our" : "Read our draft"}{" "}
             <Link to="/terms" className="text-text-heading underline underline-offset-2">Terms</Link> and{" "}
             <Link to="/privacy" className="text-text-heading underline underline-offset-2">Privacy Policy</Link>. We
@@ -1057,55 +1021,6 @@ function LegalOr({ theme, children }: { theme: any; children: ReactNode }) {
   const { pathname } = useLocation();
   if (!isLegalPath(pathname)) return <>{children}</>;
   return <Legal siteName={theme?.siteName || "Tankonomics"} siteTagline={theme?.siteTagline} />;
-}
-
-/** Shown when the email already has an account through another sign-in method. */
-const SAME_EMAIL_MESSAGE =
-  "An account with this email already exists. Sign in with the method you used before (Google, Microsoft, Apple, Facebook or email).";
-
-/** Microsoft four-square glyph in its brand colours. */
-function MicrosoftGlyph() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="0" y="0" width="7.5" height="7.5" fill="#F25022" />
-      <rect x="8.5" y="0" width="7.5" height="7.5" fill="#7FBA00" />
-      <rect x="0" y="8.5" width="7.5" height="7.5" fill="#00A4EF" />
-      <rect x="8.5" y="8.5" width="7.5" height="7.5" fill="#FFB900" />
-    </svg>
-  );
-}
-
-/** Apple glyph; follows the text colour so it reads in light and dark themes. */
-function AppleGlyph() {
-  return (
-    <svg width="15" height="16" viewBox="0 0 384 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="currentColor">
-      <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/>
-    </svg>
-  );
-}
-
-/** Google "G" glyph — uses official brand colours instead of a favicon image. */
-function GoogleGlyph() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path
-        d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 01-1.796 2.716v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"
-        fill="#4285F4"
-      />
-      <path
-        d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.583-5.036-3.71H.957v2.332A8.997 8.997 0 009 18z"
-        fill="#34A853"
-      />
-      <path
-        d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"
-        fill="#FBBC05"
-      />
-      <path
-        d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"
-        fill="#EA4335"
-      />
-    </svg>
-  );
 }
 
 // --- Main App Component ---
@@ -1359,15 +1274,14 @@ export default function App() {
   // Runs once on mount; getRedirectResult is a no-op if there's no pending redirect.
   useEffect(() => {
     getRedirectResult(auth).catch((error) => {
-      if (error?.code === 'auth/account-exists-with-different-credential') {
-        toast(SAME_EMAIL_MESSAGE);
-      } else if (error?.code !== 'auth/no-auth-event') {
-        console.error("Redirect sign-in error:", error);
-      }
+      if (error?.code !== "auth/no-auth-event") console.error("Redirect sign-in error:", error);
+      const message = authMessage(error);
+      if (message) toast(message, "error");
     });
   }, []);
 
-  const signIn = async (providerName: string = 'google') => {
+  /** Returns what to tell the person when it fails, or "". */
+  const signIn = async (providerName: string = 'google'): Promise<string> => {
     try {
       let provider;
       if (providerName === 'google') {
@@ -1385,7 +1299,7 @@ export default function App() {
         apple.addScope('name');
         provider = apple;
       } else {
-        return;
+        return "";
       }
       // On localhost and on the staging project the sign-in page lives on another
       // domain (<project>.firebaseapp.com), and browsers block the redirect result
@@ -1395,19 +1309,16 @@ export default function App() {
       const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
       if (isLocal || FIREBASE_TARGET === "staging") {
         await signInWithPopup(auth, provider);
-        return;
+        return "";
       }
       await signInWithRedirect(auth, provider);
       // Execution stops here: the browser navigates to the OAuth provider.
       // When the user returns, the useEffect above picks up the credential.
+      return "";
     } catch (error: any) {
-      if (error?.code === 'auth/account-exists-with-different-credential') {
-        toast(SAME_EMAIL_MESSAGE);
-        return;
-      }
-      if (error?.code === 'auth/popup-closed-by-user' || error?.code === 'auth/cancelled-popup-request') return;
-      console.error("Sign in error:", error);
-      toast("Social Sign-in failed. Please ensure the provider is configured in Firebase Console.");
+      const message = authMessage(error);
+      if (message) console.error("Sign in error:", error);
+      return message;
     }
   };
 

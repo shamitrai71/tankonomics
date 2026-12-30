@@ -1,3 +1,5 @@
+import { ServerCheck } from "../components/ServerCheck";
+import { OPTIONAL_SERVICES } from "../components/SignInButtons";
 import { PopupHead } from "../components/PopupHead";
 import { Field } from "../components/Field";
 import { dateHint } from "../lib/eventDates";
@@ -229,7 +231,8 @@ export default function Admin() {
     logoUrlDark:"",
     siteName:"Tankonomics",
     siteTagline:"Process, Tanks & Terminals Industry Network",
-    displayMode:"both" as"image_only" |"text_only" |"both"
+    displayMode:"both" as"image_only" |"text_only" |"both",
+    signInWith: {} as Record<string, boolean>,
   });
   const [savingTheme, setSavingTheme] = useState(false);
   const [themeSavedSuccessfully, setThemeSavedSuccessfully] = useState(false);
@@ -1237,6 +1240,7 @@ const handleEditCompany = async (company: any) => {
       <AnimatePresence mode="wait">
         {activeTab === "analytics" && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10, transition: LEAVE }} key="analytics" className="space-y-6">
+            <ServerCheck />
             <section className={`${adminCard} p-5 md:p-6`}>
               <AdminHead title="Waiting for you" />
               <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 mt-4">
@@ -2189,7 +2193,8 @@ const handleEditCompany = async (company: any) => {
                 <Field label="Site name"><input type="text" value={themeData.siteName || ""} onChange={(e) => setThemeData({ ...themeData, siteName: e.target.value })} /></Field>
                 <Field label="Tagline"><input type="text" value={themeData.siteTagline || ""} onChange={(e) => setThemeData({ ...themeData, siteTagline: e.target.value })} /></Field>
               </section>
-              <section className={`${adminCard} p-5 md:p-6 space-y-4 xl:sticky xl:top-24`}>
+              <div className="space-y-6 xl:sticky xl:top-24">
+              <section className={`${adminCard} p-5 md:p-6 space-y-4`}>
                 <AdminHead small title="Site header" />
                 <Segmented label="What the header shows" value={themeData.displayMode || "both"} onChange={(m) => setThemeData({ ...themeData, displayMode: m })} className="w-fit"
                   options={[{ key: "both", label: "Both" }, { key: "image_only", label: "Logo" }, { key: "text_only", label: "Name" }]} />
@@ -2197,10 +2202,20 @@ const handleEditCompany = async (company: any) => {
                   {themeData.displayMode !== "text_only" && (themeData.logoUrl ? <img src={themeData.logoUrl} alt="" className="h-10 w-auto max-w-24 object-contain" /> : <span className="w-10 h-10 rounded-full bg-bg-main border border-border-main" />)}
                   {themeData.displayMode !== "image_only" && <span className="font-display text-xl text-text-heading truncate">{themeData.siteName || "Tankonomics"}</span>}
                 </div>
+              </section>
+              <section className={`${adminCard} p-5 md:p-6 space-y-2`}>
+                <AdminHead small title="Sign-in buttons" text="Google always shows. Tick another only after you switch it on in Firebase, or the button will fail. Steps: docs/SIGN_IN_SETUP.md." />
+                {OPTIONAL_SERVICES.map(({ id, name }) => (
+                  <label key={id} className="flex items-center gap-3 min-h-11 text-[14px] text-text-heading cursor-pointer">
+                    <input type="checkbox" className="w-5 h-5 accent-accent" checked={!!themeData.signInWith?.[id]} onChange={(e) => setThemeData({ ...themeData, signInWith: { ...themeData.signInWith, [id]: e.target.checked } })} />
+                    {name}
+                  </label>
+                ))}
+              </section>
                 <button type="button" onClick={handleSaveTheme} disabled={savingTheme || isLogoUploading} id="save-branding-button" className={`${btnMain} w-full`}>
                   {savingTheme ? <Loader2 className="w-4 h-4 animate-spin" /> : themeSavedSuccessfully && <Check className="w-4 h-4" />} {savingTheme ? "Saving…" : themeSavedSuccessfully ? "Saved" : "Save branding"}
                 </button>
-              </section>
+              </div>
             </div>
           </motion.div>
         )}
